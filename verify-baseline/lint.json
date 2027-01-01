@@ -881,6 +881,12 @@
       "message": "Page 'PaymentSheet' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
+      "rule": "CONV003",
+      "document": "Storefront.Receipt",
+      "documentType": "Page",
+      "message": "Page 'Receipt' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
       "rule": "CONV004",
       "document": "Catalog.OptionGroup",
       "documentType": "Enumeration",
@@ -2365,6 +2371,20 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_ReceiptPaymentHtml",
+      "documentId": "644e9836-089c-4354-9b53-74f0a82bf5c9",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_ReceiptPaymentHtml' is captioned with its whole condition ($Attempt/Status = Ordering.AttemptStatus.FAILED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_ReceiptPlaceHtml",
+      "documentId": "ba7077ef-56fb-499a-8b65-67eb9a858b66",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_ReceiptPlaceHtml' is captioned with its whole condition ($Order/OrderType = Ordering.OrderType.PICKUP). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_RefreshBuild",
       "documentId": "cb42d929-16b7-4ae3-94fa-6fce921bc31c",
       "documentType": "microflow",
@@ -2899,9 +2919,27 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Print",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Print' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Receipt",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Receipt' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ReceiptBack",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ReceiptBack' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ReceiptOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ReceiptOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -3088,6 +3126,12 @@
       "document": "Storefront.OrderView",
       "documentType": "Entity",
       "message": "Entity 'OrderView' has 62 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Storefront.Receipt",
+      "documentType": "Entity",
+      "message": "Entity 'Receipt' has 18 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -3433,6 +3477,12 @@
       "document": "Ordering.Oven",
       "documentType": "entity",
       "message": "'Ordering.Oven.Status' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_KitchenText) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "entity",
+      "message": "'Ordering.PaymentAttempt.RefundId' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Receipt) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -3896,6 +3946,12 @@
       "document": "Storefront.PaymentSheet",
       "documentType": "Page",
       "message": "Page 'PaymentSheet' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Receipt",
+      "documentType": "Page",
+      "message": "Page 'Receipt' has no documentation."
     },
     {
       "rule": "QUAL002",

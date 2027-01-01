@@ -1,0 +1,168 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.Receipt FOLDER 'Orders' (
+  Params: ($Token: String),
+  Title: 'Receipt — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'receipt/{Token}',
+  Class: 'scr-13'
+) {
+  CONTAINER div102 (Class: 'page print-area') {
+    DATAVIEW dvReceipt (DataSource: microflow Storefront.DS_Receipt(Token = $Token), Class: 'dc') {
+      CONTAINER div101 (Class: 'dc', Visible: $currentObject/IsFound) {
+        CONTAINER div16 (Class: 'between no-print') {
+          HTMLELEMENT a5 (tagName: 'a', tagContentMode: 'container', Class: 't-small') {
+            attribute at1 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/track/{1}', attributeValueTemplateParams: ({1} = Token))
+            event ev2 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ReceiptBack(Receipt = $currentObject))
+            tagcontentcontainer c4 {
+              DYNAMICTEXT txt3 (Content: '← back to tracking')
+            }
+          }
+          CONTAINER div15 (Class: 'row') {
+            HTMLELEMENT button14 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm') {
+              attribute at6 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              event ev7 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Print())
+              tagcontentcontainer c13 {
+                HTMLELEMENT span11 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                  attribute at8 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c10 {
+                    DYNAMICTEXT txt9 (Content: 'print')
+                  }
+                }
+                DYNAMICTEXT txt12 (Content: 'Print receipt')
+              }
+            }
+          }
+        }
+        HTMLELEMENT img19 (tagName: 'img', Class: 'print-only', Style: 'height:40px;width:auto;margin-bottom:16px') {
+          attribute at17 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-mono-black.png''')
+          attribute at18 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''Git Pizza MxDev''')
+        }
+        CONTAINER div40 (Class: 'mt-16') {
+          CONTAINER div21 (Class: 't-micro c-muted') {
+            DYNAMICTEXT txt20 (Content: '$ git show {1}', ContentParams: ({1} = Hash))
+          }
+          HTMLELEMENT h126 (tagName: 'h1', tagContentMode: 'container', Class: 't-h1 mt-8') {
+            tagcontentcontainer c25 {
+              DYNAMICTEXT txt22 (Content: 'commit {1}', ContentParams: ({1} = Hash), Class: 'c-green')
+              DYNAMICTEXT txt23 (Content: ' ')
+              DYNAMICTEXT txt24 (Content: '({1})', ContentParams: ({1} = Number), Class: 'c-muted t-h3')
+            }
+          }
+          CONTAINER div30 (Class: 't-small mt-8') {
+            HTMLELEMENT span27 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: 'Author: {1}', tagContentHTMLParams: ({1} = AuthorHtml))
+            HTMLELEMENT br28 (tagName: '__customTag__', tagNameCustom: 'br')
+            DYNAMICTEXT txt29 (Content: 'Date: {1}', ContentParams: ({1} = DateText))
+          }
+          CONTAINER div39 (Class: 'row mt-8') {
+            HTMLELEMENT span37 (tagName: 'span', tagContentMode: 'container', DynamicClasses: $currentObject/StatusClass) {
+              tagcontentcontainer c36 {
+                HTMLELEMENT span34 (tagName: 'span', tagContentMode: 'container') {
+                  attribute at31 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c33 {
+                    DYNAMICTEXT txt32 (Content: '●')
+                  }
+                }
+                DYNAMICTEXT txt35 (Content: '{1}', ContentParams: ({1} = StatusLabel))
+              }
+            }
+            DYNAMICTEXT txt38 (Content: '{1}', ContentParams: ({1} = StatusPlain), Class: 't-small c-secondary')
+          }
+        }
+        CONTAINER div50 (Class: 'notice error mt-16', Visible: $currentObject/IsCancelled) {
+          HTMLELEMENT span44 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+            attribute at41 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c43 {
+              DYNAMICTEXT txt42 (Content: 'undo')
+            }
+          }
+          CONTAINER div49 {
+            HTMLELEMENT strong47 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+              tagcontentcontainer c46 {
+                DYNAMICTEXT txt45 (Content: 'This order was rolled back.')
+              }
+            }
+            DYNAMICTEXT txt48 (Content: ' {1}', ContentParams: ({1} = CancelText))
+          }
+        }
+        CONTAINER div99 (Class: 'det') {
+          CONTAINER div59 (Class: 'stack-lg') {
+            CONTAINER section58 (Class: 'panel', RenderMode: Section) {
+              HTMLELEMENT div51 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LinesHtml), Class: 'tablewrap')
+              CONTAINER div57 (Class: 'panel-pad') {
+                HTMLELEMENT div52 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = TotalsHtml), Class: 'dc')
+                CONTAINER div55 (Class: 'sum-total') {
+                  DYNAMICTEXT txt53 (Content: 'TOTAL', Class: 't-label')
+                  DYNAMICTEXT txt54 (Content: '{1}', ContentParams: ({1} = Total), Class: 't-price-lg c-primary')
+                }
+                DYNAMICTEXT txt56 (Content: 'Prices are a snapshot from the time of ordering and never change afterwards.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+              }
+            }
+          }
+          CONTAINER div98 (Class: 'stack-lg') {
+            CONTAINER section68 (Class: 'panel panel-pad', RenderMode: Section) {
+              HTMLELEMENT h266 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c65 {
+                  HTMLELEMENT span63 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at60 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c62 {
+                      DYNAMICTEXT txt61 (Content: 'payments')
+                    }
+                  }
+                  DYNAMICTEXT txt64 (Content: 'Payment')
+                }
+              }
+              HTMLELEMENT div67 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PaymentHtml), Class: 'dc')
+            }
+            CONTAINER section84 (Class: 'panel panel-pad', RenderMode: Section) {
+              HTMLELEMENT h275 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Visible: $currentObject/IsDelivery) {
+                tagcontentcontainer c74 {
+                  HTMLELEMENT span72 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at69 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c71 {
+                      DYNAMICTEXT txt70 (Content: 'local_shipping')
+                    }
+                  }
+                  DYNAMICTEXT txt73 (Content: 'Delivered to')
+                }
+              }
+              HTMLELEMENT h282 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Visible: not($currentObject/IsDelivery)) {
+                tagcontentcontainer c81 {
+                  HTMLELEMENT span79 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at76 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c78 {
+                      DYNAMICTEXT txt77 (Content: 'storefront')
+                    }
+                  }
+                  DYNAMICTEXT txt80 (Content: 'Pickup')
+                }
+              }
+              HTMLELEMENT div83 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PlaceHtml), Class: 'dc')
+            }
+            CONTAINER section93 (Class: 'panel panel-pad history', RenderMode: Section) {
+              HTMLELEMENT h291 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c90 {
+                  HTMLELEMENT span88 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at85 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c87 {
+                      DYNAMICTEXT txt86 (Content: 'timeline')
+                    }
+                  }
+                  DYNAMICTEXT txt89 (Content: 'Status history')
+                }
+              }
+              HTMLELEMENT div92 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = HistoryHtml), Class: 'hist')
+            }
+            CONTAINER section97 (Class: 'panel panel-pad t-micro c-muted', RenderMode: Section) {
+              DYNAMICTEXT txt94 (Content: 'Git Pizza MxDev — Mission Kitchen · 2140 Folsom Street, San Francisco, CA 94110 · (415) 555-0142')
+              HTMLELEMENT br95 (tagName: '__customTag__', tagNameCustom: 'br')
+              DYNAMICTEXT txt96 (Content: 'Demo receipt — no real payment was made.')
+            }
+          }
+        }
+        DYNAMICTEXT txt100 (Content: 'Receipt — demo order. No real payment was taken. Not a tax invoice.', RenderMode: Paragraph, Class: 'print-only t-small', Style: 'margin-top:24px')
+      }
+      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_ReceiptOpened(Receipt = $currentObject))
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.Receipt TO Storefront.Guest;

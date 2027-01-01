@@ -1,0 +1,38 @@
+mdl 1;
+
+/**
+ * @test BR-DATA-03 a receipt keeps the name and price of the moment of ordering when the menu changes
+ * @expect contains($Before, 'The Root Pizza') = true
+ * @expect $After = $Before
+ */
+$New = create Ordering.Order ("OrderNumber" = 99401, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PICKED_UP);
+commit $New;
+$Line = create Ordering.OrderLine ("ProductCode" = 'PZ-01', "ProductName" = 'The Root Pizza', "RealWorldName" = 'Margherita', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.MEDIUM, "SizeLabel" = 'Medium 12"', "Quantity" = 2, "UnitPrice" = 14, "LineTotal" = 28, "Allergens" = 'GLUTEN', Ordering.OrderLine_Order = $New);
+commit $Line;
+$Before = call microflow Storefront.SUB_ReceiptLinesHtml("Order" = $New);
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+change $Root ("Name" = 'Renamed', "IsSoldOut" = true, "Status" = Catalog.ProductStatus.ARCHIVED) commit;
+retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Root;
+loop $Size in $Sizes
+begin
+  change $Size ("Price" = 99) commit;
+end loop;
+$After = call microflow Storefront.SUB_ReceiptLinesHtml("Order" = $New);
+/
+
+/**
+ * @test BR-PRF-09 a delivery that was free says why: the threshold or the coupon
+ * @expect contains($Threshold, '$0.00 (free from $40.00)') = true
+ * @expect contains($Coupon, '$0.00 (FREE_DISPATCH)') = true
+ * @expect contains($Coupon, 'Courier tip 20 %') = true
+ * @expect contains($Discounted, 'Coupon GITHUB_STUDENT</span><span>−$4.00') = true
+ * @expect contains($Discounted, 'Delivery fee') = false
+ * @expect contains($Discounted, 'Courier tip') = false
+ */
+$First = create Ordering.Order ("OrderType" = Ordering.OrderType.DELIVERY, "Subtotal" = 45, "DeliveryFee" = 0, "DeliveryFeeWaivedBy" = Ordering.FeeWaiver.THRESHOLD, "TaxRatePercent" = 8.625, "TaxAmount" = 3.88, "TipOption" = Ordering.TipOption.TEN, "TipAmount" = 4.5);
+$Second = create Ordering.Order ("OrderType" = Ordering.OrderType.DELIVERY, "CouponCode" = 'FREE_DISPATCH', "Subtotal" = 20, "DeliveryFee" = 0, "DeliveryFeeWaivedBy" = Ordering.FeeWaiver.COUPON, "TaxRatePercent" = 8.625, "TaxAmount" = 1.73, "TipOption" = Ordering.TipOption.TWENTY, "TipAmount" = 4);
+$Third = create Ordering.Order ("OrderType" = Ordering.OrderType.PICKUP, "CouponCode" = 'GITHUB_STUDENT', "Subtotal" = 20, "DiscountAmount" = 4, "DeliveryFee" = 0, "TaxRatePercent" = 8.625, "TaxAmount" = 1.38, "TipOption" = Ordering.TipOption.NONE, "TipAmount" = 0);
+$Threshold = call microflow Storefront.SUB_ReceiptTotalsHtml("Order" = $First);
+$Coupon = call microflow Storefront.SUB_ReceiptTotalsHtml("Order" = $Second);
+$Discounted = call microflow Storefront.SUB_ReceiptTotalsHtml("Order" = $Third);
+/

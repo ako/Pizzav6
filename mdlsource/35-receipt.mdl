@@ -1,0 +1,146 @@
+mdl 1;
+
+/** The options of one pizza as HTML: crust, sauce and cheese always, extras with their price, removed ingredients (TXT-PRF-57). */
+create or modify microflow Storefront.SUB_ReceiptOptionsHtml("Line": Ordering.OrderLine) returns String as $Html
+folder 'Receipt'
+begin
+  declare $All String = '';
+  if $Line/Kind != Catalog.ProductKind.PIZZA then
+    $Portion = call microflow Storefront.SUB_OrderLineText("Line" = $Line);
+    return '<div class="mod">' + $Portion + '</div>';
+  end if;
+  retrieve $Modifiers from Ordering.OrderLineModifier where Ordering.OrderLineModifier_OrderLine = $Line sort by SortOrder asc;
+  loop $Modifier in $Modifiers
+  begin
+    $Price = call microflow Catalog.SUB_Money("Amount" = $Modifier/Price);
+    set $All = $All + (if $Modifier/ModifierType = Ordering.ModifierType.ADD then '<div class="mod add">ADD: ' + $Modifier/Name + ' +' + $Price
+      else if $Modifier/ModifierType = Ordering.ModifierType.REMOVE then '<div class="mod rem">REMOVE: ' + $Modifier/Name
+      else '<div class="mod">' + toString($Modifier/ModifierType) + ': ' + $Modifier/Name + (if $Modifier/IsDefault then ' <span class="c-muted">(default)</span>' else if $Modifier/Price > 0 then ' +' + $Price else '')) + '</div>';
+  end loop;
+  return $All;
+end;
+
+/** The table with the lines of the order. Every value comes from the order itself, never from the menu of today (BR-DATA-03). */
+create or modify microflow Storefront.SUB_ReceiptLinesHtml("Order": Ordering.Order) returns String as $Html
+folder 'Receipt'
+begin
+  declare $Rows String = '';
+  retrieve $Lines from Ordering.OrderLine where Ordering.OrderLine_Order = $Order sort by SortOrder asc;
+  loop $Line in $Lines
+  begin
+    $Options = call microflow Storefront.SUB_ReceiptOptionsHtml("Line" = $Line);
+    $Diet = call microflow Catalog.SUB_DietInfo("Allergens" = $Line/Allergens, "Vegetarian" = $Line/IsVegetarian, "Vegan" = $Line/IsVegan);
+    $Unit = call microflow Catalog.SUB_Money("Amount" = $Line/UnitPrice);
+    $Amount = call microflow Catalog.SUB_Money("Amount" = $Line/LineTotal);
+    set $Rows = $Rows + '<tr><td><div class="c-primary" style="font-weight:700">' + $Line/ProductName + '</div><div class="t-micro c-muted">' + $Line/RealWorldName + (if $Line/Kind = Catalog.ProductKind.PIZZA then ' · ' + $Line/SizeLabel else '') + '</div>' + $Options
+      + '<div class="t-micro c-muted mt-8">Allergens: ' + $Diet/AllergenText + '</div></td><td class="num">' + toString($Line/Quantity) + '</td><td class="num">' + $Unit + '</td><td class="num">' + $Amount + '</td></tr>';
+  end loop;
+  return '<table class="lines"><caption class="sr-only">Order lines</caption><thead><tr><th scope="col">Module</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Unit</th><th scope="col" class="num">Total</th></tr></thead><tbody>' + $Rows + '</tbody></table>';
+end;
+
+/** One amount of the receipt as HTML. */
+create or modify microflow Storefront.SUB_ReceiptAmountHtml("Label": String, "Amount": Decimal, "Note": String, "IsDiscount": Boolean) returns String as $Html
+folder 'Receipt'
+begin
+  $Money = call microflow Catalog.SUB_Money("Amount" = $Amount);
+  return '<div class="sum-row' + (if $IsDiscount then ' discount' else '') + '"><span class="lbl">' + $Label + '</span><span>' + (if $IsDiscount then '−' else '') + $Money + $Note + '</span></div>';
+end;
+
+/** The amounts between the lines and the total: a delivery that was free says why, a pickup has no fee and no tip. */
+create or modify microflow Storefront.SUB_ReceiptTotalsHtml("Order": Ordering.Order) returns String as $Html
+folder 'Receipt'
+begin
+  declare $IsDelivery Boolean = $Order/OrderType = Ordering.OrderType.DELIVERY;
+  declare $Why String = if $Order/DeliveryFeeWaivedBy = Ordering.FeeWaiver.THRESHOLD then ' (free from $40.00)' else if $Order/DeliveryFeeWaivedBy = Ordering.FeeWaiver.COUPON then ' (' + $Order/CouponCode + ')' else '';
+  $Subtotal = call microflow Storefront.SUB_ReceiptAmountHtml("Label" = 'Subtotal', "Amount" = $Order/Subtotal, "Note" = '', "IsDiscount" = false);
+  $Discount = call microflow Storefront.SUB_ReceiptAmountHtml("Label" = 'Coupon ' + $Order/CouponCode, "Amount" = $Order/DiscountAmount, "Note" = '', "IsDiscount" = true);
+  $Fee = call microflow Storefront.SUB_ReceiptAmountHtml("Label" = 'Delivery fee', "Amount" = $Order/DeliveryFee, "Note" = $Why, "IsDiscount" = false);
+  $Tax = call microflow Storefront.SUB_ReceiptAmountHtml("Label" = 'SALES_TAX (' + formatDecimal($Order/TaxRatePercent, '0.000') + '%)', "Amount" = $Order/TaxAmount, "Note" = '', "IsDiscount" = false);
+  $Tip = call microflow Storefront.SUB_ReceiptAmountHtml("Label" = 'Courier tip ' + replaceAll(getCaption($Order/TipOption), '%', ' %'), "Amount" = $Order/TipAmount, "Note" = '', "IsDiscount" = false);
+  return $Subtotal + (if $Order/DiscountAmount > 0 then $Discount else '') + (if $IsDelivery then $Fee else '') + $Tax + (if $IsDelivery then $Tip else '');
+end;
+
+/** How the order was paid: the last attempt with its transaction, then the failed ones and the refund. */
+create or modify microflow Storefront.SUB_ReceiptPaymentHtml("Order": Ordering.Order) returns String as $Html
+folder 'Receipt'
+begin
+  declare $Failed String = '';
+  declare $Paid String = '';
+  retrieve $Attempts from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order sort by AttemptNumber asc;
+  loop $Attempt in $Attempts
+  begin
+    $Label = call microflow Ordering.SUB_MethodLabel("Attempt" = $Attempt);
+    $Why = call microflow Ordering.SUB_FailureText("Failure" = $Attempt/FailureCode);
+    $At = call java action Ordering.FormatStoreTime("Moment" = $Attempt/FinishedAt, "Pattern" = 'yyyy-MM-dd HH:mm');
+    $RefundedAt = call java action Ordering.FormatStoreTime("Moment" = $Attempt/RefundedAt, "Pattern" = 'yyyy-MM-dd HH:mm');
+    $Amount = call microflow Catalog.SUB_Money("Amount" = $Attempt/Amount);
+    if $Attempt/Status = Ordering.AttemptStatus.FAILED then
+      set $Failed = $Failed + '<div class="t-micro c-muted mt-8 story-only">' + $Label + ' · FAILED · ' + $Why + '</div>';
+    else
+      set $Paid = '<div class="t-small">' + $Label + ' · <span class="' + (if $Attempt/Status = Ordering.AttemptStatus.REFUNDED then 'c-warn' else 'c-green') + '">' + (if $Attempt/Status = Ordering.AttemptStatus.REFUNDED then 'REFUNDED' else if $Attempt/Status = Ordering.AttemptStatus.SUCCEEDED then 'PAID' else 'UNPAID') + '</span></div><div class="t-micro c-muted mt-8">TxID ' + (if $Attempt/TransactionId = empty then '—' else $Attempt/TransactionId) + ' (simulated)</div>'
+        + (if $Attempt/TransactionId = empty then '' else '<div class="t-micro c-muted mt-8 story-only">Paid ' + $At + '</div>')
+        + (if $Attempt/RefundId = empty then '' else '<div class="t-micro c-muted mt-8 story-only">Refunded ' + $Amount + ' on ' + $RefundedAt + ' · ' + $Attempt/RefundId + '</div>');
+    end if;
+  end loop;
+  return (if $Paid = '' then '<div class="t-small"><span class="c-error">UNPAID</span></div>' else $Paid) + $Failed;
+end;
+
+/** Where the order went, with the notes, the courier and the phone number of the guest. */
+create or modify microflow Storefront.SUB_ReceiptPlaceHtml("Order": Ordering.Order) returns String as $Html
+folder 'Receipt'
+begin
+  $Phone = call microflow Storefront.SUB_Escape("Text" = $Order/ContactPhone);
+  if $Order/OrderType = Ordering.OrderType.PICKUP then
+    $Store = call microflow Ordering.SUB_GetStore();
+    return '<div class="t-small">' + $Store/StoreName + '<br>' + $Store/AddressLine + '</div><div class="t-micro c-muted mt-8">Contact: ' + $Phone + '</div>';
+  end if;
+  retrieve $Courier from $Order/Ordering.Order_Courier;
+  $Line1 = call microflow Storefront.SUB_Escape("Text" = $Order/AddressLine1);
+  $Line2 = call microflow Storefront.SUB_Escape("Text" = $Order/AddressLine2);
+  $City = call microflow Storefront.SUB_Escape("Text" = $Order/City + ', ' + $Order/State + ' ' + $Order/Zip);
+  $Notes = call microflow Storefront.SUB_Escape("Text" = $Order/DeliveryNotes);
+  return '<div class="t-small">' + $Line1 + (if $Line2 = '' then '' else ', ' + $Line2) + '<br>' + $City + '</div>' + (if $Notes = '' then '' else '<div class="t-micro c-muted mt-8">' + $Notes + '</div>')
+    + (if $Order/Status = Ordering.OrderStatus.DELIVERED and $Courier != empty then '<div class="t-micro c-muted mt-8">Courier: ' + $Courier/NodeHandle + '</div>' else '') + '<div class="t-micro c-muted mt-8">Contact: ' + $Phone + '</div>';
+end;
+
+/** When the order reached which status: times and statuses, no names and no reasons (BR-PRF-11). */
+create or modify microflow Storefront.SUB_ReceiptHistoryHtml("Order": Ordering.Order) returns String as $Html
+folder 'Receipt'
+begin
+  declare $Rows String = '';
+  retrieve $Changes from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq asc;
+  loop $Change in $Changes
+  begin
+    $At = call java action Ordering.FormatStoreTime("Moment" = $Change/ChangedAt, "Pattern" = 'HH:mm');
+    $Plain = call microflow Ordering.SUB_StatusPlainLabel("Status" = $Change/ToStatus);
+    $Class = call microflow Ordering.SUB_StatusClass("Status" = $Change/ToStatus);
+    set $Rows = $Rows + '<div><span class="ts">' + $At + '</span><span class="' + $Class + '" title="' + $Plain + '"><span aria-hidden="true">●</span>' + getCaption($Change/ToStatus) + '<span class="sr-only"> (' + $Plain + ')</span></span></div>';
+  end loop;
+  return $Rows;
+end;
+
+/** The receipt of an order that this session may open, with its tracking token or its number; any other order does not exist (LITE-SES-03). */
+create or modify microflow Storefront.DS_Receipt("Token": String) returns Storefront.Receipt as $Receipt
+folder 'Receipt'
+begin
+  $View = call microflow Storefront.DS_OrderByToken("Token" = $Token);
+  $Receipt = create Storefront.Receipt ("IsFound" = $View/IsFound);
+  if not($View/IsFound) then
+    return $Receipt;
+  end if;
+  $Order = call microflow Storefront.SUB_AccessibleOrder("OrderNumber" = $View/OrderNumber);
+  $Name = call microflow Storefront.SUB_Escape("Text" = $Order/ContactName);
+  $Email = call microflow Storefront.SUB_Escape("Text" = $Order/ContactEmail);
+  $Lines = call microflow Storefront.SUB_ReceiptLinesHtml("Order" = $Order);
+  $Totals = call microflow Storefront.SUB_ReceiptTotalsHtml("Order" = $Order);
+  $Payment = call microflow Storefront.SUB_ReceiptPaymentHtml("Order" = $Order);
+  $Place = call microflow Storefront.SUB_ReceiptPlaceHtml("Order" = $Order);
+  $History = call microflow Storefront.SUB_ReceiptHistoryHtml("Order" = $Order);
+  retrieve $Refund from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order and RefundId != empty first;
+  change $Receipt ("Token" = $View/Token, "Number" = $View/Number, "Hash" = $Order/CommitHash, "AuthorHtml" = $Name + ' &lt;' + $Email + '&gt;', "DateText" = $View/PlacedText + ' (America/Los_Angeles) · ' + $View/TypeLabel,
+    "StatusLabel" = $View/StatusLabel, "StatusPlain" = $View/StatusPlain, "StatusClass" = $View/StatusClass, "IsCancelled" = $Order/Status = Ordering.OrderStatus.CANCELLED,
+    "CancelText" = if $Refund = empty then $View/RolledBackBanner else substring($View/RolledBackBanner, 0, length($View/RolledBackBanner) - 1) + ' · ' + $Refund/RefundId + '.',
+    "LinesHtml" = $Lines, "TotalsHtml" = $Totals, "Total" = $View/Total, "PaymentHtml" = $Payment, "IsDelivery" = $View/IsDelivery, "PlaceHtml" = $Place, "HistoryHtml" = $History);
+  return $Receipt;
+end;
+grant execute on microflow Storefront.DS_Receipt to Storefront.Guest;

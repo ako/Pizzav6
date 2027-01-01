@@ -1,0 +1,30 @@
+mdl 1;
+
+create or modify nanoflow Storefront.NAV_ReceiptBack("Receipt": Storefront.Receipt) folder 'Orders'
+begin
+  show page Storefront.OrderTracking("Token" = $Receipt/Token);
+end;
+
+/** An order that this session may not open is a page that does not exist. */
+create or modify nanoflow Storefront.NAV_ReceiptOpened("Receipt": Storefront.Receipt) folder 'Orders'
+begin
+  call nanoflow Storefront.NAV_PageOpened("NavKey" = 'track');
+  if not($Receipt/IsFound) then
+    show page Storefront.NotFound;
+  end if;
+end;
+
+/** Opens the print dialog of the browser. The dialog stops the page, so it opens after the click is handled. */
+create or modify javascript action Storefront.PrintPage() returns Boolean platform Web as $$
+setTimeout(() => window.print(), 50);
+return true;
+$$;
+
+create or modify nanoflow Storefront.NAV_Print() folder 'Orders'
+begin
+  call javascript action Storefront.PrintPage();
+end;
+
+grant execute on nanoflow Storefront.NAV_ReceiptBack to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ReceiptOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Print to Storefront.Guest;

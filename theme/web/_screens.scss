@@ -247,3 +247,18 @@
 // The text cursor after the last line of the confirmation log.
 .first-lines .log-line:last-child > span:last-child::after { content: ''; display: inline-block; width: 8px; height: 1.1em; background: var(--success-text); vertical-align: text-bottom; animation: blink 1s step-end infinite; }
 @media (prefers-reduced-motion: reduce) { .first-lines .log-line:last-child > span:last-child::after { animation: none; } }
+
+.scr-13 {
+  .det { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+  table.lines { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.lines th { text-align: left; font-size: 11px; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--border); background: var(--surface-container); }
+  table.lines td { padding: 10px 8px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  table.lines .num { text-align: right; white-space: nowrap; }
+  .mod { font-size: 12px; color: var(--text-secondary); &.add { color: var(--success-text); } &.rem { color: var(--error-text); } }
+  .hist { display: grid; gap: 6px; font-size: 13px; > div { display: flex; gap: 12px; } .ts { color: var(--text-muted); width: 72px; flex-shrink: 0; } }
+  .tablewrap { overflow-x: auto; }
+  @media (max-width: 1023px) { .det { grid-template-columns: 1fr; } }
+  @media print { .history { display: none; } }
+}
+
+@media print { .skip-link { display: none !important; } }

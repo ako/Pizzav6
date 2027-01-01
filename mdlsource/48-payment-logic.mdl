@@ -162,12 +162,12 @@ end;
 create or modify nanoflow Storefront.NAV_Receipt("View": Storefront.OrderView) folder 'Orders'
 begin
   close page;
-  show page Storefront.OrderTracking("Token" = $View/Token);
+  show page Storefront.Receipt("Token" = $View/Token);
 end;
 
 create or modify nanoflow Storefront.NAV_OpenReceipt("View": Storefront.OrderView) folder 'Orders'
 begin
-  show page Storefront.OrderTracking("Token" = $View/Token);
+  show page Storefront.Receipt("Token" = $View/Token);
 end;
 
 create or modify nanoflow Storefront.NAV_BackToCart() folder 'Orders'

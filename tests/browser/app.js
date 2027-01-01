@@ -23,20 +23,44 @@ async function escape(page) {
   await page.keyboard.press('Escape');
 }
 
-/** Ends the guest session of a browser. The trial licence of Mendix allows only a few sessions at the same time. */
+const sessions = new WeakMap();
+/** Remembers every session that the server gives to a browser. */
+function watch(context) {
+  const ids = new Set();
+  sessions.set(context, ids);
+  context.on('response', async response => {
+    const cookie = await response.headerValue('set-cookie').catch(() => null);
+    const id = cookie && cookie.match(/XASSESSIONID=([^;\s]+)/);
+    if (id) ids.add(id[1]);
+  });
+}
+
+/** Ends the guest sessions of a browser. The trial licence of Mendix allows only a few sessions at the same time. */
 async function leave(context) {
   await context.setOffline(false);
-  // Leave the app first: a page that polls after the logout would start a new session.
-  for (const p of context.pages()) await p.goto('about:blank').catch(() => {});
-  const post = (action, headers = {}) => context.request.post(new URL('/xas/', BASE).href, { headers, data: { action, params: {} } });
-  for (let n = 0; n < 4; n++) {
-    await new Promise(r => setTimeout(r, 300)); // a request that is still running would bring the session back
-    if (!(await context.cookies()).some(c => /SESSIONID/i.test(c.name))) return;
-    try {
-      const { csrftoken } = await (await post('get_session_data')).json();
-      await post('logout', { 'X-Csrf-Token': csrftoken });
-    } catch { /* try again */ }
+  for (const p of context.pages()) {
+    // Without the answer to its first request nobody knows the session; and a page that polls after the logout would start a new one.
+    await p.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+    await p.goto('about:blank').catch(() => {});
   }
+  await new Promise(r => setTimeout(r, 300)); // a request that is still running
+  const ids = sessions.get(context) || new Set();
+  for (const c of await context.cookies()) if (c.name === 'XASSESSIONID') ids.add(c.value);
+  await context.clearCookies();
+  for (const id of ids) {
+    const post = async (action, more = {}) => (await fetch(new URL('/xas/', BASE), { method: 'POST', headers: { 'content-type': 'application/json', cookie: `XASSESSIONID=${id}`, ...more }, body: JSON.stringify({ action, params: {} }) }));
+    for (let n = 0; n < 3; n++) {
+      try {
+        const answer = await post('get_session_data');
+        const given = (answer.headers.get('set-cookie') || '').match(/XASSESSIONID=([^;\s]+)/);
+        if (given && given[1] !== id && !/^"?"?$/.test(given[1])) ids.add(given[1]); // the session had ended; the question started another one
+        const { csrftoken } = await answer.json();
+        if (!given || given[1] === id) await post('logout', { 'X-Csrf-Token': csrftoken });
+        break;
+      } catch { /* try again */ }
+    }
+  }
+  ids.clear();
 }
 
 const endSession = page => leave(page.context());
@@ -44,9 +68,10 @@ const endSession = page => leave(page.context());
 // Every test starts with an empty session of its own and ends it.
 const test = base.test.extend({
   context: async ({ context }, use) => {
+    watch(context);
     await use(context);
     await leave(context);
   },
 });
 
-module.exports = { ...base, test, BASE, SPEED, escape, endSession, PHONE, TABLET, SCREENS, open };
+module.exports = { ...base, test, watch, BASE, SPEED, escape, endSession, PHONE, TABLET, SCREENS, open };

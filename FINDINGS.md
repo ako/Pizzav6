@@ -98,3 +98,9 @@ The courier group (EP-13) is commit eeb5a11: it was pushed without a title by mi
 - `mxcli test --local` and the test stage of `mxcli verify` use port 8081: another app on that port makes the whole stage fail before the first test.
 - Each tracking state of the prototype is compared with a real order in that state. A model update makes open pages reload, so nothing may be deployed while those tests hold their pages.
 - A story and the prototype differ on the rollback question ("$26.58 will be refunded to …" against "You'll get a full refund of …"). The story decides.
+
+## EP-09 Receipt
+
+- The print style of the prototype hides the navigation but not the "Skip to main content" link, which would print on top of the receipt. The app hides it in print.
+- `window.print()` stops the page until the dialog closes. Called directly from a nanoflow it also holds the click that started it, so it opens 50 ms later.
+- A browser page that is closed before its first answer arrives leaves a session behind that nobody can end, for ten minutes. On a busy machine that filled the six sessions of the trial licence and made 24 tests fail. The tests now wait for a quiet page and end every session they were given.

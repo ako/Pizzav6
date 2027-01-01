@@ -97,3 +97,12 @@ create or modify non-persistent entity Storefront.BuildPanel (
   "BarHtml": String(100), "StagesHtml": String(unlimited), "LogHtml": String(unlimited), "Summary": String(100), "IsFailed": Boolean default false
 );
 grant read * on entity Storefront.BuildPanel to Storefront.Guest;
+
+/** The receipt of an order (SCR-13), from the snapshot that was made when the order was placed. */
+create or modify non-persistent entity Storefront.Receipt (
+  "IsFound": Boolean default false, "Token": String(32), "Number": String(10), "Hash": String(7), "AuthorHtml": String(600), "DateText": String(80),
+  "StatusLabel": String(20), "StatusPlain": String(40), "StatusClass": String(40), "IsCancelled": Boolean default false, "CancelText": String(500),
+  "LinesHtml": String(unlimited), "TotalsHtml": String(unlimited), "Total": String(20), "PaymentHtml": String(unlimited),
+  "IsDelivery": Boolean default true, "PlaceHtml": String(unlimited), "HistoryHtml": String(unlimited)
+);
+grant read * on entity Storefront.Receipt to Storefront.Guest;
