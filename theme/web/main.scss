@@ -1,3 +1,7 @@
 @import "custom-variables";
-@import "theme-dark";
-@import "theme-neutral";
+// Look of the app: the stylesheet of the prototype, copied unchanged
+// (RealMecowhy/git-pizza-mxdev-benchmark, CC BY 4.0), then what Mendix needs on top of it.
+@import "fonts";
+@import "prototype";
+@import "screens";
+@import "gitpizza";

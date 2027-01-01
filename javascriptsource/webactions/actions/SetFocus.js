@@ -6,7 +6,6 @@
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
 import { Big } from "big.js";
-import { isFocusable, focusFirst, setFocus } from "./FocusHelper";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -18,16 +17,6 @@ import { isFocusable, focusFirst, setFocus } from "./FocusHelper";
  */
 export async function SetFocus(targetSelector) {
 	// BEGIN USER CODE
-    const targetNode = targetSelector ? document.querySelector(targetSelector) : null;
-    if (targetNode) {
-        if (isFocusable(targetNode)) {
-            setFocus(targetNode);
-        } else {
-            // If the target is not focusable, select the first focusable within
-            focusFirst(targetNode);
-        }
-    } else {
-        console.warn(`No DOM node found to set focus for query selector ${targetSelector}`);
-    }
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

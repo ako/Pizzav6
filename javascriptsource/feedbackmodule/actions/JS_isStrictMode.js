@@ -5,7 +5,6 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
-import "mx-global";
 import { Big } from "big.js";
 
 // BEGIN EXTRA CODE
@@ -16,26 +15,6 @@ import { Big } from "big.js";
  */
 export async function JS_isStrictMode() {
 	// BEGIN USER CODE
-    return new Promise(resolve => {
-        try {
-            mx.data.create({
-                entity: "FeedbackModule.Feedback",
-                callback: obj => {
-                    mx.data.remove({
-                        guid: obj.getGuid(),
-                        callback: () => resolve(false),
-                        error: () => resolve(false)
-                    });
-                },
-                error: () => resolve(false)
-            });
-        } catch (err) {
-            if (err.message.includes("mx.data.create is disabled")) {
-                resolve(true);
-            } else {
-                resolve(true);
-            }
-        }
-    });
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

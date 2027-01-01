@@ -1,0 +1,251 @@
+mdl 1;
+/** Carts, prices, orders, payments, kitchen and couriers. */
+create or modify module Ordering;
+
+create or modify enumeration Ordering.DiscountType (PERCENT 'PERCENT', FIXED_AMOUNT 'FIXED_AMOUNT', FREE_DELIVERY 'FREE_DELIVERY');
+create or modify enumeration Ordering.CouponState (NONE 'NONE', APPLIED 'VALIDATED', NOT_APPLIED 'NOT_APPLIED', INVALID 'REJECTED');
+create or modify enumeration Ordering.OrderType (DELIVERY 'Delivery', PICKUP 'Pickup');
+create or modify enumeration Ordering.OrderSource (GUEST 'GUEST', SIMULATOR 'SIM');
+create or modify enumeration Ordering.OrderStatus (
+  PAYMENT_PENDING 'STAGED', PAYMENT_FAILED 'PAYMENT_FAILED', QUEUED 'QUEUED', BAKING 'BAKING', QA_CHECK 'QA_CHECK',
+  READY_FOR_DISPATCH 'DISPATCH_READY', READY_FOR_PICKUP 'READY_TO_PULL', OUT_FOR_DELIVERY 'IN_TRANSIT',
+  DELIVERED 'DEPLOYED', PICKED_UP 'PULLED', CANCELLED 'ROLLED_BACK');
+create or modify enumeration Ordering.PaymentStatus (UNPAID 'UNPAID', PAID 'PAID', REFUNDED 'REFUNDED');
+create or modify enumeration Ordering.PaymentMethod (CARD 'Card', APPLE_PAY 'Apple Pay', GOOGLE_PAY 'Google Pay');
+create or modify enumeration Ordering.TestCard (VISA_4242 'Visa •••• 4242', MASTERCARD_4444 'Mastercard •••• 4444', VISA_0002 'Visa •••• 0002', VISA_9995 'Visa •••• 9995', AMEX_0005 'Amex •••• 0005');
+create or modify enumeration Ordering.AttemptStatus (PROCESSING 'PROCESSING', SUCCEEDED 'SUCCEEDED', FAILED 'FAILED', REFUNDED 'REFUNDED');
+create or modify enumeration Ordering.FailureCode (DECLINED 'Card declined by issuer', INSUFFICIENT_FUNDS 'Insufficient funds', GATEWAY_TIMEOUT 'Payment gateway timed out', VOIDED 'Voided — order cancelled');
+create or modify enumeration Ordering.FeeWaiver (THRESHOLD 'THRESHOLD', COUPON 'COUPON');
+create or modify enumeration Ordering.TipOption (NONE '0%', TEN '10%', FIFTEEN '15%', TWENTY '20%');
+create or modify enumeration Ordering.ModifierType (CRUST 'CRUST', SAUCE 'SAUCE', CHEESE 'CHEESE', ADD 'ADD', REMOVE 'REMOVE');
+create or modify enumeration Ordering.ActorType (GUEST 'GUEST', SIMULATOR 'SIMULATOR', SYSTEM 'SYSTEM', KITCHEN 'KITCHEN', MANAGER 'MANAGER');
+create or modify enumeration Ordering.LogLevel (INFO 'INFO', SUCCESS 'SUCCESS', WARN 'WARN', ERROR 'ERROR', DEBUG 'DEBUG');
+create or modify enumeration Ordering.CourierStatus (OFF_DUTY 'OFF_DUTY', AVAILABLE 'IDLE', TO_STORE 'EN_ROUTE_TO_STORE', AT_STORE 'WAITING_HANDOVER', DELIVERING 'IN_TRANSIT', RETURNING 'RETURNING');
+create or modify enumeration Ordering.VehicleType (E_BIKE 'e-bike', SCOOTER 'scooter', CAR 'car');
+create or modify enumeration Ordering.OvenStatus (ONLINE 'ONLINE', OFFLINE 'OFFLINE');
+
+create or modify persistent entity Ordering.Coupon (
+  "Code": String(30) not null unique,
+  "Description": String(140),
+  "DiscountType": Enumeration(Ordering.DiscountType),
+  "DiscountValue": Decimal default 0,
+  "MaxDiscount": Decimal,
+  "MinSubtotal": Decimal default 0,
+  "ValidFrom": DateTime,
+  "ValidUntil": DateTime,
+  "IsActive": Boolean default true,
+  "DeliveryOnly": Boolean default false
+);
+
+create or modify persistent entity Ordering.DeliveryZone (
+  "Zip": String(5) not null unique,
+  "Neighborhood": String(40),
+  "DistanceMiles": Decimal,
+  "IsActive": Boolean default true
+);
+
+create or modify persistent entity Ordering.Oven (
+  "Code": String(10) not null unique,
+  "DisplayName": String(30),
+  "OvenType": String(30),
+  "TargetTempF": Integer,
+  "CapacityOrders": Integer default 3,
+  "Status": Enumeration(Ordering.OvenStatus)
+);
+
+/** One cart per guest session; the owner is the anonymous user of the session. */
+create or modify persistent entity Ordering.Cart (
+  "ItemCount": Integer default 0,
+  "OrderType": Enumeration(Ordering.OrderType) default DELIVERY,
+  "TipOption": Enumeration(Ordering.TipOption) default FIFTEEN,
+  "UpdatedAt": DateTime
+);
+
+create or modify persistent entity Ordering.CartLine (
+  "Quantity": Integer default 1,
+  "ConfigKey": String(400),
+  "SortOrder": AutoNumber default 1
+);
+
+/** A snapshot of what was ordered; amounts never change after placement. */
+create or modify persistent entity Ordering.Order (
+  "OrderNumber": Integer not null unique,
+  "CommitHash": String(7),
+  "TrackingToken": String(32),
+  "Source": Enumeration(Ordering.OrderSource),
+  "OrderType": Enumeration(Ordering.OrderType),
+  "Status": Enumeration(Ordering.OrderStatus),
+  "StatusChangedAt": DateTime,
+  "PaymentStatus": Enumeration(Ordering.PaymentStatus) default UNPAID,
+  "ContactName": String(80),
+  "ContactEmail": String(254),
+  "ContactPhone": String(20),
+  "AddressLine1": String(80),
+  "AddressLine2": String(80),
+  "City": String(40),
+  "State": String(2),
+  "Zip": String(5),
+  "DeliveryNotes": String(140),
+  "DistanceMiles": Decimal default 0,
+  "CouponCode": String(30),
+  "Subtotal": Decimal default 0,
+  "DiscountAmount": Decimal default 0,
+  "DeliveryFee": Decimal default 0,
+  "DeliveryFeeWaivedBy": Enumeration(Ordering.FeeWaiver),
+  "TaxRatePercent": Decimal default 0,
+  "TaxAmount": Decimal default 0,
+  "TipOption": Enumeration(Ordering.TipOption) default NONE,
+  "TipAmount": Decimal default 0,
+  "Total": Decimal default 0,
+  "PlacedAt": DateTime,
+  "PaidAt": DateTime,
+  "QueuedAt": DateTime,
+  "BakingStartedAt": DateTime,
+  "QaStartedAt": DateTime,
+  "ReadyAt": DateTime,
+  "DispatchedAt": DateTime,
+  "CompletedAt": DateTime,
+  "CancelledAt": DateTime,
+  "RouteProgressPercent": Integer default 0,
+  /** Seconds from payment to delivery or pickup; filled when the order completes. */
+  "PipelineSeconds": Integer,
+  "TimerProgress": Decimal default 0,
+  "TimerAnchorAt": DateTime,
+  "QaSlicedDone": Boolean default false,
+  "QaExtrasDone": Boolean default false,
+  "QaSealedDone": Boolean default false,
+  "RemakeCount": Integer default 0,
+  "IsPriority": Boolean default false,
+  "CancelReason": String(200),
+  "CancelledBy": Enumeration(Ordering.ActorType)
+)
+index ("TrackingToken")
+index ("Status", "Source")
+index ("CompletedAt")
+index ("ContactEmail");
+
+create or modify persistent entity Ordering.OrderLine (
+  "ProductCode": String(5),
+  "ProductName": String(40),
+  "RealWorldName": String(40),
+  "ModuleKey": String(40),
+  "Kind": Enumeration(Catalog.ProductKind),
+  "SizeCode": Enumeration(Catalog.SizeCode),
+  "SizeLabel": String(40),
+  "Quantity": Integer,
+  "UnitPrice": Decimal,
+  "LineTotal": Decimal,
+  "Allergens": String(200),
+  "IsVegetarian": Boolean default false,
+  "IsVegan": Boolean default false,
+  "SortOrder": Integer
+);
+
+create or modify persistent entity Ordering.OrderLineModifier (
+  "ModifierType": Enumeration(Ordering.ModifierType),
+  "ItemKey": String(30),
+  "Name": String(50),
+  "Price": Decimal default 0,
+  "IsDefault": Boolean default false,
+  "SortOrder": Integer
+);
+
+create or modify persistent entity Ordering.PaymentAttempt (
+  "AttemptNumber": Integer,
+  "Method": Enumeration(Ordering.PaymentMethod),
+  "TestCard": Enumeration(Ordering.TestCard),
+  "Amount": Decimal,
+  "Status": Enumeration(Ordering.AttemptStatus),
+  "FailureCode": Enumeration(Ordering.FailureCode),
+  "TransactionId": String(24),
+  "StartedAt": DateTime,
+  "FinishedAt": DateTime,
+  "RefundedAt": DateTime,
+  "RefundId": String(24)
+);
+
+create or modify persistent entity Ordering.OrderStatusChange (
+  "FromStatus": Enumeration(Ordering.OrderStatus),
+  "ToStatus": Enumeration(Ordering.OrderStatus),
+  "ChangedAt": DateTime,
+  "ActorType": Enumeration(Ordering.ActorType),
+  "ActorName": String(60),
+  "Reason": String(200),
+  "Seq": Integer
+);
+
+create or modify persistent entity Ordering.OrderLogEntry (
+  "LoggedAt": DateTime,
+  "Level": Enumeration(Ordering.LogLevel),
+  "Tag": String(12),
+  "Message": String(200),
+  "IsCustomerVisible": Boolean default true,
+  "Seq": Integer
+);
+
+create or modify persistent entity Ordering.Courier (
+  "Code": String(5) not null unique,
+  "Name": String(60),
+  "NodeHandle": String(30),
+  "VehicleType": Enumeration(Ordering.VehicleType),
+  "Plate": String(10),
+  "Phone": String(20),
+  "Status": Enumeration(Ordering.CourierStatus),
+  "StatusChangedAt": DateTime,
+  "TripProgressPercent": Integer default 0,
+  "TimerProgress": Decimal default 0,
+  "TimerAnchorAt": DateTime
+);
+
+/** An order that a guest session may open: placed in it, looked up in it or opened with its tracking link. */
+create or modify persistent entity Ordering.OrderAccess (
+  "GrantedAt": DateTime,
+  "IsPlacedHere": Boolean default false
+);
+
+/** The amounts of a cart or order, calculated by SUB_CalculateAmounts (BR-PRICE-04 to 10). */
+create or modify non-persistent entity Ordering.Amounts (
+  "Subtotal": Decimal default 0,
+  "Discount": Decimal default 0,
+  "DeliveryFee": Decimal default 0,
+  "FeeWaiver": Enumeration(Ordering.FeeWaiver),
+  "Tax": Decimal default 0,
+  "Tip": Decimal default 0,
+  "Total": Decimal default 0
+);
+
+/** Outcome of a coupon check (BR-PRICE-06). */
+create or modify non-persistent entity Ordering.CouponCheck (
+  "State": Enumeration(Ordering.CouponState) default NONE,
+  "Message": String(200)
+);
+
+/** Outcome of adding to the cart: ADDED, MERGED, CAPPED, LINE_FULL or CART_FULL. */
+create or modify non-persistent entity Ordering.AddResult (
+  "Outcome": String(20),
+  "Added": Integer default 0,
+  "Quantity": Integer default 0
+);
+
+create or modify association Ordering.Cart_User from Ordering.Cart to System.User type Reference on delete cascade;
+create or modify association Ordering.Cart_Coupon from Ordering.Cart to Ordering.Coupon type Reference;
+create or modify association Ordering.CartLine_Cart from Ordering.CartLine to Ordering.Cart type Reference on delete cascade;
+create or modify association Ordering.CartLine_Product from Ordering.CartLine to Catalog.Product type Reference;
+create or modify association Ordering.CartLine_ProductSize from Ordering.CartLine to Catalog.ProductSize type Reference;
+create or modify association Ordering.CartLine_Crust from Ordering.CartLine to Catalog.PizzaOption type Reference;
+create or modify association Ordering.CartLine_Sauce from Ordering.CartLine to Catalog.PizzaOption type Reference;
+create or modify association Ordering.CartLine_Cheese from Ordering.CartLine to Catalog.PizzaOption type Reference;
+create or modify association Ordering.CartLine_Extras from Ordering.CartLine to Catalog.PizzaOption type ReferenceSet;
+create or modify association Ordering.CartLine_Removed from Ordering.CartLine to Catalog.Ingredient type ReferenceSet;
+create or modify association Ordering.Order_Oven from Ordering.Order to Ordering.Oven type Reference;
+create or modify association Ordering.Order_Courier from Ordering.Order to Ordering.Courier type Reference;
+/** The cart an order was placed from; it is emptied when the payment succeeds. */
+create or modify association Ordering.Order_Cart from Ordering.Order to Ordering.Cart type Reference;
+create or modify association Ordering.Courier_CurrentOrder from Ordering.Courier to Ordering.Order type Reference;
+create or modify association Ordering.OrderLine_Order from Ordering.OrderLine to Ordering.Order type Reference on delete cascade;
+create or modify association Ordering.OrderLineModifier_OrderLine from Ordering.OrderLineModifier to Ordering.OrderLine type Reference on delete cascade;
+create or modify association Ordering.PaymentAttempt_Order from Ordering.PaymentAttempt to Ordering.Order type Reference on delete cascade;
+create or modify association Ordering.OrderStatusChange_Order from Ordering.OrderStatusChange to Ordering.Order type Reference on delete cascade;
+create or modify association Ordering.OrderLogEntry_Order from Ordering.OrderLogEntry to Ordering.Order type Reference on delete cascade;
+create or modify association Ordering.OrderAccess_Order from Ordering.OrderAccess to Ordering.Order type Reference on delete cascade;
+create or modify association Ordering.OrderAccess_User from Ordering.OrderAccess to System.User type Reference on delete cascade;

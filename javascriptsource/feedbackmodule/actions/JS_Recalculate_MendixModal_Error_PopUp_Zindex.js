@@ -5,7 +5,6 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
-import "mx-global";
 import { Big } from "big.js";
 
 // BEGIN EXTRA CODE
@@ -16,25 +15,6 @@ import { Big } from "big.js";
  */
 export async function JS_Recalculate_MendixModal_Error_PopUp_Zindex() {
 	// BEGIN USER CODE
-
-	function setModalZindex(cssSelector, zIndexValue) {
-		try {
-			const htmlElement = document.querySelectorAll(cssSelector);
-
-			if(!htmlElement.length) {
-				return;
-			}
-
-			htmlElement.forEach(item => item.style.zIndex = zIndexValue);
-
-		} catch(error) {
-			console.warn("Feedback Module JS Action JS_Recalculate_Modal_Zindex could not execute correctly.", error);
-		}
-	};
-
-	setTimeout(() => {
-		setModalZindex(".mx-dialog-info, mx-dialog-warning, .mx-dialog-error", "90");
-		setModalZindex(".mx-underlay", "80");
-	},500);
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

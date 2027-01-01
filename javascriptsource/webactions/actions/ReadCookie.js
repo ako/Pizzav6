@@ -16,8 +16,6 @@ import { Big } from "big.js";
  */
 export async function ReadCookie(key) {
 	// BEGIN USER CODE
-    const entry = document.cookie.split("; ").find(row => row.startsWith(`${key}=`));
-    const value = entry ? entry.split("=")[1] : undefined;
-    return value ? value : "";
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

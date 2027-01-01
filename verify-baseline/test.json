@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "checker": "mxcli test",
+  "findings": []
+}

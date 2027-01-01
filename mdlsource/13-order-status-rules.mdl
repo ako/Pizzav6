@@ -1,0 +1,31 @@
+mdl 1;
+/** Plain meaning of an order status (order lifecycle, section 2). */
+create or modify microflow Ordering.SUB_StatusPlainLabel("Status": Enumeration(Ordering.OrderStatus)) returns String as $Label
+folder 'Status'
+begin
+  return if $Status = Ordering.OrderStatus.PAYMENT_PENDING then 'Awaiting payment'
+    else if $Status = Ordering.OrderStatus.PAYMENT_FAILED then 'Payment failed'
+    else if $Status = Ordering.OrderStatus.QUEUED then 'Order received'
+    else if $Status = Ordering.OrderStatus.BAKING then 'In the oven'
+    else if $Status = Ordering.OrderStatus.QA_CHECK then 'Quality check & packing'
+    else if $Status = Ordering.OrderStatus.READY_FOR_DISPATCH then 'Waiting for courier'
+    else if $Status = Ordering.OrderStatus.READY_FOR_PICKUP then 'Ready for pickup'
+    else if $Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then 'On the way'
+    else if $Status = Ordering.OrderStatus.DELIVERED then 'Delivered'
+    else if $Status = Ordering.OrderStatus.PICKED_UP then 'Picked up'
+    else if $Status = Ordering.OrderStatus.CANCELLED then 'Cancelled'
+    else '';
+end;
+
+/** CSS class of the status badge. */
+create or modify microflow Ordering.SUB_StatusClass("Status": Enumeration(Ordering.OrderStatus)) returns String as $Class
+folder 'Status'
+begin
+  return if $Status = Ordering.OrderStatus.PAYMENT_PENDING then 'badge st-staged'
+    else if $Status = Ordering.OrderStatus.PAYMENT_FAILED or $Status = Ordering.OrderStatus.CANCELLED then 'badge st-failed'
+    else if $Status = Ordering.OrderStatus.QUEUED then 'badge st-queued'
+    else if $Status = Ordering.OrderStatus.BAKING then 'badge st-baking'
+    else if $Status = Ordering.OrderStatus.QA_CHECK then 'badge st-qa'
+    else if $Status = Ordering.OrderStatus.DELIVERED or $Status = Ordering.OrderStatus.PICKED_UP then 'badge st-deployed'
+    else 'badge st-dispatch';
+end;

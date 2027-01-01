@@ -1,0 +1,486 @@
+mdl 1;
+CREATE OR MODIFY SNIPPET Storefront.SN_Banner FOLDER 'Shell' {
+  HTMLELEMENT div11 (tagName: 'div', tagContentMode: 'container', Class: 'demo-banner') {
+    attribute at1 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''note''')
+    tagcontentcontainer c10 {
+      HTMLELEMENT span9 (tagName: 'span', tagContentMode: 'container', Class: 'txt') {
+        tagcontentcontainer c8 {
+          HTMLELEMENT strong4 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+            tagcontentcontainer c3 {
+              DYNAMICTEXT txt2 (Content: 'DEMO MODE //')
+            }
+          }
+          DYNAMICTEXT txt5 (Content: ' ')
+          DYNAMICTEXT txt6 (Content: 'Payments, kitchen and delivery are simulated. No real orders, no real charges.', Class: 'hide-phone')
+          DYNAMICTEXT txt7 (Content: 'Simulated orders & payments', Class: 'only-phone')
+        }
+      }
+    }
+  }
+};
+CREATE OR MODIFY SNIPPET Storefront.SN_Header FOLDER 'Shell' {
+  DATAVIEW dvHeader (DataSource: microflow Storefront.DS_GuestSession, Class: 'dc') {
+    CONTAINER header89 (Class: 'app-header', RenderMode: Header) {
+      HTMLELEMENT button9 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn only-tablet') {
+        attribute at1 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Menu''')
+        attribute at2 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Open the navigation menu''')
+        event ev3 (eventName: 'onClick', eventAction: show page Storefront.NavDrawer)
+        tagcontentcontainer c8 {
+          HTMLELEMENT span7 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+            attribute at4 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c6 {
+              DYNAMICTEXT txt5 (Content: 'menu')
+            }
+          }
+        }
+      }
+      HTMLELEMENT a24 (tagName: 'a', tagContentMode: 'container', Class: 'brand') {
+        attribute at10 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/''')
+        attribute at11 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Git Pizza MxDev home''')
+        event ev12 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Home)
+        tagcontentcontainer c23 {
+          HTMLELEMENT img17 (tagName: 'img', Class: 'logo-h') {
+            attribute at13 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-horizontal.svg''')
+            attribute at14 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            attribute at15 (attributeName: 'width', attributeValueType: 'expression', attributeValueExpression: '''181''')
+            attribute at16 (attributeName: 'height', attributeValueType: 'expression', attributeValueExpression: '''32''')
+          }
+          HTMLELEMENT img22 (tagName: 'img', Class: 'logo-m') {
+            attribute at18 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-mark.svg''')
+            attribute at19 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            attribute at20 (attributeName: 'width', attributeValueType: 'expression', attributeValueExpression: '''36''')
+            attribute at21 (attributeName: 'height', attributeValueType: 'expression', attributeValueExpression: '''36''')
+          }
+        }
+      }
+      HTMLELEMENT nav64 (tagName: '__customTag__', tagNameCustom: 'nav', tagContentMode: 'container', Class: 'main-nav') {
+        attribute at25 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Main''')
+        tagcontentcontainer c63 {
+          HTMLELEMENT a32 (tagName: 'a', tagContentMode: 'container') {
+            attribute at26 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/''')
+            attribute at27 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''home''')
+            attribute at28 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Home''')
+            event ev29 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Home)
+            tagcontentcontainer c31 {
+              DYNAMICTEXT txt30 (Content: './main.js')
+            }
+          }
+          HTMLELEMENT a39 (tagName: 'a', tagContentMode: 'container') {
+            attribute at33 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+            attribute at34 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''menu''')
+            attribute at35 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Menu''')
+            event ev36 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+            tagcontentcontainer c38 {
+              DYNAMICTEXT txt37 (Content: './menu.ts')
+            }
+          }
+          HTMLELEMENT a48 (tagName: 'a', tagContentMode: 'container', Class: 'disabled', Visible: $currentObject/CartCount = 0) {
+            attribute at40 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''link''')
+            attribute at41 (attributeName: 'tabindex', attributeValueType: 'expression', attributeValueExpression: '''0''')
+            attribute at42 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            attribute at43 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''checkout''')
+            attribute at44 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Your manifest is empty. Import a module first.''')
+            attribute at45 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Checkout. Your manifest is empty. Import a module first.''')
+            tagcontentcontainer c47 {
+              DYNAMICTEXT txt46 (Content: './checkout.yml')
+            }
+          }
+          HTMLELEMENT a55 (tagName: 'a', tagContentMode: 'container', Visible: $currentObject/CartCount > 0) {
+            attribute at49 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/checkout''')
+            attribute at50 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''checkout''')
+            attribute at51 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Checkout''')
+            event ev52 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Checkout)
+            tagcontentcontainer c54 {
+              DYNAMICTEXT txt53 (Content: './checkout.yml')
+            }
+          }
+          HTMLELEMENT a62 (tagName: 'a', tagContentMode: 'container') {
+            attribute at56 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/track''')
+            attribute at57 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''track''')
+            attribute at58 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Track order''')
+            event ev59 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+            tagcontentcontainer c61 {
+              DYNAMICTEXT txt60 (Content: './track.log')
+            }
+          }
+        }
+      }
+      CONTAINER div88 (Class: 'header-tools') {
+        HTMLELEMENT form75 (tagName: '__customTag__', tagNameCustom: 'form', tagContentMode: 'container', Class: 'grep') {
+          attribute at65 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''search''')
+          event ev66 (eventName: 'onSubmit', eventAction: call nanoflow Storefront.NAV_SearchMenu(FieldId = 'header-q'))
+          tagcontentcontainer c74 {
+            HTMLELEMENT span70 (tagName: 'span', tagContentMode: 'container', Class: 'ms md c-muted') {
+              attribute at67 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c69 {
+                DYNAMICTEXT txt68 (Content: 'search')
+              }
+            }
+            HTMLELEMENT q (tagName: '__customTag__', tagNameCustom: 'input') {
+              attribute at71 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''header-q''')
+              attribute at72 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Search the menu''')
+              attribute at73 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''grep --pizza ''''...''''''')
+            }
+          }
+        }
+        HTMLELEMENT a87 (tagName: 'a', tagContentMode: 'container', Class: 'icon-btn') {
+          attribute at76 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+          attribute at77 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = CartLabel))
+          attribute at78 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''MANIFEST.LOCK — cart''')
+          attribute at79 (attributeName: 'data-cart', attributeValueType: 'expression', attributeValueExpression: '''open''')
+          event ev80 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
+          tagcontentcontainer c86 {
+            HTMLELEMENT span84 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at81 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c83 {
+                DYNAMICTEXT txt82 (Content: 'shopping_cart')
+              }
+            }
+            DYNAMICTEXT txt85 (Content: '{1}', ContentParams: ({1} = CartBubble), Class: 'count-bubble', Visible: $currentObject/CartCount > 0)
+          }
+        }
+      }
+    }
+    LIVETIMER tmrSession (seconds: 5, onTick: call nanoflow Storefront.NAV_PollSession)
+  }
+};
+CREATE OR MODIFY SNIPPET Storefront.SN_Explorer FOLDER 'Shell' (
+  Variables: ($CategoriesOpen: Boolean = true, $DeploymentsOpen: Boolean = false)
+) {
+  DATAVIEW dvExplorer (DataSource: microflow Storefront.DS_GuestSession, Class: 'dc') {
+    CONTAINER div5 (Class: 'sb-head') {
+      CONTAINER div2 (Class: 't-label c-primary') {
+        DYNAMICTEXT txt1 (Content: 'Project Explorer')
+      }
+      CONTAINER div4 (Class: 't-small c-muted mt-8') {
+        DYNAMICTEXT txt3 (Content: 'src/pizza-mxdev/')
+      }
+    }
+    HTMLELEMENT nav87 (tagName: '__customTag__', tagNameCustom: 'nav', tagContentMode: 'container') {
+      attribute at6 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Project files''')
+      tagcontentcontainer c86 {
+        HTMLELEMENT a17 (tagName: 'a', tagContentMode: 'container') {
+          attribute at7 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/''')
+          attribute at8 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''home''')
+          attribute at9 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Home''')
+          event ev10 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Home)
+          tagcontentcontainer c16 {
+            HTMLELEMENT span14 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+              attribute at11 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c13 {
+                DYNAMICTEXT txt12 (Content: 'folder')
+              }
+            }
+            DYNAMICTEXT txt15 (Content: 'Root')
+          }
+        }
+        HTMLELEMENT a30 (tagName: 'a', tagContentMode: 'container') {
+          attribute at18 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#''')
+          attribute at19 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''button''')
+          attribute at20 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''menu''')
+          attribute at21 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Menu categories''')
+          attribute at22 (attributeName: 'aria-expanded', attributeValueType: 'expression', attributeValueExpression: 'if $CategoriesOpen then ''true'' else ''false''')
+          event ev23 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Not(Value = $CategoriesOpen) returns ($CategoriesOpen = $ActionReturnValue))
+          tagcontentcontainer c29 {
+            HTMLELEMENT span27 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+              attribute at24 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c26 {
+                DYNAMICTEXT txt25 (Content: 'list')
+              }
+            }
+            DYNAMICTEXT txt28 (Content: 'Categories')
+          }
+        }
+        CONTAINER div55 (Class: 'sub', Visible: $CategoriesOpen) {
+          HTMLELEMENT a36 (tagName: 'a', tagContentMode: 'container') {
+            attribute at31 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+            attribute at32 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Pizzas''')
+            event ev33 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+            tagcontentcontainer c35 {
+              DYNAMICTEXT txt34 (Content: '{1}', ContentParams: ({1} = 'pizzas.json'))
+            }
+          }
+          HTMLELEMENT a42 (tagName: 'a', tagContentMode: 'container') {
+            attribute at37 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/SIDES''')
+            attribute at38 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Sides & Dips''')
+            event ev39 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'SIDES'))
+            tagcontentcontainer c41 {
+              DYNAMICTEXT txt40 (Content: '{1}', ContentParams: ({1} = 'sides.yml'))
+            }
+          }
+          HTMLELEMENT a48 (tagName: 'a', tagContentMode: 'container') {
+            attribute at43 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/DRINKS''')
+            attribute at44 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Drinks''')
+            event ev45 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'DRINKS'))
+            tagcontentcontainer c47 {
+              DYNAMICTEXT txt46 (Content: '{1}', ContentParams: ({1} = 'drinks.env'))
+            }
+          }
+          HTMLELEMENT a54 (tagName: 'a', tagContentMode: 'container') {
+            attribute at49 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/DESSERTS''')
+            attribute at50 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Desserts''')
+            event ev51 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'DESSERTS'))
+            tagcontentcontainer c53 {
+              DYNAMICTEXT txt52 (Content: '{1}', ContentParams: ({1} = 'desserts.md'))
+            }
+          }
+        }
+        CONTAINER vis56 (Class: 'dc', Visible: $currentObject/LatestOrder != empty) {
+          HTMLELEMENT a69 (tagName: 'a', tagContentMode: 'container') {
+            attribute at57 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#''')
+            attribute at58 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at59 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''track''')
+            attribute at60 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''My last order''')
+            attribute at61 (attributeName: 'aria-expanded', attributeValueType: 'expression', attributeValueExpression: 'if $DeploymentsOpen then ''true'' else ''false''')
+            event ev62 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Not(Value = $DeploymentsOpen) returns ($DeploymentsOpen = $ActionReturnValue))
+            tagcontentcontainer c68 {
+              HTMLELEMENT span66 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at63 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c65 {
+                  DYNAMICTEXT txt64 (Content: 'rocket_launch')
+                }
+              }
+              DYNAMICTEXT txt67 (Content: 'Active_Deployments')
+            }
+          }
+          CONTAINER div85 (Class: 'sub', Visible: $DeploymentsOpen) {
+            HTMLELEMENT a84 (tagName: 'a', tagContentMode: 'container') {
+              attribute at70 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/track/{1}', attributeValueTemplateParams: ({1} = LatestToken))
+              attribute at71 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: 'Track order {1}', attributeValueTemplateParams: ({1} = LatestOrder))
+              event ev72 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+              tagcontentcontainer c83 {
+                DYNAMICTEXT txt73 (Content: '{1}', ContentParams: ({1} = LatestOrder))
+                HTMLELEMENT span82 (tagName: 'span', tagContentMode: 'container', DynamicClasses: $currentObject/LatestStatusClass) {
+                  attribute at74 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = LatestStatusPlain))
+                  tagcontentcontainer c81 {
+                    HTMLELEMENT span78 (tagName: 'span', tagContentMode: 'container') {
+                      attribute at75 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c77 {
+                        DYNAMICTEXT txt76 (Content: '●')
+                      }
+                    }
+                    DYNAMICTEXT txt79 (Content: '{1}', ContentParams: ({1} = LatestStatus))
+                    DYNAMICTEXT txt80 (Content: ' ({1})', ContentParams: ({1} = LatestStatusPlain), Class: 'sr-only')
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    CONTAINER div98 (Class: 'sb-foot') {
+      HTMLELEMENT a97 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-secondary btn-block') {
+        attribute at88 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+        attribute at89 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Start a new order''')
+        event ev90 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+        tagcontentcontainer c96 {
+          HTMLELEMENT span94 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+            attribute at91 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c93 {
+              DYNAMICTEXT txt92 (Content: 'add')
+            }
+          }
+          DYNAMICTEXT txt95 (Content: 'New Branch')
+        }
+      }
+    }
+  }
+};
+CREATE OR MODIFY SNIPPET Storefront.SN_Footer FOLDER 'Shell' {
+  DATAVIEW dvFooter (DataSource: microflow Storefront.DS_GuestSession, Class: 'dc') {
+    CONTAINER footer34 (Class: 'app-footer', RenderMode: Footer) {
+      CONTAINER div11 (Class: 'f-brand') {
+        HTMLELEMENT img5 (tagName: 'img') {
+          attribute at1 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-mark.svg''')
+          attribute at2 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+          attribute at3 (attributeName: 'width', attributeValueType: 'expression', attributeValueExpression: '''32''')
+          attribute at4 (attributeName: 'height', attributeValueType: 'expression', attributeValueExpression: '''32''')
+        }
+        CONTAINER div10 {
+          CONTAINER div7 {
+            DYNAMICTEXT txt6 (Content: '© {1} Git Pizza MxDev — Mission Kitchen · 2140 Folsom Street, San Francisco, CA 94110 · (415) 555-0142', ContentParams: ({1} = FooterYear))
+          }
+          CONTAINER div9 (Class: 't-micro c-muted') {
+            DYNAMICTEXT txt8 (Content: './git-pizza-mxdev --version 1.0.0')
+          }
+        }
+      }
+      HTMLELEMENT nav33 (tagName: '__customTag__', tagNameCustom: 'nav', tagContentMode: 'container') {
+        attribute at12 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Footer''')
+        tagcontentcontainer c32 {
+          HTMLELEMENT a18 (tagName: 'a', tagContentMode: 'container') {
+            attribute at13 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+            attribute at14 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Menu''')
+            event ev15 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+            tagcontentcontainer c17 {
+              DYNAMICTEXT txt16 (Content: '{1}', ContentParams: ({1} = 'menu.ts'))
+            }
+          }
+          HTMLELEMENT a24 (tagName: 'a', tagContentMode: 'container') {
+            attribute at19 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/track''')
+            attribute at20 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Track order''')
+            event ev21 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+            tagcontentcontainer c23 {
+              DYNAMICTEXT txt22 (Content: '{1}', ContentParams: ({1} = 'track.log'))
+            }
+          }
+          HTMLELEMENT a31 (tagName: 'a', tagContentMode: 'container') {
+            attribute at25 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#''')
+            attribute at26 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at27 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Allergen information''')
+            event ev28 (eventName: 'onClick', eventAction: show page Storefront.AllergenNotice)
+            tagcontentcontainer c30 {
+              DYNAMICTEXT txt29 (Content: '{1}', ContentParams: ({1} = 'allergens.md'))
+            }
+          }
+        }
+      }
+    }
+    HTMLELEMENT nav74 (tagName: '__customTag__', tagNameCustom: 'nav', tagContentMode: 'container', Class: 'bottom-nav') {
+      attribute at35 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Phone tabs''')
+      tagcontentcontainer c73 {
+        HTMLELEMENT a47 (tagName: 'a', tagContentMode: 'container') {
+          attribute at36 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+          attribute at37 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''menu''')
+          attribute at38 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Menu''')
+          attribute at39 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Menu (Source)''')
+          event ev40 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+          tagcontentcontainer c46 {
+            HTMLELEMENT span44 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at41 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c43 {
+                DYNAMICTEXT txt42 (Content: 'code')
+              }
+            }
+            DYNAMICTEXT txt45 (Content: 'Source')
+          }
+        }
+        HTMLELEMENT a60 (tagName: 'a', tagContentMode: 'container') {
+          attribute at48 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+          attribute at49 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''cart checkout''')
+          attribute at50 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Cart''')
+          attribute at51 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Deploy: {1}', attributeValueTemplateParams: ({1} = CartLabel))
+          event ev52 (eventName: 'onClick', eventAction: show page Storefront.Cart)
+          tagcontentcontainer c59 {
+            HTMLELEMENT span56 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at53 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c55 {
+                DYNAMICTEXT txt54 (Content: 'rocket_launch')
+              }
+            }
+            DYNAMICTEXT txt57 (Content: 'Deploy')
+            DYNAMICTEXT txt58 (Content: '{1}', ContentParams: ({1} = CartBubble), Class: 'count-bubble', Visible: $currentObject/CartCount > 0)
+          }
+        }
+        HTMLELEMENT a72 (tagName: 'a', tagContentMode: 'container') {
+          attribute at61 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/track''')
+          attribute at62 (attributeName: 'data-nav', attributeValueType: 'expression', attributeValueExpression: '''track''')
+          attribute at63 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Track order''')
+          attribute at64 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Track order (Trace)''')
+          event ev65 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+          tagcontentcontainer c71 {
+            HTMLELEMENT span69 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at66 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c68 {
+                DYNAMICTEXT txt67 (Content: 'terminal')
+              }
+            }
+            DYNAMICTEXT txt70 (Content: 'Trace')
+          }
+        }
+      }
+    }
+  }
+};
+CREATE OR MODIFY LAYOUT Storefront.App (
+  layouttype: 'Responsive',
+  class: 'app-root'
+) {
+  HTMLELEMENT a5 (tagName: 'a', tagContentMode: 'container', Class: 'skip-link') {
+    attribute at1 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#main''')
+    event ev2 (eventName: 'onClick', eventAction: nothing, eventPreventDefault: false)
+    tagcontentcontainer c4 {
+      DYNAMICTEXT txt3 (Content: 'Skip to main content')
+    }
+  }
+  SNIPPETCALL snip6 (Snippet: Storefront.SN_Banner)
+  SNIPPETCALL snip7 (Snippet: Storefront.SN_Header)
+  CONTAINER div16 (Class: 'layout') {
+    HTMLELEMENT aside11 (tagName: '__customTag__', tagNameCustom: 'aside', tagContentMode: 'container', Class: 'sidebar') {
+      attribute at8 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Project Explorer''')
+      tagcontentcontainer c10 {
+        SNIPPETCALL snip9 (Snippet: Storefront.SN_Explorer)
+      }
+    }
+    CONTAINER main15 (Class: 'content', RenderMode: Main) {
+      HTMLELEMENT span14 (tagName: 'span', tagContentMode: 'container', Class: 'main-anchor') {
+        attribute at12 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''main''')
+        attribute at13 (attributeName: 'tabindex', attributeValueType: 'expression', attributeValueExpression: '''-1''')
+      }
+      PLACEHOLDER Main
+    }
+  }
+  SNIPPETCALL snip17 (Snippet: Storefront.SN_Footer)
+  HTMLELEMENT div19 (tagName: 'div', tagContentMode: 'container', Class: 'toasts') {
+    attribute at18 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+  }
+};
+CREATE OR MODIFY PAGE Storefront.NavDrawer FOLDER 'Shell' (
+  Title: 'Project Explorer',
+  Layout: Storefront.Popup
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  HTMLELEMENT aside14 (tagName: '__customTag__', tagNameCustom: 'aside', tagContentMode: 'container', Class: 'sidebar nav-drawer') {
+    attribute at3 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Project Explorer''')
+    tagcontentcontainer c13 {
+      HTMLELEMENT button11 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn nav-drawer-x') {
+        attribute at4 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close''')
+        event ev5 (eventName: 'onClick', eventAction: close page)
+        tagcontentcontainer c10 {
+          HTMLELEMENT span9 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+            attribute at6 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c8 {
+              DYNAMICTEXT txt7 (Content: 'close')
+            }
+          }
+        }
+      }
+      SNIPPETCALL snip12 (Snippet: Storefront.SN_Explorer)
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.NavDrawer TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.AllergenNotice FOLDER 'Shell' (
+  Title: 'allergens.md',
+  Layout: Storefront.Popup
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  CONTAINER div16 (Class: 'modal dialog') {
+    CONTAINER div8 (Class: 'modal-head') {
+      HTMLELEMENT span6 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+        attribute at3 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+        tagcontentcontainer c5 {
+          DYNAMICTEXT txt4 (Content: 'health_and_safety')
+        }
+      }
+      DYNAMICTEXT txt7 (Content: '{1}', ContentParams: ({1} = 'allergens.md'), RenderMode: H2, Class: 't-h3')
+    }
+    CONTAINER div10 (Class: 'modal-body t-small c-secondary') {
+      DYNAMICTEXT txt9 (Content: 'All items are prepared in a kitchen that handles gluten, milk, eggs, tree nuts, mustard, fish and other allergens. Cross-contact is possible. The Gluten-Free Fork crust is made without gluten ingredients but is not certified gluten-free.')
+    }
+    CONTAINER div15 (Class: 'modal-foot') {
+      HTMLELEMENT button14 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary') {
+        event ev11 (eventName: 'onClick', eventAction: close page)
+        tagcontentcontainer c13 {
+          DYNAMICTEXT txt12 (Content: 'Close')
+        }
+      }
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.AllergenNotice TO Storefront.Guest;

@@ -1,0 +1,64 @@
+mdl 1;
+/** Demo data, its reset and the simulated traffic. */
+create or modify module Simulation;
+
+/** Speed of every simulated timer: 1, 2, 5 or 10. Any other value counts as 1. Read at start. */
+create or modify constant Simulation.SpeedFactor (Type: Integer, DefaultValue: 1);
+/** When true, every start of the app resets the demo data to the seed. */
+create or modify constant Simulation.ResetOnStartup (Type: Boolean, DefaultValue: false);
+
+create or modify enumeration Simulation.EventType (
+  ORDER_SPAWNED 'ORDER_SPAWNED', PAYMENT_RESULT 'PAYMENT_RESULT', STAGE_ADVANCED 'STAGE_ADVANCED', COURIER_ASSIGNED 'COURIER_ASSIGNED',
+  COURIER_ARRIVED 'COURIER_ARRIVED', DELIVERY_COMPLETED 'DELIVERY_COMPLETED', PICKUP_COMPLETED 'PICKUP_COMPLETED', QA_FAILED 'QA_FAILED',
+  AUTO_CANCELLED 'AUTO_CANCELLED', RESET 'RESET', HOUSEKEEPING 'HOUSEKEEPING');
+
+/** Durations are seconds at speed 1; exactly one object. */
+create or modify persistent entity Simulation.SimulationSettings (
+  "SpeedFactor": Integer default 1,
+  "TrafficEnabled": Boolean default true,
+  "TrafficIntervalSeconds": Integer default 120,
+  "TrafficMaxActiveOrders": Integer default 8,
+  "PaymentProcessing": Integer default 3,
+  "PaymentTimeout": Integer default 10,
+  "PaymentFailedTimeout": Integer default 600,
+  "SimulatedRetryDelay": Integer default 15,
+  "QueueWait": Integer default 20,
+  "Bake": Integer default 90,
+  "Qa": Integer default 30,
+  "CourierToStore": Integer default 30,
+  "Handover": Integer default 5,
+  "TravelBase": Integer default 60,
+  "TravelPerMile": Integer default 40,
+  "PickupArrival": Integer default 90,
+  "RetentionHours": Integer default 24,
+  "LastResetAt": DateTime,
+  "LastResetBy": String(40),
+  "LastTickAt": DateTime,
+  "SpawnProgress": Decimal default 0,
+  "SpawnAnchorAt": DateTime,
+  "SpawnDelaySeconds": Integer default 10
+);
+
+create or modify persistent entity Simulation.SimulationEvent (
+  "OccurredAt": DateTime,
+  "EventType": Enumeration(Simulation.EventType),
+  "Message": String(200)
+)
+index ("OccurredAt");
+
+create or modify persistent entity Simulation.SimulatedCustomer (
+  "Code": String(5) not null unique,
+  "FirstName": String(40),
+  "LastName": String(40),
+  "Email": String(254),
+  "Phone": String(20),
+  "Line1": String(80),
+  "Line2": String(80),
+  "City": String(40),
+  "State": String(2),
+  "Zip": String(5),
+  "DeliveryNotes": String(140),
+  "InDeliveryZone": Boolean default true
+);
+
+create or modify association Simulation.SimulationEvent_Order from Simulation.SimulationEvent to Ordering.Order type Reference;

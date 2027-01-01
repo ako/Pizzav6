@@ -1,0 +1,159 @@
+mdl 1;
+
+/** Shows a toast. Success and info stay 4 s, warnings 6 s, errors until closed; at most 3 at a time. Returns true when the visitor uses the link; without a link it returns at once. */
+create or modify javascript action Storefront.ShowToast(
+  "Message": String not null,
+  /** ok, info, warn or error */
+  "Kind": String not null,
+  "LinkText": String,
+  /** Element the link clicks. With it the action does not wait for the visitor. */
+  "LinkSelector": String
+) returns Boolean platform Web as $$
+const box = document.querySelector(".toasts");
+if (!box || !message) return false;
+return new Promise(done => {
+    const resolve = used => {
+        if (used && linkSelector) document.querySelector(linkSelector)?.click();
+        done(used);
+    };
+    if (!linkText || linkSelector) done(false);
+    const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text) e.textContent = text;
+        return e;
+    };
+    const icon = (name, size) => {
+        const i = el("span", "ms " + size, name);
+        i.setAttribute("aria-hidden", "true");
+        return i;
+    };
+    const toast = el("div", "toast " + (kind === "ok" ? "" : kind));
+    toast.setAttribute("role", kind === "error" ? "alert" : "status");
+    toast.append(icon({ error: "error", warn: "warning", info: "info" }[kind] || "check_circle", "md"), el("span", "", message));
+    const close = used => {
+        toast.remove();
+        resolve(used);
+    };
+    if (linkText) {
+        const link = el("a", "", linkText);
+        link.href = "#";
+        link.onclick = e => {
+            e.preventDefault();
+            close(true);
+        };
+        toast.append(link);
+    }
+    const x = el("button", "toast-x");
+    x.type = "button";
+    x.setAttribute("aria-label", "Close notification");
+    x.append(icon("close", "sm"));
+    x.onclick = () => close(false);
+    toast.append(x);
+    toast.closeToast = close;
+    box.append(toast);
+    while (box.children.length > 3) box.firstElementChild.closeToast(false);
+    if (kind !== "error") setTimeout(() => toast.isConnected && close(false), kind === "warn" ? 6000 : 4000);
+});
+$$;
+
+/** Marks the navigation items of the open screen as the current page: home, menu, cart, checkout or track. */
+create or modify javascript action Storefront.MarkCurrentPage("NavKey": String not null) returns Boolean platform Web as $$
+const mark = () => {
+    for (const a of document.querySelectorAll("[data-nav]")) {
+        const on = a.dataset.nav.split(" ").includes(window.gitPizzaNav);
+        a.classList.toggle("active", on);
+        if (on) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+    }
+};
+window.gitPizzaNav = navKey;
+// Mendix focuses the first link of a new page; a visitor who has not pressed Tab must not see the skip link.
+if (document.activeElement && document.activeElement.classList.contains("skip-link")) document.activeElement.blur();
+if (!window.gitPizzaNavObserver) {
+    // Mendix puts the application title before every page title; the pages carry their full title themselves.
+    const title = document.querySelector("title");
+    const clean = () => {
+        const full = document.title.replace(/^Git Pizza MxDev - /, "");
+        if (full !== document.title) document.title = full;
+    };
+    new MutationObserver(clean).observe(title, { childList: true });
+    clean();
+    window.gitPizzaNavObserver = new MutationObserver(mark);
+    window.gitPizzaNavObserver.observe(document.body, { childList: true, subtree: true });
+}
+mark();
+return true;
+$$;
+
+/** Reads the text of an input field on the page. */
+create or modify javascript action Storefront.ReadField("FieldId": String not null) returns String platform Web as $$
+const field = document.getElementById(fieldId);
+return field ? field.value.trim() : "";
+$$;
+
+create or modify javascript action Storefront.IsPhone() returns Boolean platform Web as $$
+return window.matchMedia("(max-width: 767px)").matches;
+$$;
+
+/** Shows the notices of a server action. The link of a notice opens the cart. */
+create or modify nanoflow Storefront.SUB_ShowNotices("Notices": List of Storefront.Notice) folder 'Navigation'
+begin
+  loop $Notice in $Notices
+  begin
+    call javascript action Storefront.ShowToast("Message" = $Notice/Message, "Kind" = $Notice/Kind, "LinkText" = $Notice/LinkText, "LinkSelector" = '[data-cart]');
+  end loop;
+end;
+
+create or modify nanoflow Storefront.NAV_Home() folder 'Navigation' begin show page Storefront.Home; end;
+/** Opens the menu. Show is a category code (PIZZAS) or a search text. */
+create or modify nanoflow Storefront.NAV_Menu("Show": String) folder 'Navigation' begin show page Storefront.Menu("Show" = $Show); end;
+/** Opens the menu with the search text of a field; an empty field does nothing. */
+create or modify nanoflow Storefront.NAV_SearchMenu("FieldId": String) folder 'Navigation'
+begin
+  $Query = call javascript action Storefront.ReadField("FieldId" = $FieldId);
+  if $Query != '' then
+    show page Storefront.Menu("Show" = $Query);
+  end if;
+end;
+create or modify nanoflow Storefront.NAV_Checkout() folder 'Navigation' begin show page Storefront.Checkout; end;
+/** The cart is a drawer on desktop and tablet and a page on a phone. */
+create or modify nanoflow Storefront.NAV_Cart() folder 'Navigation'
+begin
+  $IsPhone = call javascript action Storefront.IsPhone();
+  if $IsPhone then
+    show page Storefront.Cart;
+  else
+    show page Storefront.CartDrawer;
+  end if;
+end;
+/** The latest order of this session, or else the lookup screen. */
+create or modify nanoflow Storefront.NAV_Track("Session": Storefront.GuestSession) folder 'Navigation'
+begin
+  if $Session/LatestToken != empty then
+    show page Storefront.OrderTracking("Token" = $Session/LatestToken);
+  else
+    show page Storefront.OrderLookup;
+  end if;
+end;
+/** Shared toggle for snippet variables. */
+create or modify nanoflow Storefront.NAV_Not("Value": Boolean) returns Boolean as $Result folder 'Navigation' begin return not($Value); end;
+/** Runs when a screen opens. */
+create or modify nanoflow Storefront.NAV_PageOpened("NavKey": String) folder 'Navigation'
+begin
+  call javascript action Storefront.MarkCurrentPage("NavKey" = $NavKey);
+end;
+create or modify nanoflow Storefront.NAV_PollSession() folder 'Session'
+begin
+  call microflow Storefront.ACT_PollSession();
+end;
+grant execute on nanoflow Storefront.NAV_Home to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Menu to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_SearchMenu to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Checkout to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Cart to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Track to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Not to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PageOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PollSession to Storefront.Guest;
+grant execute on nanoflow Storefront.SUB_ShowNotices to Storefront.Guest;

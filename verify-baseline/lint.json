@@ -1,0 +1,1866 @@
+{
+  "version": 1,
+  "rules": [
+    "A11Y001",
+    "A11Y002",
+    "A11Y005",
+    "ARCH001",
+    "ARCH002",
+    "ARCH003",
+    "ARCH004",
+    "ARCH005",
+    "CONV001",
+    "CONV002",
+    "CONV003",
+    "CONV004",
+    "CONV005",
+    "CONV006",
+    "CONV007",
+    "CONV008",
+    "CONV009",
+    "CONV010",
+    "CONV011",
+    "CONV012",
+    "CONV013",
+    "CONV014",
+    "CONV015",
+    "CONV016",
+    "CONV017",
+    "CONV018",
+    "CONV019",
+    "CONV020",
+    "CONV021",
+    "CONV022",
+    "CONV023",
+    "CONV024",
+    "CONV026",
+    "CONV027",
+    "CONV028",
+    "CONV029",
+    "CONV030",
+    "CONV031",
+    "CONV032",
+    "CONV033",
+    "CUSTOM001",
+    "CUSTOM002",
+    "DESIGN001",
+    "DESIGN002",
+    "MDL-FLOW01",
+    "MDL-MAP04",
+    "MPR001",
+    "MPR002",
+    "MPR003",
+    "MPR004",
+    "MPR005",
+    "MPR006",
+    "MPR007",
+    "MPR008",
+    "MPR009",
+    "MPR010",
+    "MPR011",
+    "MPR012",
+    "MPR013",
+    "MPR014",
+    "MPR015",
+    "MPR016",
+    "MPR017",
+    "MPR018",
+    "MPR019",
+    "MPR020",
+    "MPR021",
+    "MPR022",
+    "PERF002",
+    "PERF003",
+    "PERF004",
+    "QUAL001",
+    "QUAL002",
+    "QUAL003",
+    "QUAL004",
+    "QUAL006",
+    "SEC001",
+    "SEC002",
+    "SEC003",
+    "SEC004",
+    "SEC005",
+    "SEC006",
+    "SEC007",
+    "SEC008",
+    "SEC009",
+    "SEC010",
+    "SEC011",
+    "SEC012",
+    "SEC013",
+    "SEC014"
+  ],
+  "config": "d1fc3545f4047667",
+  "findings": [
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.Allergen",
+      "documentType": "Entity",
+      "message": "Entity 'Allergen' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.Category",
+      "documentType": "Entity",
+      "message": "Entity 'Category' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.Ingredient",
+      "documentType": "Entity",
+      "message": "Entity 'Ingredient' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Entity 'PizzaOption' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.ProductSize",
+      "documentType": "Entity",
+      "message": "Entity 'ProductSize' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.RecipeItem",
+      "documentType": "Entity",
+      "message": "Entity 'RecipeItem' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Entity 'StoreSettings' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.Coupon",
+      "documentType": "Entity",
+      "message": "Entity 'Coupon' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.Courier",
+      "documentType": "Entity",
+      "message": "Entity 'Courier' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.DeliveryZone",
+      "documentType": "Entity",
+      "message": "Entity 'DeliveryZone' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Entity 'Order' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.OrderAccess",
+      "documentType": "Entity",
+      "message": "Entity 'OrderAccess' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.OrderLine",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLine' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.OrderLineModifier",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLineModifier' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.OrderLogEntry",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLogEntry' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.OrderStatusChange",
+      "documentType": "Entity",
+      "message": "Entity 'OrderStatusChange' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.Oven",
+      "documentType": "Entity",
+      "message": "Entity 'Oven' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "Entity",
+      "message": "Entity 'PaymentAttempt' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH002",
+      "document": "Simulation.SimulatedCustomer",
+      "documentType": "Entity",
+      "message": "Entity 'SimulatedCustomer' has no microflows handling data changes. Data may be saved directly from pages without validation."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Catalog.ProductSize",
+      "documentType": "Entity",
+      "message": "Entity 'ProductSize' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Catalog.RecipeItem",
+      "documentType": "Entity",
+      "message": "Entity 'RecipeItem' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Entity 'StoreSettings' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
+      "message": "Entity 'Cart' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.CartLine",
+      "documentType": "Entity",
+      "message": "Entity 'CartLine' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.OrderAccess",
+      "documentType": "Entity",
+      "message": "Entity 'OrderAccess' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.OrderLine",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLine' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.OrderLineModifier",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLineModifier' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.OrderLogEntry",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLogEntry' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.OrderStatusChange",
+      "documentType": "Entity",
+      "message": "Entity 'OrderStatusChange' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "Entity",
+      "message": "Entity 'PaymentAttempt' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Simulation.SimulationEvent",
+      "documentType": "Entity",
+      "message": "Entity 'SimulationEvent' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Entity 'SimulationSettings' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Storefront.GuestSession",
+      "documentType": "Entity",
+      "message": "Entity 'GuestSession' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH004",
+      "document": "Ordering",
+      "documentType": "module",
+      "message": "Module Ordering may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
+    {
+      "rule": "ARCH004",
+      "document": "Storefront",
+      "documentType": "module",
+      "message": "Module Storefront may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
+    {
+      "rule": "CONV001",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Product.CrustSelectable' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Product.DeclaredVegan' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Product.DeclaredVegetarian' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Ordering.Coupon",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Coupon.DeliveryOnly' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Order.QaExtrasDone' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Order.QaSealedDone' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'Order.QaSlicedDone' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Simulation.SimulatedCustomer",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'SimulatedCustomer.InDeliveryZone' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'SimulationSettings.TrafficEnabled' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Attribute 'PizzaOption.PriceLarge' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Attribute 'PizzaOption.PriceMedium' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Attribute 'PizzaOption.PriceSmall' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Attribute 'PizzaOption.Surcharge' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Attribute 'Product.CaffeineMg' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Attribute 'Product.CardPrice' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Attribute 'Product.MaxExtras' has default value '5'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.DeliveryFee' has default value '3.99'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.FreeDeliveryThreshold' has default value '40'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.MaxItemsPerOrder' has default value '30'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.MaxPaymentAttempts' has default value '3'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.MaxQuantityPerLine' has default value '10'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.MinDeliverySubtotal' has default value '15'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'StoreSettings.TaxRatePercent' has default value '8.625'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.AddResult",
+      "documentType": "Entity",
+      "message": "Attribute 'AddResult.Added' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.AddResult",
+      "documentType": "Entity",
+      "message": "Attribute 'AddResult.Quantity' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.DeliveryFee' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.Discount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.Subtotal' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.Tax' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.Tip' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Amounts",
+      "documentType": "Entity",
+      "message": "Attribute 'Amounts.Total' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
+      "message": "Attribute 'Cart.ItemCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.CartLine",
+      "documentType": "Entity",
+      "message": "Attribute 'CartLine.Quantity' has default value '1'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Coupon",
+      "documentType": "Entity",
+      "message": "Attribute 'Coupon.DiscountValue' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Coupon",
+      "documentType": "Entity",
+      "message": "Attribute 'Coupon.MinSubtotal' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Courier",
+      "documentType": "Entity",
+      "message": "Attribute 'Courier.TimerProgress' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Courier",
+      "documentType": "Entity",
+      "message": "Attribute 'Courier.TripProgressPercent' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.DeliveryFee' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.DiscountAmount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.DistanceMiles' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.RemakeCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.RouteProgressPercent' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.Subtotal' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.TaxAmount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.TaxRatePercent' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.TimerProgress' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.TipAmount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Attribute 'Order.Total' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.OrderLineModifier",
+      "documentType": "Entity",
+      "message": "Attribute 'OrderLineModifier.Price' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Oven",
+      "documentType": "Entity",
+      "message": "Attribute 'Oven.CapacityOrders' has default value '3'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.Bake' has default value '90'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.CourierToStore' has default value '30'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.Handover' has default value '5'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.PaymentFailedTimeout' has default value '600'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.PaymentProcessing' has default value '3'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.PaymentTimeout' has default value '10'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.PickupArrival' has default value '90'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.Qa' has default value '30'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.QueueWait' has default value '20'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.RetentionHours' has default value '24'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.SimulatedRetryDelay' has default value '15'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.SpawnDelaySeconds' has default value '10'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.SpawnProgress' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.SpeedFactor' has default value '1'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.TrafficIntervalSeconds' has default value '120'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.TrafficMaxActiveOrders' has default value '8'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.TravelBase' has default value '60'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Attribute 'SimulationSettings.TravelPerMile' has default value '40'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Storefront.GuestSession",
+      "documentType": "Entity",
+      "message": "Attribute 'GuestSession.CartCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.AllergenNotice",
+      "documentType": "Page",
+      "message": "Page 'AllergenNotice' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.Cart",
+      "documentType": "Page",
+      "message": "Page 'Cart' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.CartDrawer",
+      "documentType": "Page",
+      "message": "Page 'CartDrawer' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.Checkout",
+      "documentType": "Page",
+      "message": "Page 'Checkout' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.Home",
+      "documentType": "Page",
+      "message": "Page 'Home' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.Menu",
+      "documentType": "Page",
+      "message": "Page 'Menu' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.NavDrawer",
+      "documentType": "Page",
+      "message": "Page 'NavDrawer' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.OrderLookup",
+      "documentType": "Page",
+      "message": "Page 'OrderLookup' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.OrderTracking",
+      "documentType": "Page",
+      "message": "Page 'OrderTracking' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.OptionGroup",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OptionGroup' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.PriceClass",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PriceClass' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.ProductKind",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ProductKind' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.ProductStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ProductStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.RecipeRole",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'RecipeRole' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.SizeCode",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'SizeCode' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Catalog.SpiceLevel",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'SpiceLevel' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.ActorType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ActorType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.AttemptStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'AttemptStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.CouponState",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'CouponState' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.CourierStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'CourierStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.DiscountType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'DiscountType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.FailureCode",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'FailureCode' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.FeeWaiver",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'FeeWaiver' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.LogLevel",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'LogLevel' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.ModifierType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ModifierType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.OrderSource",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderSource' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.OrderStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.OrderType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.OvenStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OvenStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.PaymentMethod",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PaymentMethod' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.PaymentStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PaymentStatus' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.TestCard",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'TestCard' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.TipOption",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'TipOption' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Ordering.VehicleType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'VehicleType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV004",
+      "document": "Simulation.EventType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'EventType' does not start with ENUM_ prefix"
+    },
+    {
+      "rule": "CONV005",
+      "document": "Storefront.SN_Banner",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Banner' does not start with SNIPPET_ prefix"
+    },
+    {
+      "rule": "CONV005",
+      "document": "Storefront.SN_Explorer",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Explorer' does not start with SNIPPET_ prefix"
+    },
+    {
+      "rule": "CONV005",
+      "document": "Storefront.SN_Footer",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Footer' does not start with SNIPPET_ prefix"
+    },
+    {
+      "rule": "CONV005",
+      "document": "Storefront.SN_Header",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Header' does not start with SNIPPET_ prefix"
+    },
+    {
+      "rule": "CONV008",
+      "document": "ProjectSecurity",
+      "documentType": "security",
+      "message": "Module role 'Storefront.Guest' is mapped to 2 user roles: Administrator, Anonymous. Each module role should map to exactly one user role."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Catalog.SUB_DeriveProduct",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_DeriveProduct' has 25 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Catalog.SUB_DeriveProduct",
+      "documentId": "062d12c3-121b-4f62-9026-d646a01fc9cd",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Catalog.SUB_DeriveProduct' is captioned with its whole condition ($Ingredient/IsInStock or not($Item/IsRemovable)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Catalog.SUB_DeriveProduct",
+      "documentId": "062d12c3-121b-4f62-9026-d646a01fc9cd",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Catalog.SUB_DeriveProduct' is captioned with its whole condition ($Product/Kind = Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Catalog.SUB_DietInfo",
+      "documentId": "ca9f55d0-c8ee-4a24-9b8d-be2b2b021267",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Catalog.SUB_DietInfo' is captioned with its whole condition (contains($Search, ',' + $Allergen/AllergenKey + ',')). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Catalog.SUB_IsOrderable",
+      "documentId": "1a1aacb7-ead9-434a-be9e-0796371ad762",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Catalog.SUB_IsOrderable' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Catalog.SUB_IsOrderable",
+      "documentId": "1a1aacb7-ead9-434a-be9e-0796371ad762",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Catalog.SUB_IsOrderable' is captioned with its whole condition ($Product/Status != Catalog.ProductStatus.PUBLISHED or $Product/IsSoldOut). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_AddLine",
+      "documentId": "87a622fa-4fe7-4c15-b989-6627b81e30fd",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_AddLine' is captioned with its whole condition ($Result/Outcome = 'LINE_FULL' or $Result/Outcome = 'CART_FULL'). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_CalculateAmounts",
+      "documentId": "e9cafc87-760c-4c5f-a9df-2eae63b02ec5",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CalculateAmounts' is captioned with its whole condition ($AppliedCoupon != empty and $AppliedCoupon/DiscountType = Ordering.DiscountType.FREE_DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_CalculateAmounts",
+      "documentId": "e9cafc87-760c-4c5f-a9df-2eae63b02ec5",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CalculateAmounts' is captioned with its whole condition ($Subtotal \u003e= $Store/FreeDeliveryThreshold). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_CheckCoupon",
+      "documentId": "3ca0e8c3-7548-4d3d-bd11-b3362331264e",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CheckCoupon' is captioned with its whole condition ($Coupon/DeliveryOnly and $OrderType = Ordering.OrderType.PICKUP). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_CheckCoupon",
+      "documentId": "3ca0e8c3-7548-4d3d-bd11-b3362331264e",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CheckCoupon' is captioned with its whole condition (not($Coupon/IsActive) or ($Coupon/ValidFrom != empty and $Moment \u003c $Coupon/ValidFrom) or ($Coupon/ValidUntil != empty and $Moment \u003e $Coupon/ValidUntil)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_ConfigKey",
+      "documentId": "85a1d15a-c179-42f0-9b06-47af30fde8b8",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_ConfigKey' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_DefaultLine",
+      "documentId": "7eec41f7-809d-49f2-820f-2ea8b2d43d95",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_DefaultLine' is captioned with its whole condition ($Product/Kind = Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_UnitPrice",
+      "documentId": "fa1bfce4-56bc-4862-9db3-a013314eb8ed",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_UnitPrice' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_ResetDemoData",
+      "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_ResetDemoData' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.SUB_GetCart",
+      "documentId": "576f559f-cb30-4912-bb95-0801fa20e83e",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_GetCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Simulation.SUB_GetSettings",
+      "documentId": "037db303-20d2-4c2a-83c5-f7af92aeb794",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_GetSettings' creates $NewSettings and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Simulation.SUB_ResetDemoData",
+      "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_ResetDemoData' creates $Event and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Simulation.ASU_Start",
+      "documentType": "Microflow",
+      "message": "Microflow 'ASU_Start' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Cart",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Cart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Checkout",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Checkout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Home",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Home' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Menu",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Menu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Not",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Not' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PageOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PageOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PollSession",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PollSession' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_SearchMenu",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_SearchMenu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Track",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Track' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Catalog.PizzaOption",
+      "documentType": "Entity",
+      "message": "Entity 'PizzaOption' has 14 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Catalog.Product",
+      "documentType": "Entity",
+      "message": "Entity 'Product' has 33 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Catalog.StoreSettings",
+      "documentType": "Entity",
+      "message": "Entity 'StoreSettings' has 11 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Ordering.Courier",
+      "documentType": "Entity",
+      "message": "Entity 'Courier' has 11 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Entity 'Order' has 48 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Ordering.OrderLine",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLine' has 14 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "Entity",
+      "message": "Entity 'PaymentAttempt' has 11 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Simulation.SimulatedCustomer",
+      "documentType": "Entity",
+      "message": "Entity 'SimulatedCustomer' has 12 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Simulation.SimulationSettings",
+      "documentType": "Entity",
+      "message": "Entity 'SimulationSettings' has 23 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.Ingredient",
+      "documentId": "d2cb4cb0-9993-44a7-833c-2fa867a70186",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.Ingredient.IsInStock' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.Ingredient",
+      "documentId": "d2cb4cb0-9993-44a7-833c-2fa867a70186",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.Ingredient.IsVegan' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.Ingredient",
+      "documentId": "d2cb4cb0-9993-44a7-833c-2fa867a70186",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.Ingredient.IsVegetarian' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.PizzaOption",
+      "documentId": "b17b9bbf-744b-412b-b6ed-d0c608d62a3d",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.PizzaOption.IsActive' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.Product",
+      "documentId": "96db76fd-2978-43ea-a7ca-dba0a4ac300f",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.Product.IsSoldOut' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Catalog.RecipeItem",
+      "documentId": "4cbf6eca-98ac-41c4-a57c-f70033568d21",
+      "documentType": "entity",
+      "message": "Attribute 'Catalog.RecipeItem.IsRemovable' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Ordering.Coupon",
+      "documentId": "2ee8f618-ad73-4b17-b87b-17635b64e47f",
+      "documentType": "entity",
+      "message": "Attribute 'Ordering.Coupon.DeliveryOnly' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Ordering.Coupon",
+      "documentId": "2ee8f618-ad73-4b17-b87b-17635b64e47f",
+      "documentType": "entity",
+      "message": "Attribute 'Ordering.Coupon.IsActive' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Ordering.DeliveryZone",
+      "documentId": "0b615175-37e4-489c-a1ad-c20d7206500f",
+      "documentType": "entity",
+      "message": "Attribute 'Ordering.DeliveryZone.IsActive' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Ordering.OrderLine",
+      "documentId": "ed3193c7-a2c6-423e-bcae-e32ceda00e0d",
+      "documentType": "entity",
+      "message": "Attribute 'Ordering.OrderLine.IsVegan' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Ordering.OrderLine",
+      "documentId": "ed3193c7-a2c6-423e-bcae-e32ceda00e0d",
+      "documentType": "entity",
+      "message": "Attribute 'Ordering.OrderLine.IsVegetarian' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.ProductSize",
+      "documentType": "entity",
+      "message": "'Catalog.ProductSize.IsDefault' is filtered on by an XPath constraint (retrieve action in Catalog.SUB_DefaultSize) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.RecipeItem",
+      "documentType": "entity",
+      "message": "'Catalog.RecipeItem.IsRemovable' is filtered on by an XPath constraint (retrieve action in Catalog.SUB_IsOrderable) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.CartLine",
+      "documentType": "entity",
+      "message": "'Ordering.CartLine.ConfigKey' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_AddLine) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.OrderAccess",
+      "documentType": "entity",
+      "message": "'Ordering.OrderAccess.IsPlacedHere' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_RefreshSession) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.Ingredient",
+      "documentType": "Entity",
+      "message": "Entity 'Ingredient' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.OptionGroup",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OptionGroup' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.PriceClass",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PriceClass' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.ProductKind",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ProductKind' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.ProductStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ProductStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.RecipeRole",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'RecipeRole' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.SizeCode",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'SizeCode' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Catalog.SpiceLevel",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'SpiceLevel' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.ActorType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ActorType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.AttemptStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'AttemptStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.CartLine",
+      "documentType": "Entity",
+      "message": "Entity 'CartLine' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.Coupon",
+      "documentType": "Entity",
+      "message": "Entity 'Coupon' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.CouponState",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'CouponState' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.Courier",
+      "documentType": "Entity",
+      "message": "Entity 'Courier' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.CourierStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'CourierStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.DeliveryZone",
+      "documentType": "Entity",
+      "message": "Entity 'DeliveryZone' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.DiscountType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'DiscountType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.FailureCode",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'FailureCode' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.FeeWaiver",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'FeeWaiver' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.LogLevel",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'LogLevel' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.ModifierType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'ModifierType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderLine",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLine' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderLineModifier",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLineModifier' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderLogEntry",
+      "documentType": "Entity",
+      "message": "Entity 'OrderLogEntry' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderSource",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderSource' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderStatusChange",
+      "documentType": "Entity",
+      "message": "Entity 'OrderStatusChange' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OrderType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OrderType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.Oven",
+      "documentType": "Entity",
+      "message": "Entity 'Oven' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.OvenStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'OvenStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "Entity",
+      "message": "Entity 'PaymentAttempt' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.PaymentMethod",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PaymentMethod' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.PaymentStatus",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'PaymentStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.TestCard",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'TestCard' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.TipOption",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'TipOption' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.VehicleType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'VehicleType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Simulation.EventType",
+      "documentType": "Enumeration",
+      "message": "Enumeration 'EventType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Simulation.SimulatedCustomer",
+      "documentType": "Entity",
+      "message": "Entity 'SimulatedCustomer' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Simulation.SimulationEvent",
+      "documentType": "Entity",
+      "message": "Entity 'SimulationEvent' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.AllergenNotice",
+      "documentType": "Page",
+      "message": "Page 'AllergenNotice' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.App",
+      "documentType": "Layout",
+      "message": "Layout 'App' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Cart",
+      "documentType": "Page",
+      "message": "Page 'Cart' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.CartDrawer",
+      "documentType": "Page",
+      "message": "Page 'CartDrawer' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Checkout",
+      "documentType": "Page",
+      "message": "Page 'Checkout' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.EnsureGuestSession",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'EnsureGuestSession.UserName' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Home",
+      "documentType": "Page",
+      "message": "Page 'Home' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.IsPhone",
+      "documentType": "JavaScriptAction",
+      "message": "JavaScript action 'IsPhone' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Menu",
+      "documentType": "Page",
+      "message": "Page 'Menu' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.NavDrawer",
+      "documentType": "Page",
+      "message": "Page 'NavDrawer' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.OrderLookup",
+      "documentType": "Page",
+      "message": "Page 'OrderLookup' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.OrderTracking",
+      "documentType": "Page",
+      "message": "Page 'OrderTracking' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.SN_Banner",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Banner' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.SN_Explorer",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Explorer' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.SN_Footer",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Footer' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.SN_Header",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Header' has no documentation."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Catalog.SUB_Money",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_Money' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_AddLine",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_AddLine' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_AppliedCoupon",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_AppliedCoupon' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_CalculateAmounts",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_CalculateAmounts' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_DefaultLine",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_DefaultLine' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_MeetsMinimum",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_MeetsMinimum' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Ordering.SUB_Subtotal",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_Subtotal' is not called from anywhere."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Storefront.SUB_ShowNotices",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'SUB_ShowNotices' is not called from anywhere."
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.Allergen",
+      "documentId": "8807a95e-e9c0-43bd-8169-405e4eac7d16",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.Allergen' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.Category",
+      "documentId": "08697ba2-d900-464c-be65-69d236c5f4ae",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.Category' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.Ingredient",
+      "documentId": "d2cb4cb0-9993-44a7-833c-2fa867a70186",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.Ingredient' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.PizzaOption",
+      "documentId": "b17b9bbf-744b-412b-b6ed-d0c608d62a3d",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.PizzaOption' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.Product",
+      "documentId": "96db76fd-2978-43ea-a7ca-dba0a4ac300f",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.Product' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.ProductSize",
+      "documentId": "b780fd94-dd44-4bb3-b530-0eb4a0887dda",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.ProductSize' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.RecipeItem",
+      "documentId": "4cbf6eca-98ac-41c4-a57c-f70033568d21",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.RecipeItem' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Catalog.StoreSettings",
+      "documentId": "f94eaf86-62ff-4921-8598-b5ff343bcbf5",
+      "documentType": "entity",
+      "message": "Persistent entity 'Catalog.StoreSettings' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.Cart",
+      "documentId": "827893a6-7f4d-46b5-bb53-8aa6bc587813",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.Cart' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.CartLine",
+      "documentId": "5c70d524-0973-4a46-b72e-ac316c2aa215",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.CartLine' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.Coupon",
+      "documentId": "2ee8f618-ad73-4b17-b87b-17635b64e47f",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.Coupon' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.Courier",
+      "documentId": "3eda6346-acb4-4336-ae45-fe50cd6c923e",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.Courier' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.DeliveryZone",
+      "documentId": "0b615175-37e4-489c-a1ad-c20d7206500f",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.DeliveryZone' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.Order",
+      "documentId": "6d2f82b3-106e-4b09-94cc-160536550be4",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.Order' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.OrderAccess",
+      "documentId": "a428e9b0-611e-4d96-bdd4-4a92fcfe98eb",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.OrderAccess' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.OrderLine",
+      "documentId": "ed3193c7-a2c6-423e-bcae-e32ceda00e0d",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.OrderLine' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.OrderLineModifier",
+      "documentId": "21629f2e-e344-407e-9e3d-0b1237788229",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.OrderLineModifier' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.OrderLogEntry",
+      "documentId": "70dc4189-5a80-4078-b92d-7c76213471ae",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.OrderLogEntry' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.OrderStatusChange",
+      "documentId": "4a20503d-1a3e-439d-88d0-1cc3b0bd936b",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.OrderStatusChange' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.Oven",
+      "documentId": "17303465-0711-4e25-8750-b13130319542",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.Oven' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Ordering.PaymentAttempt",
+      "documentId": "267f3367-cd6f-4e05-844c-3e6cd74e244b",
+      "documentType": "entity",
+      "message": "Persistent entity 'Ordering.PaymentAttempt' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Simulation.SimulatedCustomer",
+      "documentId": "a16ca499-50c6-450a-b21d-d823a8ae6481",
+      "documentType": "entity",
+      "message": "Persistent entity 'Simulation.SimulatedCustomer' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Simulation.SimulationEvent",
+      "documentId": "bd28ac83-831c-4e09-a820-43990aa0beef",
+      "documentType": "entity",
+      "message": "Persistent entity 'Simulation.SimulationEvent' has no access rules"
+    },
+    {
+      "rule": "SEC001",
+      "document": "Simulation.SimulationSettings",
+      "documentId": "ff9ad41e-b37c-4c66-b588-66126d0aebd8",
+      "documentType": "entity",
+      "message": "Persistent entity 'Simulation.SimulationSettings' has no access rules"
+    },
+    {
+      "rule": "SEC004",
+      "document": "ProjectSecurity",
+      "documentType": "security",
+      "message": "Guest access is enabled. Review entity access rules granted to the anonymous user role - any unconstrained READ exposes data to unauthenticated users (DIVD-2022-00019)."
+    },
+    {
+      "rule": "SEC006",
+      "document": "Ordering.Order",
+      "documentType": "Entity",
+      "message": "Entity 'Ordering.Order' has PII-sounding attributes (ContactEmail) but no access rules."
+    },
+    {
+      "rule": "SEC006",
+      "document": "Simulation.SimulatedCustomer",
+      "documentType": "Entity",
+      "message": "Entity 'Simulation.SimulatedCustomer' has PII-sounding attributes (Email) but no access rules."
+    }
+  ]
+}

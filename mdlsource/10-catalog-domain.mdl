@@ -1,0 +1,145 @@
+mdl 1;
+/** The menu: products, sizes, recipes, options, allergens and the store settings. */
+create or modify module Catalog;
+
+create or modify enumeration Catalog.ProductKind (PIZZA 'PIZZA', SIDE 'SIDE', DRINK 'DRINK', DESSERT 'DESSERT');
+create or modify enumeration Catalog.ProductStatus (DRAFT 'STAGING', PUBLISHED 'PRODUCTION', ARCHIVED 'DEPRECATED');
+create or modify enumeration Catalog.SpiceLevel (NONE 'Not spicy', MILD 'Mild', MEDIUM 'Medium', HOT 'Hot');
+create or modify enumeration Catalog.SizeCode (SMALL 'Small 10"', MEDIUM 'Medium 12"', LARGE 'Large 14"', REGULAR 'Regular');
+create or modify enumeration Catalog.OptionGroup (CRUST 'core_kernel', SAUCE 'base_layer', CHEESE 'cheese_driver', EXTRA 'dependencies');
+create or modify enumeration Catalog.PriceClass (FLAT 'FLAT', STANDARD 'STANDARD', PREMIUM 'PREMIUM');
+create or modify enumeration Catalog.RecipeRole (TOPPING 'baked on', FINISH 'added after baking');
+
+/** A menu category, shown as a file tab. */
+create or modify persistent entity Catalog.Category (
+  "Code": String(20) not null unique,
+  "FileName": String(30),
+  "DisplayName": String(30),
+  "ProductKind": Enumeration(Catalog.ProductKind),
+  "SortOrder": Integer
+);
+
+/** One of the 14 EU allergens. */
+create or modify persistent entity Catalog.Allergen (
+  "AllergenKey": String(20) not null unique,
+  "Caption": String(60),
+  "SortOrder": Integer
+);
+
+/** A menu item. Allergen sets are stored as comma separated keys in the order of Allergen.SortOrder. */
+create or modify persistent entity Catalog.Product (
+  "Code": String(5) not null unique,
+  "Kind": Enumeration(Catalog.ProductKind),
+  "Name": String(40),
+  "ModuleKey": String(40) not null unique,
+  "RealWorldName": String(40),
+  "ShortDescription": String(140),
+  "Description": String(600),
+  "VersionTag": String(12),
+  "Status": Enumeration(Catalog.ProductStatus),
+  "IsSoldOut": Boolean default false,
+  "IsFeatured": Boolean default false,
+  "Badges": String(100),
+  "SpiceLevel": Enumeration(Catalog.SpiceLevel) default NONE,
+  "DeclaredAllergens": String(200),
+  "DeclaredVegetarian": Boolean default false,
+  "DeclaredVegan": Boolean default false,
+  "CrustSelectable": Boolean default true,
+  "MaxExtras": Integer default 5,
+  "ImageFile": String(100),
+  "ImageAlt": String(140),
+  "CaffeineMg": Integer default 0,
+  "SortOrder": Integer,
+  "UpdatedBy": String(60),
+  /** Derived from recipe, options and stock by SUB_DeriveProduct; never imported. */
+  "IsOrderable": Boolean default false,
+  "Allergens": String(200),
+  "IsVegetarian": Boolean default false,
+  "IsVegan": Boolean default false,
+  "CardPrice": Decimal default 0,
+  "PriceLabel": String(40),
+  "Serving": String(60),
+  "Toppings": String(600),
+  "CodeHtml": String(2000),
+  "SearchText": String(2000)
+)
+index ("Status", "SortOrder");
+
+/** Allergens and dietary flags of a set of ingredients. */
+create or modify non-persistent entity Catalog.DietInfo (
+  "Allergens": String(200),
+  "AllergenText": String(600),
+  "IsVegetarian": Boolean default true,
+  "IsVegan": Boolean default true,
+  "DietLabel": String(40)
+);
+
+/** A price point of a product. */
+create or modify persistent entity Catalog.ProductSize (
+  "SizeCode": Enumeration(Catalog.SizeCode),
+  "DiameterInches": Integer,
+  "ServingDescription": String(40),
+  "Price": Decimal,
+  "Calories": Integer,
+  "Slices": Integer,
+  "IsDefault": Boolean default false
+);
+
+create or modify persistent entity Catalog.Ingredient (
+  "Code": String(30) not null unique,
+  "Name": String(50),
+  "Allergens": String(200),
+  "IsVegetarian": Boolean default false,
+  "IsVegan": Boolean default false,
+  "IsInStock": Boolean default true,
+  "SortOrder": Integer
+);
+
+/** A default ingredient of a pizza besides its crust, sauce and cheese. */
+create or modify persistent entity Catalog.RecipeItem (
+  "Role": Enumeration(Catalog.RecipeRole),
+  "IsRemovable": Boolean default false,
+  "SortOrder": Integer
+);
+
+/** A configurator choice: crust, sauce, cheese or extra topping. */
+create or modify persistent entity Catalog.PizzaOption (
+  "Code": String(5) not null unique,
+  "OptionKey": String(30) not null unique,
+  "Name": String(40),
+  "Description": String(140),
+  "OptionGroup": Enumeration(Catalog.OptionGroup),
+  "PriceClass": Enumeration(Catalog.PriceClass),
+  "Surcharge": Decimal default 0,
+  "PriceSmall": Decimal default 0,
+  "PriceMedium": Decimal default 0,
+  "PriceLarge": Decimal default 0,
+  "AvailableSizes": String(40),
+  "IsActive": Boolean default true,
+  "VersionTag": String(20),
+  "SortOrder": Integer
+);
+
+/** Store data and the amounts the price rules use; exactly one object. */
+create or modify persistent entity Catalog.StoreSettings (
+  "StoreName": String(60),
+  "AddressLine": String(120),
+  "Phone": String(20),
+  "TimeZone": String(40),
+  "TaxRatePercent": Decimal default 8.625,
+  "DeliveryFee": Decimal default 3.99,
+  "FreeDeliveryThreshold": Decimal default 40,
+  "MinDeliverySubtotal": Decimal default 15,
+  "MaxQuantityPerLine": Integer default 10,
+  "MaxItemsPerOrder": Integer default 30,
+  "MaxPaymentAttempts": Integer default 3
+);
+
+create or modify association Catalog.Product_Category from Catalog.Product to Catalog.Category type Reference on delete restrict;
+create or modify association Catalog.ProductSize_Product from Catalog.ProductSize to Catalog.Product type Reference on delete cascade;
+create or modify association Catalog.RecipeItem_Product from Catalog.RecipeItem to Catalog.Product type Reference on delete cascade;
+create or modify association Catalog.RecipeItem_Ingredient from Catalog.RecipeItem to Catalog.Ingredient type Reference;
+create or modify association Catalog.PizzaOption_Ingredient from Catalog.PizzaOption to Catalog.Ingredient type Reference;
+create or modify association Catalog.Product_DefaultCrust from Catalog.Product to Catalog.PizzaOption type Reference;
+create or modify association Catalog.Product_DefaultSauce from Catalog.Product to Catalog.PizzaOption type Reference;
+create or modify association Catalog.Product_DefaultCheese from Catalog.Product to Catalog.PizzaOption type Reference;

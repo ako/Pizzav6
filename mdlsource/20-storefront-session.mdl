@@ -1,0 +1,106 @@
+mdl 1;
+/** Everything a guest sees: screens, view models and the session of the visitor. */
+create or modify module Storefront;
+create or modify module role Storefront.Guest;
+
+/** What the shell shows of a visitor: cart count and latest order. One object per guest session, owned by the anonymous user. */
+create or modify persistent entity Storefront.GuestSession (
+  "CartCount": Integer default 0,
+  "CartBubble": String(3),
+  "CartLabel": String(40),
+  "LatestOrder": String(10),
+  "LatestToken": String(32),
+  "LatestStatus": String(20),
+  "LatestStatusPlain": String(40),
+  "LatestStatusClass": String(40),
+  "FooterYear": String(4),
+  "SeenResetAt": DateTime
+);
+
+/** A message for the visitor after a server action: Kind is ok, info, warn or error. */
+create or modify non-persistent entity Storefront.Notice ("Message": String(300), "Kind": String(5), "LinkText": String(40));
+grant read * on entity Storefront.Notice to Storefront.Guest;
+
+create or modify association Storefront.GuestSession_User from Storefront.GuestSession to System.User type Reference on delete cascade;
+
+/** Creates the cart and the session object of a user once, also when two requests arrive at the same time. */
+create or modify java action Storefront.EnsureGuestSession("UserName": String not null) returns Boolean as $$
+import com.mendix.systemwideinterfaces.core.IMendixObject;
+synchronized (LOCK) {
+    IContext ctx = Core.createSystemContext();
+    if (!Core.createXPathQuery("//Storefront.GuestSession[Storefront.GuestSession_User/System.User/Name=$n]").setVariable("n", UserName).execute(ctx).isEmpty()) return true;
+    ctx.startTransaction();
+    try {
+        IMendixObject user = Core.createXPathQuery("//System.User[Name=$n]").setVariable("n", UserName).execute(ctx).get(0);
+        IMendixObject cart = Core.instantiate(ctx, "Ordering.Cart");
+        cart.setValue(ctx, "Ordering.Cart_User", user.getId());
+        cart.setValue(ctx, "UpdatedAt", new java.util.Date());
+        IMendixObject session = Core.instantiate(ctx, "Storefront.GuestSession");
+        session.setValue(ctx, "Storefront.GuestSession_User", user.getId());
+        session.setValue(ctx, "SeenResetAt", new java.util.Date());
+        session.setValue(ctx, "CartLabel", "Cart, empty");
+        Core.commit(ctx, java.util.Arrays.asList(cart, session));
+        ctx.endTransaction();
+        return true;
+    } catch (Exception e) {
+        ctx.rollbackTransaction();
+        throw e;
+    }
+}
+$$ extra code $$
+private static final Object LOCK = new Object();
+$$;
+
+/** The cart of the current visitor. */
+create or modify microflow Storefront.SUB_GetCart() returns Ordering.Cart as $Cart
+folder 'Session'
+begin
+  call java action Storefront.EnsureGuestSession("UserName" = $currentUser/Name);
+  retrieve $Cart from Ordering.Cart where Ordering.Cart_User = $currentUser first;
+  return $Cart;
+end;
+
+/** Recalculates what the shell shows for the current visitor and refreshes it on screen. */
+create or modify microflow Storefront.SUB_RefreshSession() returns Storefront.GuestSession as $Session
+folder 'Session'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  retrieve $Session from Storefront.GuestSession where Storefront.GuestSession_User = $currentUser first;
+  retrieve $Access from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser and IsPlacedHere = true() sort by GrantedAt desc first;
+  change $Session (
+    "FooterYear" = formatDateTime([%CurrentDateTime%], 'yyyy'),
+    "CartCount" = $Cart/ItemCount,
+    "CartBubble" = if $Cart/ItemCount > 9 then '9+' else toString($Cart/ItemCount),
+    "CartLabel" = if $Cart/ItemCount = 0 then 'Cart, empty' else if $Cart/ItemCount = 1 then 'Cart, 1 item' else 'Cart, ' + toString($Cart/ItemCount) + ' items');
+  if $Access != empty then
+    retrieve $Order from $Access/Ordering.OrderAccess_Order;
+    $Plain = call microflow Ordering.SUB_StatusPlainLabel("Status" = $Order/Status);
+    $Class = call microflow Ordering.SUB_StatusClass("Status" = $Order/Status);
+    change $Session ("LatestOrder" = 'MX-' + toString($Order/OrderNumber), "LatestToken" = $Order/TrackingToken,
+      "LatestStatus" = getCaption($Order/Status), "LatestStatusPlain" = $Plain, "LatestStatusClass" = $Class);
+  else
+    change $Session ("LatestOrder" = empty, "LatestToken" = empty, "LatestStatus" = empty, "LatestStatusPlain" = empty, "LatestStatusClass" = empty);
+  end if;
+  commit $Session refresh;
+  return $Session;
+end;
+
+/** Data source of the shell. */
+create or modify microflow Storefront.DS_GuestSession() returns Storefront.GuestSession as $Session
+folder 'Session'
+begin
+  $Session = call microflow Storefront.SUB_RefreshSession();
+  return $Session;
+end;
+
+/** Keeps the shell of an open tab up to date. */
+create or modify microflow Storefront.ACT_PollSession() returns Boolean as $Done
+folder 'Session'
+begin
+  $Session = call microflow Storefront.SUB_RefreshSession();
+  return true;
+end;
+
+grant read * on entity Storefront.GuestSession to Storefront.Guest where [Storefront.GuestSession_User = '[%CurrentUser%]'];
+grant execute on microflow Storefront.DS_GuestSession to Storefront.Guest;
+grant execute on microflow Storefront.ACT_PollSession to Storefront.Guest;

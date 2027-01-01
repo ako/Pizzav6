@@ -1,6 +1,6 @@
 ---
 name: widgets
-description: "The pluggable and custom widgets installed in THIS project and how to write them in MDL — Badge, Badge button, Area chart, Bar chart, Bubble chart, Column chart, Custom chart, Heat map, Line chart, Pie chart, Time series, Chart playground and 30 more. Use before placing any PLUGGABLEWIDGET or CUSTOMWIDGET on a page, or when a widget's property names, enumeration values or child blocks need checking."
+description: "The pluggable and custom widgets installed in THIS project and how to write them in MDL — Badge, Badge button, Area chart, Bar chart, Bubble chart, Column chart, Custom chart, Heat map, Line chart, Pie chart, Time series, Chart playground and 31 more. Use before placing any PLUGGABLEWIDGET or CUSTOMWIDGET on a page, or when a widget's property names, enumeration values or child blocks need checking."
 ---
 
 # Widgets in this project
@@ -32,6 +32,7 @@ this page.
 | `PLUGGABLEWIDGET` | [SPRINTRFEEDBACK](sprintrfeedback.md) | `SprintrFeedbackWidget.SprintrFeedback` | Feedback | 13 |
 | `PLUGGABLEWIDGET` | [STARRATING](starrating.md) | `com.mendix.widget.custom.starrating.StarRating` | Rating | 6 |
 | `PLUGGABLEWIDGET` | [SWITCH](switch.md) | `com.mendix.widget.custom.switch.Switch` | Switch | 2 |
+| `PLUGGABLEWIDGET` | [LIVETIMER](livetimer.md) | `com.gitpizza.widgets.livetimer.LiveTimer` | Live Timer | 4 |
 | `PLUGGABLEWIDGET` | [NATIVEFEEDBACK](nativefeedback.md) | `com.mendix.widget.native.feedback.Feedback` | Feedback | 0 |
 | `PLUGGABLEWIDGET` | [ACCESSIBILITYHELPER](accessibilityhelper.md) | `com.mendix.widget.web.accessibilityhelper.AccessibilityHelper` | Accessibility helper | 3 |
 | `PLUGGABLEWIDGET` | [ACCORDION](accordion.md) | `com.mendix.widget.web.accordion.Accordion` | Accordion | 10 |

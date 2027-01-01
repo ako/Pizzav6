@@ -1,0 +1,7 @@
+{
+  "name": "gitpizza-browser-tests",
+  "private": true,
+  "description": "End-to-end and pixel tests. Runs against the app at MXCLI_APP_URL (default http://localhost:8080).",
+  "scripts": { "test": "playwright test --trace off" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

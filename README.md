@@ -10,8 +10,29 @@ Where story and prototype disagree, the story decides behaviour and the prototyp
     ./mxcli run --local --watch --detach -p GitPizza.mpr
     ./mxcli run wait -p GitPizza.mpr      # http://localhost:8080
 
+The app is for guests only. Payments, kitchen and delivery are simulated; the seed is loaded on the first start.
+
 ## Verify
 
-    ./mxcli verify --help
+    ./mxcli verify -p GitPizza.mpr --through report
 
-See `FINDINGS.md` for what was surprising, and `docs/brain/` for the decisions.
+runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the build, the browser tests in
+`tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`.
+
+## Where things are
+
+| Folder | Content |
+|---|---|
+| `mdlsource/` | the model as scripts, in the order of their number; pages are written as templates in `mdlsource/templates` |
+| `theme/web/` | the look: the stylesheet of the prototype plus what Mendix needs |
+| `widgetsource/livetimer` | source of the one widget of this project: a timer that calls an action |
+| `resources/seed/` | the demo data |
+| `tests/` | unit tests and browser tests |
+| `docs/brain/` | decisions |
+| `FINDINGS.md` | what was surprising |
+
+## Third-party material
+
+- Stylesheet, images, fonts, texts, demo data and prototype: [RealMecowhy/git-pizza-mxdev-benchmark](https://github.com/RealMecowhy/git-pizza-mxdev-benchmark),
+  CC BY 4.0. The stylesheet was split into files and limited per screen; the demo data is unchanged.
+- `userlib/org.json.json-20250517.jar`: [JSON-java](https://github.com/stleary/JSON-java), public domain.

@@ -1,0 +1,114 @@
+mdl 1;
+
+/** The store data and limits. */
+create or modify microflow Ordering.SUB_GetStore() returns Catalog.StoreSettings as $Store
+folder 'Pricing'
+begin
+  retrieve $Store from Catalog.StoreSettings first;
+  return $Store;
+end;
+
+/** Price of an extra for a size (BR-PRICE-03). */
+create or modify microflow Ordering.SUB_ExtraPrice("Option": Catalog.PizzaOption, "SizeCode": Enumeration(Catalog.SizeCode)) returns Decimal as $Price
+folder 'Pricing'
+begin
+  return if $SizeCode = Catalog.SizeCode.SMALL then $Option/PriceSmall
+    else if $SizeCode = Catalog.SizeCode.LARGE then $Option/PriceLarge
+    else $Option/PriceMedium;
+end;
+
+/** Surcharge of a crust, sauce or cheese: nothing for the default of the product (BR-PRICE-02). */
+create or modify microflow Ordering.SUB_Surcharge("Option": Catalog.PizzaOption, "DefaultOption": Catalog.PizzaOption) returns Decimal as $Price
+folder 'Pricing'
+begin
+  return if $Option = empty or ($DefaultOption != empty and $Option/Code = $DefaultOption/Code) then 0 else $Option/Surcharge;
+end;
+
+/** Unit price of a configured pizza, or the size price of another product (BR-PRICE-02). */
+create or modify microflow Ordering.SUB_UnitPrice("Product": Catalog.Product, "Size": Catalog.ProductSize, "Crust": Catalog.PizzaOption, "Sauce": Catalog.PizzaOption, "Cheese": Catalog.PizzaOption, "Extras": List of Catalog.PizzaOption) returns Decimal as $Price
+folder 'Pricing'
+begin
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    return $Size/Price;
+  end if;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $DefaultSauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $DefaultCheese from $Product/Catalog.Product_DefaultCheese;
+  $CrustPrice = call microflow Ordering.SUB_Surcharge("Option" = $Crust, "DefaultOption" = $DefaultCrust);
+  $SaucePrice = call microflow Ordering.SUB_Surcharge("Option" = $Sauce, "DefaultOption" = $DefaultSauce);
+  $CheesePrice = call microflow Ordering.SUB_Surcharge("Option" = $Cheese, "DefaultOption" = $DefaultCheese);
+  declare $Sum Decimal = $Size/Price + $CrustPrice + $SaucePrice + $CheesePrice;
+  loop $Extra in $Extras
+  begin
+    $ExtraPrice = call microflow Ordering.SUB_ExtraPrice("Option" = $Extra, "SizeCode" = $Size/SizeCode);
+    set $Sum = $Sum + $ExtraPrice;
+  end loop;
+  return $Sum;
+end;
+
+/** Checks a coupon in the fixed order of BR-PRICE-06. Coupon is empty when the code is unknown. */
+create or modify microflow Ordering.SUB_CheckCoupon("Coupon": Ordering.Coupon, "Code": String, "OrderType": Enumeration(Ordering.OrderType), "Subtotal": Decimal, "Moment": DateTime) returns Ordering.CouponCheck as $Check
+folder 'Pricing'
+begin
+  if $Coupon = empty then
+    $NotFound = create Ordering.CouponCheck ("State" = Ordering.CouponState.INVALID, "Message" = 'Coupon not found: ' + $Code);
+    return $NotFound;
+  elsif not($Coupon/IsActive) or ($Coupon/ValidFrom != empty and $Moment < $Coupon/ValidFrom) or ($Coupon/ValidUntil != empty and $Moment > $Coupon/ValidUntil) then
+    $Expired = create Ordering.CouponCheck ("State" = Ordering.CouponState.INVALID, "Message" = 'Coupon ' + $Code + ' has expired');
+    return $Expired;
+  elsif $Coupon/DeliveryOnly and $OrderType = Ordering.OrderType.PICKUP then
+    $DeliveryOnly = create Ordering.CouponCheck ("State" = Ordering.CouponState.NOT_APPLIED, "Message" = $Code + ' is valid for delivery orders only');
+    return $DeliveryOnly;
+  elsif $Subtotal < $Coupon/MinSubtotal then
+    $TooLow = create Ordering.CouponCheck ("State" = Ordering.CouponState.NOT_APPLIED,
+      "Message" = 'Add $' + formatDecimal($Coupon/MinSubtotal - $Subtotal, '#,##0.00') + ' more to use ' + $Code);
+    return $TooLow;
+  end if;
+  $Applied = create Ordering.CouponCheck ("State" = Ordering.CouponState.APPLIED, "Message" = $Coupon/Description);
+  return $Applied;
+end;
+
+/** Discount of an applied coupon (BR-PRICE-05); empty gives 0. */
+create or modify microflow Ordering.SUB_Discount("AppliedCoupon": Ordering.Coupon, "Subtotal": Decimal) returns Decimal as $Discount
+folder 'Pricing'
+begin
+  if $AppliedCoupon = empty then
+    return 0;
+  end if;
+  declare $Percent Decimal = round($Subtotal * $AppliedCoupon/DiscountValue div 100, 2);
+  return if $AppliedCoupon/DiscountType = Ordering.DiscountType.PERCENT then
+      (if $AppliedCoupon/MaxDiscount != empty and $Percent > $AppliedCoupon/MaxDiscount then $AppliedCoupon/MaxDiscount else $Percent)
+    else if $AppliedCoupon/DiscountType = Ordering.DiscountType.FIXED_AMOUNT then
+      (if $AppliedCoupon/DiscountValue > $Subtotal then $Subtotal else $AppliedCoupon/DiscountValue)
+    else 0;
+end;
+
+/** All amounts of an order (BR-PRICE-05 to 10). Only an applied coupon may be passed. */
+create or modify microflow Ordering.SUB_CalculateAmounts("Subtotal": Decimal, "AppliedCoupon": Ordering.Coupon, "OrderType": Enumeration(Ordering.OrderType), "TipOption": Enumeration(Ordering.TipOption)) returns Ordering.Amounts as $Amounts
+folder 'Pricing'
+begin
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Discount = call microflow Ordering.SUB_Discount("AppliedCoupon" = $AppliedCoupon, "Subtotal" = $Subtotal);
+  $Amounts = create Ordering.Amounts ("Subtotal" = $Subtotal, "Discount" = $Discount);
+  if $OrderType = Ordering.OrderType.DELIVERY then
+    if $Subtotal >= $Store/FreeDeliveryThreshold then
+      change $Amounts ("FeeWaiver" = Ordering.FeeWaiver.THRESHOLD);
+    elsif $AppliedCoupon != empty and $AppliedCoupon/DiscountType = Ordering.DiscountType.FREE_DELIVERY then
+      change $Amounts ("FeeWaiver" = Ordering.FeeWaiver.COUPON);
+    else
+      change $Amounts ("DeliveryFee" = $Store/DeliveryFee);
+    end if;
+    change $Amounts ("Tip" = round(($Subtotal - $Discount) * (if $TipOption = Ordering.TipOption.TWENTY then 20 else if $TipOption = Ordering.TipOption.FIFTEEN then 15 else if $TipOption = Ordering.TipOption.TEN then 10 else 0) div 100, 2));
+  end if;
+  change $Amounts ("Tax" = round(($Subtotal - $Discount) * $Store/TaxRatePercent div 100, 2));
+  change $Amounts ("Total" = $Amounts/Subtotal - $Amounts/Discount + $Amounts/DeliveryFee + $Amounts/Tax + $Amounts/Tip);
+  return $Amounts;
+end;
+
+/** Delivery needs a subtotal of at least the store minimum; pickup has none (BR-PRICE-13). */
+create or modify microflow Ordering.SUB_MeetsMinimum("Subtotal": Decimal, "OrderType": Enumeration(Ordering.OrderType)) returns Boolean as $Ok
+folder 'Pricing'
+begin
+  $Store = call microflow Ordering.SUB_GetStore();
+  return $OrderType = Ordering.OrderType.PICKUP or $Subtotal >= $Store/MinDeliverySubtotal;
+end;

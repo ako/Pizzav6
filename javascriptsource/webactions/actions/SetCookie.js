@@ -17,10 +17,6 @@ import { Big } from "big.js";
  */
 export async function SetCookie(key, value) {
 	// BEGIN USER CODE
-    try {
-        document.cookie = key + "=" + value + ";";
-    } catch (e) {
-        console.error(e);
-    }
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

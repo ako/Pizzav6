@@ -1,0 +1,212 @@
+mdl 1;
+
+/** $14.99, 1,234.50 and −$3.22 (with a real minus sign). */
+create or modify microflow Catalog.SUB_Money("Amount": Decimal) returns String as $Text
+folder 'Format'
+begin
+  return if $Amount < 0 then '−$' + formatDecimal(0 - $Amount, '#,##0.00') else '$' + formatDecimal($Amount, '#,##0.00');
+end;
+
+/** Key and caption of an allergen list: the union of the ingredients' allergens in the order of the regulation, and the dietary flags (BR-DATA-10, BR-DATA-11). */
+create or modify microflow Catalog.SUB_EvaluateIngredients("Ingredients": List of Catalog.Ingredient) returns Catalog.DietInfo as $Info
+folder 'Diet'
+begin
+  declare $All String = ',';
+  declare $Vegetarian Boolean = true;
+  declare $Vegan Boolean = true;
+  loop $Ingredient in $Ingredients
+  begin
+    set $All = $All + (if $Ingredient/Allergens = empty then '' else $Ingredient/Allergens + ',');
+    set $Vegetarian = $Vegetarian and $Ingredient/IsVegetarian;
+    set $Vegan = $Vegan and $Ingredient/IsVegan;
+  end loop;
+  $Info = call microflow Catalog.SUB_DietInfo("Allergens" = $All, "Vegetarian" = $Vegetarian, "Vegan" = $Vegan);
+  return $Info;
+end;
+
+/** Sorts and describes a comma separated set of allergen keys and the dietary flags. */
+create or modify microflow Catalog.SUB_DietInfo("Allergens": String, "Vegetarian": Boolean, "Vegan": Boolean) returns Catalog.DietInfo as $Info
+folder 'Diet'
+begin
+  declare $Keys String = '';
+  declare $Names String = '';
+  declare $Search String = ',' + (if $Allergens = empty then '' else $Allergens) + ',';
+  retrieve $AllAllergens from Catalog.Allergen sort by SortOrder asc;
+  loop $Allergen in $AllAllergens
+  begin
+    if contains($Search, ',' + $Allergen/AllergenKey + ',') then
+      set $Keys = $Keys + (if $Keys = '' then '' else ',') + $Allergen/AllergenKey;
+      set $Names = $Names + (if $Names = '' then '' else ', ') + $Allergen/Caption;
+    end if;
+  end loop;
+  $Info = create Catalog.DietInfo (
+    "Allergens" = $Keys,
+    "AllergenText" = if $Names = '' then 'No major allergens' else $Names,
+    "IsVegetarian" = $Vegetarian,
+    "IsVegan" = $Vegan,
+    "DietLabel" = if $Vegan then 'Vegan' else if $Vegetarian then 'Vegetarian' else 'Not vegetarian');
+  return $Info;
+end;
+
+/** An option can be chosen when it is active and its ingredient, if it has one, is in stock. */
+create or modify microflow Catalog.SUB_IsOptionAvailable("Option": Catalog.PizzaOption) returns Boolean as $Available
+folder 'Availability'
+begin
+  if $Option = empty then
+    return false;
+  end if;
+  retrieve $Ingredient from $Option/Catalog.PizzaOption_Ingredient;
+  return $Option/IsActive and ($Ingredient = empty or $Ingredient/IsInStock);
+end;
+
+/** The size a card shows and a quick add uses: the default size of the product. */
+create or modify microflow Catalog.SUB_DefaultSize("Product": Catalog.Product) returns Catalog.ProductSize as $Size
+folder 'Products'
+begin
+  retrieve $Size from Catalog.ProductSize where Catalog.ProductSize_Product = $Product and IsDefault = true() first;
+  return $Size;
+end;
+
+/** Adds the ingredient of an option to a list; an option without an ingredient (no sauce, no cheese) adds nothing. */
+create or modify microflow Catalog.SUB_AddOptionIngredient("Option": Catalog.PizzaOption, "Ingredients": List of Catalog.Ingredient)
+folder 'Diet'
+begin
+  if $Option != empty then
+    retrieve $Ingredient from $Option/Catalog.PizzaOption_Ingredient;
+    if $Ingredient != empty then
+      add $Ingredient to $Ingredients;
+    end if;
+  end if;
+end;
+
+/** A product can be ordered when it is published, not sold out and, for a pizza, its default options and every fixed ingredient are available (BR-DATA-12). */
+create or modify microflow Catalog.SUB_IsOrderable("Product": Catalog.Product) returns Boolean as $Orderable
+folder 'Availability'
+begin
+  if $Product/Status != Catalog.ProductStatus.PUBLISHED or $Product/IsSoldOut then
+    return false;
+  end if;
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    return true;
+  end if;
+  retrieve $Crust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $Sauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $Cheese from $Product/Catalog.Product_DefaultCheese;
+  $CrustOk = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Crust);
+  $SauceOk = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Sauce);
+  $CheeseOk = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Cheese);
+  retrieve $Missing from Catalog.RecipeItem
+    where Catalog.RecipeItem_Product = $Product and IsRemovable = false() and Catalog.RecipeItem_Ingredient/Catalog.Ingredient/IsInStock = false();
+  $MissingCount = count $Missing;
+  return $CrustOk and $SauceOk and $CheeseOk and $MissingCount = 0;
+end;
+
+/** Removable recipe ingredients that are out of stock today. */
+create or modify microflow Catalog.SUB_MissingRemovable("Product": Catalog.Product) returns List of Catalog.Ingredient as $Missing
+folder 'Availability'
+begin
+  $Missing = create list of Catalog.Ingredient;
+  retrieve $Recipe from Catalog.RecipeItem
+    where Catalog.RecipeItem_Product = $Product and IsRemovable = true() and Catalog.RecipeItem_Ingredient/Catalog.Ingredient/IsInStock = false() sort by SortOrder asc;
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    add $Ingredient to $Missing;
+  end loop;
+  return $Missing;
+end;
+
+/** One quoted value of a code block; the options without an ingredient are written as null. */
+create or modify microflow Catalog.SUB_CodeOption("Option": Catalog.PizzaOption) returns String as $Html
+folder 'Code block'
+begin
+  return if $Option = empty or $Option/Code = 'SA-06' or $Option/Code = 'CH-04' then '<span class="k">null</span>'
+    else '<span class="s">''' + $Option/Name + '''</span>';
+end;
+
+/** The code block of a pizza build (BR-MENU-06). Toppings is the comma separated list of quoted names. */
+create or modify microflow Catalog.SUB_PizzaCode("Crust": Catalog.PizzaOption, "Sauce": Catalog.PizzaOption, "Cheese": Catalog.PizzaOption, "ToppingsHtml": String) returns String as $Html
+folder 'Code block'
+begin
+  $CrustHtml = call microflow Catalog.SUB_CodeOption("Option" = $Crust);
+  $SauceHtml = call microflow Catalog.SUB_CodeOption("Option" = $Sauce);
+  $CheeseHtml = call microflow Catalog.SUB_CodeOption("Option" = $Cheese);
+  declare $NL String = urlDecode('%0A');
+  return '<span class="k">const</span> pizza <span class="p">=</span> <span class="p">{</span>' + $NL
+    + '  crust: ' + $CrustHtml + '<span class="p">,</span>' + $NL
+    + '  sauce: ' + $SauceHtml + '<span class="p">,</span>' + $NL
+    + '  cheese: ' + $CheeseHtml + '<span class="p">,</span>' + $NL
+    + '  toppings: <span class="p">[</span>' + $ToppingsHtml + '<span class="p">]</span>' + $NL
+    + '<span class="p">};</span>';
+end;
+
+/** The code block of a side, drink or dessert. */
+create or modify microflow Catalog.SUB_ItemCode("Product": Catalog.Product, "Size": Catalog.ProductSize, "AllergensHtml": String) returns String as $Html
+folder 'Code block'
+begin
+  declare $NL String = urlDecode('%0A');
+  return '<span class="k">const</span> ' + toLowerCase(toString($Product/Kind)) + ' <span class="p">= {</span>' + $NL
+    + '  serving: <span class="s">''' + $Size/ServingDescription + '''</span><span class="p">,</span>' + $NL
+    + (if $Product/Kind = Catalog.ProductKind.DRINK and $Product/CaffeineMg > 0 then '  caffeine: <span class="s">''' + toString($Product/CaffeineMg) + ' mg''</span><span class="p">,</span>' + $NL else '')
+    + '  allergens: <span class="p">[</span>' + $AllergensHtml + '<span class="p">]</span><span class="p">,</span>' + $NL
+    + '  kcal: <span class="n">' + toString($Size/Calories) + '</span>' + $NL
+    + '<span class="p">};</span>';
+end;
+
+/** Recalculates every derived attribute of a product from its recipe, options and stock. */
+create or modify microflow Catalog.SUB_DeriveProduct("Product": Catalog.Product)
+folder 'Products'
+begin
+  declare $ToppingsHtml String = '';
+  declare $Toppings String = '';
+  declare $AllergensHtml String = '';
+  declare $SearchNames String = '';
+  $Ingredients = create list of Catalog.Ingredient;
+  $Size = call microflow Catalog.SUB_DefaultSize("Product" = $Product);
+  $Orderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+  change $Product ("IsOrderable" = $Orderable, "CardPrice" = $Size/Price, "Serving" = $Size/ServingDescription);
+  if $Product/Kind = Catalog.ProductKind.PIZZA then
+    retrieve $Crust from $Product/Catalog.Product_DefaultCrust;
+    retrieve $Sauce from $Product/Catalog.Product_DefaultSauce;
+    retrieve $Cheese from $Product/Catalog.Product_DefaultCheese;
+    retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product sort by SortOrder asc;
+    loop $Item in $Recipe
+    begin
+      retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+      set $SearchNames = $SearchNames + ' ' + $Ingredient/Name;
+      if $Ingredient/IsInStock or not($Item/IsRemovable) then
+        set $ToppingsHtml = $ToppingsHtml + (if $ToppingsHtml = '' then '' else '<span class="p">, </span>') + '<span class="s">''' + $Ingredient/Name + '''</span>';
+        add $Ingredient to $Ingredients;
+        set $Toppings = $Toppings + (if $Toppings = '' then '' else ', ') + $Ingredient/Name;
+      end if;
+    end loop;
+    call microflow Catalog.SUB_AddOptionIngredient("Option" = $Crust, "Ingredients" = $Ingredients);
+    call microflow Catalog.SUB_AddOptionIngredient("Option" = $Sauce, "Ingredients" = $Ingredients);
+    call microflow Catalog.SUB_AddOptionIngredient("Option" = $Cheese, "Ingredients" = $Ingredients);
+    $PizzaDiet = call microflow Catalog.SUB_EvaluateIngredients("Ingredients" = $Ingredients);
+    $PizzaCode = call microflow Catalog.SUB_PizzaCode("Crust" = $Crust, "Sauce" = $Sauce, "Cheese" = $Cheese, "ToppingsHtml" = $ToppingsHtml);
+    change $Product (
+      "Allergens" = $PizzaDiet/Allergens, "IsVegetarian" = $PizzaDiet/IsVegetarian, "IsVegan" = $PizzaDiet/IsVegan, "CodeHtml" = $PizzaCode,
+      "Toppings" = $Toppings, "PriceLabel" = '$' + formatDecimal($Size/Price, '#,##0.00') + ' · ' + toString($Size/DiameterInches) + '"',
+      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription + ' ' + $Crust/Name + ' ' + $Sauce/Name + ' ' + $Cheese/Name + $SearchNames));
+  else
+    $ItemDiet = call microflow Catalog.SUB_DietInfo("Allergens" = $Product/DeclaredAllergens, "Vegetarian" = $Product/DeclaredVegetarian, "Vegan" = $Product/DeclaredVegan);
+    set $AllergensHtml = if $ItemDiet/Allergens = '' then '' else '<span class="s">''' + replaceAll($ItemDiet/Allergens, ',', '''</span><span class="p">, </span><span class="s">''') + '''</span>';
+    $ItemCode = call microflow Catalog.SUB_ItemCode("Product" = $Product, "Size" = $Size, "AllergensHtml" = $AllergensHtml);
+    change $Product (
+      "Allergens" = $ItemDiet/Allergens, "IsVegetarian" = $ItemDiet/IsVegetarian, "IsVegan" = $ItemDiet/IsVegan, "CodeHtml" = $ItemCode,
+      "PriceLabel" = '$' + formatDecimal($Size/Price, '#,##0.00'),
+      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription));
+  end if;
+  commit $Product;
+end;
+
+create or modify microflow Catalog.SUB_DeriveCatalog()
+folder 'Products'
+begin
+  retrieve $Products from Catalog.Product;
+  loop $Product in $Products
+  begin
+    call microflow Catalog.SUB_DeriveProduct("Product" = $Product);
+  end loop;
+end;

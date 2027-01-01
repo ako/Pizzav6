@@ -1,0 +1,107 @@
+mdl 1;
+
+/**
+ * @test BR-CART-04 equal configurations share one line
+ * @expect $First/Outcome = 'ADDED'
+ * @expect $Second/Outcome = 'MERGED'
+ * @expect $Second/Quantity = 2
+ * @expect $LineCount = 1
+ */
+$Cart = create Ordering.Cart;
+commit $Cart;
+retrieve $Product from Catalog.Product where Code = 'PZ-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 1);
+$First = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 1);
+$Second = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+$LineCount = count $Lines;
+/
+
+/**
+ * @test BR-CART-05 a line stops at 10
+ * @expect $Capped/Outcome = 'CAPPED'
+ * @expect $Capped/Added = 2
+ * @expect $Full/Outcome = 'LINE_FULL'
+ * @expect $Full/Quantity = 10
+ */
+$Cart = create Ordering.Cart;
+commit $Cart;
+retrieve $Product from Catalog.Product where Code = 'DR-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 8);
+$First = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 5);
+$Capped = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$C = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 1);
+$Full = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $C);
+/
+
+/**
+ * @test BR-CART-06 a cart holds at most 30 items and an add above it changes nothing
+ * @expect $Over/Outcome = 'CART_FULL'
+ * @expect $Cart/ItemCount = 30
+ */
+$Cart = create Ordering.Cart;
+commit $Cart;
+retrieve $Drinks from Catalog.Product where Kind = 'DRINK' sort by Code asc limit 3;
+loop $Drink in $Drinks
+begin
+  $Line = call microflow Ordering.SUB_DefaultLine("Product" = $Drink, "Quantity" = 10);
+  $Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+end loop;
+retrieve $Pizza from Catalog.Product where Code = 'PZ-01' first;
+$Extra = call microflow Ordering.SUB_DefaultLine("Product" = $Pizza, "Quantity" = 1);
+$Over = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Extra);
+/
+
+/**
+ * @test BR-DATA-10 and 11 diet and allergens follow the recipe
+ * @expect $Garden/IsVegan = true
+ * @expect $Garden/Allergens = 'GLUTEN,TREE_NUTS'
+ * @expect $Root/IsVegetarian = true
+ * @expect $Root/IsVegan = false
+ * @expect $Bbq/IsVegetarian = false
+ * @expect $Bbq/Allergens = 'GLUTEN,MILK,MUSTARD'
+ */
+retrieve $Garden from Catalog.Product where ModuleKey = 'low-mem-garden' first;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Bbq from Catalog.Product where Code = 'PZ-04' first;
+/
+
+/**
+ * @test BR-DATA-12 a missing fixed ingredient sells out a pizza, a missing removable one is left out
+ * @expect $Before = true
+ * @expect $After = false
+ * @expect $Inferno/IsOrderable = true
+ * @expect $RemovedCount = 1
+ */
+retrieve $Inferno from Catalog.Product where Code = 'PZ-05' first;
+$Line = call microflow Ordering.SUB_DefaultLine("Product" = $Inferno, "Quantity" = 1);
+retrieve $Removed from $Line/Ordering.CartLine_Removed;
+$RemovedCount = count $Removed;
+retrieve $Bbq from Catalog.Product where Code = 'PZ-04' first;
+$Before = call microflow Catalog.SUB_IsOrderable("Product" = $Bbq);
+retrieve $Pork from Catalog.Ingredient where Code = 'pulled_pork' first;
+change $Pork ("IsInStock" = false);
+commit $Pork;
+$After = call microflow Catalog.SUB_IsOrderable("Product" = $Bbq);
+/
+
+/**
+ * @test BR-DATA-12 a sold-out or unpublished product cannot be ordered
+ * @expect $SoldOut/IsOrderable = false
+ * @expect $DraftOrderable = false
+ */
+retrieve $SoldOut from Catalog.Product where Code = 'DS-01' first;
+retrieve $Draft from Catalog.Product where Code = 'SD-01' first;
+change $Draft ("Status" = Catalog.ProductStatus.DRAFT);
+$DraftOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Draft);
+/
+
+/**
+ * @test Every seeded product has a card price and a search text
+ * @expect $Mismatches = 0
+ */
+retrieve $Products from Catalog.Product where CardPrice = 0 or SearchText = empty;
+$Mismatches = count $Products;
+/

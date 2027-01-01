@@ -6,7 +6,6 @@
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
 import { Big } from "big.js";
-import { focusNext } from "./FocusHelper";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -17,7 +16,6 @@ import { focusNext } from "./FocusHelper";
  */
 export async function FocusNext() {
 	// BEGIN USER CODE
-    focusNext();
-    return Promise.resolve();
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

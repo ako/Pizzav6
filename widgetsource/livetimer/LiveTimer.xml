@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="com.gitpizza.widgets.livetimer.LiveTimer" pluginWidget="true" needsEntityContext="true" offlineCapable="true" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Live Timer</name>
+    <description>Runs an action when the page opens and on an interval, or shows a mm:ss countdown</description>
+    <icon />
+    <properties>
+        <propertyGroup caption="General">
+            <property key="mode" type="enumeration" defaultValue="interval">
+                <caption>Mode</caption>
+                <description />
+                <enumerationValues>
+                    <enumerationValue key="interval">Interval</enumerationValue>
+                    <enumerationValue key="countdown">Countdown</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="seconds" type="expression" defaultValue="5">
+                <caption>Seconds</caption>
+                <description>Interval between two runs, or the time left at this moment. 0 or less stops the interval.</description>
+                <returnType type="Integer" />
+            </property>
+            <property key="onStart" type="action" required="false">
+                <caption>On start</caption>
+                <description>Runs once when the widget appears</description>
+            </property>
+            <property key="onTick" type="action" required="false">
+                <caption>On tick</caption>
+                <description>Runs every interval, or once when the countdown reaches zero</description>
+            </property>
+        </propertyGroup>
+    </properties>
+</widget>

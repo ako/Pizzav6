@@ -8,15 +8,6 @@
 import { Big } from "big.js";
 
 // BEGIN EXTRA CODE
-function cloneWithNewUrl(link, href) {
-    const target = link.cloneNode();
-    const search = new URL(link.href).search;
-    target.href = href;
-    const targetHref = new URL(target.href);
-    targetHref.search = search;
-    target.href = targetHref.toString();
-    return target;
-}
 // END EXTRA CODE
 
 /**
@@ -27,30 +18,6 @@ function cloneWithNewUrl(link, href) {
  */
 export async function SetFavicon(iconUrl16x16, iconUrl32x32, appleTouchIconUrl) {
 	// BEGIN USER CODE
-    const entries = [
-        ['link[rel="icon"][sizes="16x16"]', iconUrl16x16, "16x16"],
-        ['link[rel="icon"][sizes="32x32"]', iconUrl32x32, "32x32"],
-        ['link[rel="apple-touch-icon"]', appleTouchIconUrl]
-    ];
-    const links = entries.reduce((acc, [selector, href, sizes]) => {
-        const element = document.querySelector(selector);
-        if (element) {
-            acc.push(cloneWithNewUrl(element, href));
-            element.remove();
-        } else {
-            const link = document.createElement("link");
-            link.href = href;
-            const bypassCacheHref = new URL(link.href);
-            bypassCacheHref.search = "v" + Date.now();
-            link.href = bypassCacheHref.toString();
-            link.rel = "icon";
-            if (sizes) {
-                link.sizes = sizes;
-            }
-            acc.push(link);
-        }
-        return acc;
-    }, []);
-    document.head.append(...links);
+	throw new Error("JavaScript action was not implemented");
 	// END USER CODE
 }

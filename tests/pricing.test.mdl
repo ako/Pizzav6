@@ -1,0 +1,205 @@
+mdl 1;
+
+/**
+ * @test BR-PRICE-01 card price is the price of the default size
+ * @expect $Root/CardPrice = 14.99
+ * @expect $Root/PriceLabel = '$14.99 · 12"'
+ * @expect $Calzone/PriceLabel = '$16.49 · 12"'
+ * @expect $Tonic/PriceLabel = '$4.50'
+ */
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Calzone from Catalog.Product where ModuleKey = 'calzone-container' first;
+retrieve $Tonic from Catalog.Product where Code = 'DR-01' first;
+/
+
+/**
+ * @test BR-PRICE-02 example C: size, surcharges and extras give 30.99, removals are free
+ * @expect $Price = 30.99
+ */
+retrieve $Product from Catalog.Product where Code = 'PZ-02' first;
+retrieve $Size from Catalog.ProductSize where Catalog.ProductSize_Product = $Product and SizeCode = 'LARGE' first;
+retrieve $Crust from Catalog.PizzaOption where Name = 'Cheese-Stuffed v2' first;
+retrieve $Sauce from Catalog.PizzaOption where Code = 'SA-01' first;
+retrieve $Cheese from Catalog.PizzaOption where Name = 'Buffalo Mozzarella' first;
+retrieve $Extras from Catalog.PizzaOption where Code = 'EX-11' or Name = '''Nduja';
+$Price = call microflow Ordering.SUB_UnitPrice("Product" = $Product, "Size" = $Size, "Crust" = $Crust, "Sauce" = $Sauce, "Cheese" = $Cheese, "Extras" = $Extras);
+/
+
+/**
+ * @test BR-PRICE-02 the default option of a product has no surcharge, another product pays it
+ * @expect $Own = 0
+ * @expect $Other = $Option/Surcharge
+ * @expect $Other > 0
+ */
+retrieve $Option from Catalog.PizzaOption where Name = 'Buffalo Mozzarella' first;
+retrieve $Default from Catalog.PizzaOption where Code = 'CH-01' first;
+$Own = call microflow Ordering.SUB_Surcharge("Option" = $Option, "DefaultOption" = $Option);
+$Other = call microflow Ordering.SUB_Surcharge("Option" = $Option, "DefaultOption" = $Default);
+/
+
+/**
+ * @test BR-PRICE-02 a side costs its size price
+ * @expect $Price = 6.5
+ */
+retrieve $Product from Catalog.Product where ModuleKey = 'garlic-knot-loop' first;
+retrieve $Size from Catalog.ProductSize where Catalog.ProductSize_Product = $Product first;
+$None = create list of Catalog.PizzaOption;
+$Price = call microflow Ordering.SUB_UnitPrice("Product" = $Product, "Size" = $Size, "Crust" = empty, "Sauce" = empty, "Cheese" = empty, "Extras" = $None);
+/
+
+/**
+ * @test BR-PRICE-03 extras cost 1.50 / 2.00 / 2.50 (standard) and 2.50 / 3.00 / 3.50 (premium) by size
+ * @expect $S1 = 1.5
+ * @expect $S2 = 2
+ * @expect $S3 = 2.5
+ * @expect $P1 = 2.5
+ * @expect $P2 = 3
+ * @expect $P3 = 3.5
+ */
+retrieve $Standard from Catalog.PizzaOption where OptionGroup = 'EXTRA' and PriceClass = 'STANDARD' first;
+retrieve $Premium from Catalog.PizzaOption where OptionGroup = 'EXTRA' and PriceClass = 'PREMIUM' first;
+$S1 = call microflow Ordering.SUB_ExtraPrice("Option" = $Standard, "SizeCode" = Catalog.SizeCode.SMALL);
+$S2 = call microflow Ordering.SUB_ExtraPrice("Option" = $Standard, "SizeCode" = Catalog.SizeCode.MEDIUM);
+$S3 = call microflow Ordering.SUB_ExtraPrice("Option" = $Standard, "SizeCode" = Catalog.SizeCode.LARGE);
+$P1 = call microflow Ordering.SUB_ExtraPrice("Option" = $Premium, "SizeCode" = Catalog.SizeCode.SMALL);
+$P2 = call microflow Ordering.SUB_ExtraPrice("Option" = $Premium, "SizeCode" = Catalog.SizeCode.MEDIUM);
+$P3 = call microflow Ordering.SUB_ExtraPrice("Option" = $Premium, "SizeCode" = Catalog.SizeCode.LARGE);
+/
+
+/**
+ * @test BR-PRICE-04 line total and subtotal: 2 × 14.99 + 3 × 2.75 = 38.23
+ * @expect $Subtotal = 38.23
+ * @expect $Cart/ItemCount = 5
+ */
+$Cart = create Ordering.Cart;
+commit $Cart;
+retrieve $Pizza from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Cola from Catalog.Product where ModuleKey = 'cola-cache' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Pizza, "Quantity" = 2);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Cola, "Quantity" = 3);
+$R1 = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$R2 = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+/
+
+/**
+ * @test BR-PRICE-05 percentage discount is rounded half up and capped
+ * @expect $Small = 3.22
+ * @expect $Capped = 10
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Small = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Coupon, "Subtotal" = 21.49);
+$Capped = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Coupon, "Subtotal" = 100);
+/
+
+/**
+ * @test BR-PRICE-05 a fixed amount never exceeds the subtotal, free delivery and no coupon give no discount
+ * @expect $Full = 10
+ * @expect $Limited = 4.5
+ * @expect $FreeDelivery = 0
+ * @expect $None = 0
+ */
+$Fixed = create Ordering.Coupon ("Code" = 'FIXED', "DiscountType" = Ordering.DiscountType.FIXED_AMOUNT, "DiscountValue" = 10);
+retrieve $Dispatch from Ordering.Coupon where Code = 'FREE_DISPATCH' first;
+$Full = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Fixed, "Subtotal" = 30);
+$Limited = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Fixed, "Subtotal" = 4.5);
+$FreeDelivery = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Dispatch, "Subtotal" = 30);
+$None = call microflow Ordering.SUB_Discount("AppliedCoupon" = empty, "Subtotal" = 30);
+/
+
+/**
+ * @test BR-PRICE-06 unknown, expired and inactive coupons are invalid
+ * @expect $Unknown/State = Ordering.CouponState.INVALID
+ * @expect $Unknown/Message = 'Coupon not found: NOPE'
+ * @expect $Expired/State = Ordering.CouponState.INVALID
+ * @expect $Expired/Message = 'Coupon HOTFIX10 has expired'
+ * @expect $Inactive/State = Ordering.CouponState.INVALID
+ */
+retrieve $Hotfix from Ordering.Coupon where Code = 'HOTFIX10' first;
+$Off = create Ordering.Coupon ("Code" = 'OFF', "IsActive" = false, "DiscountType" = Ordering.DiscountType.PERCENT, "DiscountValue" = 10);
+$Unknown = call microflow Ordering.SUB_CheckCoupon("Coupon" = empty, "Code" = 'NOPE', "OrderType" = Ordering.OrderType.DELIVERY, "Subtotal" = 50, "Moment" = [%CurrentDateTime%]);
+$Expired = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Hotfix, "Code" = 'HOTFIX10', "OrderType" = Ordering.OrderType.DELIVERY, "Subtotal" = 50, "Moment" = [%CurrentDateTime%]);
+$Inactive = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Off, "Code" = 'OFF', "OrderType" = Ordering.OrderType.DELIVERY, "Subtotal" = 50, "Moment" = [%CurrentDateTime%]);
+/
+
+/**
+ * @test BR-PRICE-06 delivery only is checked before the minimum, then the minimum, then it applies
+ * @expect $Pickup/State = Ordering.CouponState.NOT_APPLIED
+ * @expect $Pickup/Message = 'FREE_DISPATCH is valid for delivery orders only'
+ * @expect $Low/State = Ordering.CouponState.NOT_APPLIED
+ * @expect $Low/Message = 'Add $5.01 more to use GITHUB_STUDENT'
+ * @expect $Exact/State = Ordering.CouponState.APPLIED
+ */
+retrieve $Dispatch from Ordering.Coupon where Code = 'FREE_DISPATCH' first;
+retrieve $Student from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Pickup = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Dispatch, "Code" = 'FREE_DISPATCH', "OrderType" = Ordering.OrderType.PICKUP, "Subtotal" = 5, "Moment" = [%CurrentDateTime%]);
+$Low = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Student, "Code" = 'GITHUB_STUDENT', "OrderType" = Ordering.OrderType.DELIVERY, "Subtotal" = 14.99, "Moment" = [%CurrentDateTime%]);
+$Exact = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Student, "Code" = 'GITHUB_STUDENT', "OrderType" = Ordering.OrderType.PICKUP, "Subtotal" = 20, "Moment" = [%CurrentDateTime%]);
+/
+
+/**
+ * @test BR-PRICE-07 delivery fee: 3.99, free from 40.00 before discount, free with the coupon, none for pickup
+ * @expect $Below/DeliveryFee = 3.99
+ * @expect $Below/FeeWaiver = empty
+ * @expect $Threshold/DeliveryFee = 0
+ * @expect $Threshold/FeeWaiver = Ordering.FeeWaiver.THRESHOLD
+ * @expect $Coupon/DeliveryFee = 0
+ * @expect $Coupon/FeeWaiver = Ordering.FeeWaiver.COUPON
+ * @expect $Pickup/DeliveryFee = 0
+ */
+retrieve $Dispatch from Ordering.Coupon where Code = 'FREE_DISPATCH' first;
+retrieve $Student from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Below = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 39.99, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.NONE);
+$Threshold = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 40, "AppliedCoupon" = $Student, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.NONE);
+$Coupon = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = $Dispatch, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.NONE);
+$Pickup = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.PICKUP, "TipOption" = Ordering.TipOption.FIFTEEN);
+/
+
+/**
+ * @test BR-PRICE-08 and 10 example B: 21.49 with GITHUB_STUDENT, delivery and 15 % tip is 26.58
+ * @expect $B/Discount = 3.22
+ * @expect $B/Tax = 1.58
+ * @expect $B/Tip = 2.74
+ * @expect $B/DeliveryFee = 3.99
+ * @expect $B/Total = 26.58
+ */
+retrieve $Student from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$B = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 21.49, "AppliedCoupon" = $Student, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.FIFTEEN);
+/
+
+/**
+ * @test BR-PRICE-09 tip 0, 10, 15 and 20 % after discount, never for pickup
+ * @expect $T0/Tip = 0
+ * @expect $T10/Tip = 2
+ * @expect $T15/Tip = 3
+ * @expect $T20/Tip = 4
+ * @expect $Pickup/Tip = 0
+ */
+$T0 = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.NONE);
+$T10 = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.TEN);
+$T15 = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.FIFTEEN);
+$T20 = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.TWENTY);
+$Pickup = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = 20, "AppliedCoupon" = empty, "OrderType" = Ordering.OrderType.PICKUP, "TipOption" = Ordering.TipOption.TWENTY);
+/
+
+/**
+ * @test BR-PRICE-11 money format
+ * @expect $A = '$1,024.00'
+ * @expect $B = '−$3.22'
+ * @expect $C = '$0.00'
+ */
+$A = call microflow Catalog.SUB_Money("Amount" = 1024);
+$B = call microflow Catalog.SUB_Money("Amount" = 0 - 3.22);
+$C = call microflow Catalog.SUB_Money("Amount" = 0);
+/
+
+/**
+ * @test BR-PRICE-13 delivery needs 15.00 before discount, pickup has no minimum
+ * @expect $Low = false
+ * @expect $Exact = true
+ * @expect $Pickup = true
+ */
+$Low = call microflow Ordering.SUB_MeetsMinimum("Subtotal" = 14.99, "OrderType" = Ordering.OrderType.DELIVERY);
+$Exact = call microflow Ordering.SUB_MeetsMinimum("Subtotal" = 15, "OrderType" = Ordering.OrderType.DELIVERY);
+$Pickup = call microflow Ordering.SUB_MeetsMinimum("Subtotal" = 1, "OrderType" = Ordering.OrderType.PICKUP);
+/

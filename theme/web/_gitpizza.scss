@@ -1,0 +1,44 @@
+// Mendix wrappers that the prototype does not have must not take part in layout.
+.dc, .dc > .mx-dataview-content, .mx-dataview.dc, .mx-page, .mx-placeholder, .mx-layout,
+#content, .mx-incubator:empty { display: contents; }
+html, body, #root { height: auto; }
+body { overflow-x: hidden; overflow-y: visible; }
+.mx-textbox, .mx-textarea, .mx-dropdown { display: contents; }
+.mx-text { white-space: inherit; }
+
+// Pop-up pages: the Mendix window is an invisible frame, its content draws the scrim and the panel.
+.mx-underlay { display: none; }
+.modal-dialog.mx-window { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; max-width: none; margin: 0; padding: 0; transform: none !important;
+  background: none; border: 0; box-shadow: none; z-index: 400;
+  > .modal-content { position: static; background: none; border: 0; box-shadow: none; height: 100%; }
+  .modal-header { display: none; }
+  .modal-body.mx-window-body { padding: 0; margin: 0; background: none; } }
+
+// Shell additions that the prototype does not have: tablet menu button, its drawer and the skip link.
+.icon-btn.only-tablet { display: none; }
+@media (min-width: 768px) and (max-width: 1199px) { .icon-btn.only-tablet { display: inline-flex; } }
+.sidebar.nav-drawer { display: flex; position: fixed; z-index: 410; top: 0; left: 0; bottom: 0; height: 100%; }
+.nav-drawer-x { position: absolute; top: 12px; right: 12px; }
+.skip-link { position: fixed; z-index: 600; top: 4px; left: 8px; padding: 8px 12px; background: var(--surface-high); border: 1px solid var(--focus); transform: translateY(-60px); }
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+.sidebar nav .sub a .badge { margin-left: auto; }
+@media (max-width: 767px) { body:has(.bottom-nav) { padding-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom)); } }
+.toast.warn { border-left-color: var(--warning); }
+.main-anchor { position: absolute; }
+// The prototype puts its grid pattern on the body of these screens.
+body:has(.scr-01, .scr-08, .scr-40, .scr-41) {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+// Native input widgets look like the inputs of the prototype.
+.grep .mx-textbox > label { @extend .sr-only; }
+.grep .form-control { border: 0; padding: 0; background: none; outline: none; box-shadow: none; }
+// US-001: the search box is in the header from 768 px on; the prototype hides it below 1024 px.
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-header { gap: 10px; padding-left: 12px; padding-right: 12px; }
+  .app-header .grep { display: flex; width: 120px; }
+  .app-header .header-tools { gap: 8px; }
+  .app-header .main-nav { gap: 4px; font-size: 12px; }
+  .app-header .brand .logo-h { height: 24px; width: auto; }
+}

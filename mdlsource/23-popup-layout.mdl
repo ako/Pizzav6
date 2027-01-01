@@ -1,0 +1,3 @@
+mdl 1;
+/** Frame of every drawer, dialog and bottom sheet: the window itself is invisible, its content draws the scrim and the panel. */
+create or modify layout Storefront.Popup (layouttype: 'ModalPopup') { placeholder Main };

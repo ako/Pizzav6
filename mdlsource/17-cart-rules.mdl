@@ -1,0 +1,131 @@
+mdl 1;
+
+/** Identifies a configuration: lines with the same key are merged (BR-CART-04). */
+create or modify microflow Ordering.SUB_ConfigKey("Line": Ordering.CartLine) returns String as $Key
+folder 'Cart'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  declare $Text String = $Product/Code + '|' + toString($Size/SizeCode);
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    return $Text;
+  end if;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  set $Text = $Text + '|' + $Crust/Code + '|' + $Sauce/Code + '|' + $Cheese/Code + '|';
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  $SortedExtras = sort $Extras by Code asc;
+  loop $Extra in $SortedExtras
+  begin
+    set $Text = $Text + '+' + $Extra/Code;
+  end loop;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  $SortedRemoved = sort $Removed by Code asc;
+  loop $Ingredient in $SortedRemoved
+  begin
+    set $Text = $Text + '-' + $Ingredient/Code;
+  end loop;
+  return $Text;
+end;
+
+/** Locks the cart until the end of the transaction, so two clicks or two tabs cannot change it at the same moment. */
+create or modify microflow Ordering.SUB_LockCart("Cart": Ordering.Cart)
+folder 'Cart'
+begin
+  change $Cart ("UpdatedAt" = [%CurrentDateTime%]) commit;
+end;
+
+/** Recounts the items of a cart. */
+create or modify microflow Ordering.SUB_CountItems("Cart": Ordering.Cart) returns Integer as $Count
+folder 'Cart'
+begin
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+  $Total = sum $Lines by Quantity;
+  declare $Sum Integer = if $Total = empty then 0 else round($Total);
+  change $Cart ("ItemCount" = $Sum) commit;
+  return $Sum;
+end;
+
+/** Adds a new, uncommitted line: merges equal configurations, at most 10 per line and 30 per cart (BR-CART-04 to 06). */
+create or modify microflow Ordering.SUB_AddLine("Cart": Ordering.Cart, "NewLine": Ordering.CartLine) returns Ordering.AddResult as $Result
+folder 'Cart'
+begin
+  call microflow Ordering.SUB_LockCart("Cart" = $Cart);
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Key = call microflow Ordering.SUB_ConfigKey("Line" = $NewLine);
+  $Count = call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  retrieve $Existing from Ordering.CartLine where Ordering.CartLine_Cart = $Cart and ConfigKey = $Key first;
+  declare $Before Integer = if $Existing = empty then 0 else $Existing/Quantity;
+  declare $Added Integer = if $Before + $NewLine/Quantity > $Store/MaxQuantityPerLine then $Store/MaxQuantityPerLine - $Before else $NewLine/Quantity;
+  $Result = create Ordering.AddResult ("Added" = $Added, "Quantity" = $Before + $Added,
+    "Outcome" = if $Added <= 0 then 'LINE_FULL' else if $Count + $Added > $Store/MaxItemsPerOrder then 'CART_FULL' else if $Added < $NewLine/Quantity then 'CAPPED' else if $Before > 0 then 'MERGED' else 'ADDED');
+  if $Result/Outcome = 'LINE_FULL' or $Result/Outcome = 'CART_FULL' then
+    change $Result ("Added" = 0, "Quantity" = $Before);
+    return $Result;
+  end if;
+  if $Existing != empty then
+    change $Existing ("Quantity" = $Before + $Added) commit;
+  else
+    change $NewLine ("Quantity" = $Added, "ConfigKey" = $Key, Ordering.CartLine_Cart = $Cart) commit;
+  end if;
+  call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  return $Result;
+end;
+
+/** A line with the default build of a product; removable ingredients that are out of stock are left out (BR-MENU-09). Not committed. */
+create or modify microflow Ordering.SUB_DefaultLine("Product": Catalog.Product, "Quantity": Integer) returns Ordering.CartLine as $Line
+folder 'Cart'
+begin
+  $Size = call microflow Catalog.SUB_DefaultSize("Product" = $Product);
+  $Line = create Ordering.CartLine ("Quantity" = $Quantity, Ordering.CartLine_Product = $Product, Ordering.CartLine_ProductSize = $Size);
+  if $Product/Kind = Catalog.ProductKind.PIZZA then
+    retrieve $Crust from $Product/Catalog.Product_DefaultCrust;
+    retrieve $Sauce from $Product/Catalog.Product_DefaultSauce;
+    retrieve $Cheese from $Product/Catalog.Product_DefaultCheese;
+    change $Line (Ordering.CartLine_Crust = $Crust, Ordering.CartLine_Sauce = $Sauce, Ordering.CartLine_Cheese = $Cheese);
+    $Missing = call microflow Catalog.SUB_MissingRemovable("Product" = $Product);
+    change $Line (Ordering.CartLine_Removed = $Missing);
+  end if;
+  return $Line;
+end;
+
+/** Current unit price of a cart line (BR-CART-07). */
+create or modify microflow Ordering.SUB_LineUnitPrice("Line": Ordering.CartLine) returns Decimal as $Price
+folder 'Cart'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  $Price = call microflow Ordering.SUB_UnitPrice("Product" = $Product, "Size" = $Size, "Crust" = $Crust, "Sauce" = $Sauce, "Cheese" = $Cheese, "Extras" = $Extras);
+  return $Price;
+end;
+
+/** Sum of all lines at current prices (BR-PRICE-04). */
+create or modify microflow Ordering.SUB_Subtotal("Cart": Ordering.Cart) returns Decimal as $Subtotal
+folder 'Cart'
+begin
+  declare $Sum Decimal = 0;
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+  loop $Line in $Lines
+  begin
+    $UnitPrice = call microflow Ordering.SUB_LineUnitPrice("Line" = $Line);
+    set $Sum = $Sum + $UnitPrice * $Line/Quantity;
+  end loop;
+  return $Sum;
+end;
+
+/** The coupon of the cart when it applies to the cart as it is now, or empty (BR-CART-16). */
+create or modify microflow Ordering.SUB_AppliedCoupon("Cart": Ordering.Cart, "Subtotal": Decimal) returns Ordering.Coupon as $Applied
+folder 'Cart'
+begin
+  retrieve $Coupon from $Cart/Ordering.Cart_Coupon;
+  if $Coupon = empty then
+    return empty;
+  end if;
+  $Check = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Coupon, "Code" = $Coupon/Code, "OrderType" = $Cart/OrderType, "Subtotal" = $Subtotal, "Moment" = [%CurrentDateTime%]);
+  return if $Check/State = Ordering.CouponState.APPLIED then $Coupon else empty;
+end;
