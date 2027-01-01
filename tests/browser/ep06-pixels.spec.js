@@ -1,5 +1,5 @@
 const { test, expect, open } = require('./app');
-const { compareScreen, PROTOTYPE, WIDTHS } = require('./pixels');
+const { compareScreen, freeze, PROTOTYPE, WIDTHS } = require('./pixels');
 const { fillCart, fillForm, execute } = require('./orders');
 
 const SHEET = '.modal.sheet';
@@ -13,8 +13,6 @@ const run = async (page, card, options = {}) => {
   if (card !== 'VISA_4242') await page.locator(`[data-card=${card}]`).click();
   await execute(page);
 };
-/** Stops every timer of the page, so that the picture stands still. */
-const freeze = page => page.evaluate(() => { for (let n = setTimeout(() => {}); n > 0; n--) { clearInterval(n); } });
 const proto = (file, name, ready) => async p => { await p.goto(`${PROTOTYPE}${file}?state=${name}`); await p.waitForURL(/ok=1/); await p.waitForSelector(ready); await freeze(p); };
 
 // Numbers, codes and times differ per order. The failure text is the one of US-104; the prototype adds the card and a hint.

@@ -1,0 +1,82 @@
+mdl 1;
+
+/** The stage of the pipeline an order is in: 1 queued to 5 finished, 0 while it is not paid. A cancelled order stays at the last stage it reached. */
+create or modify microflow Storefront.SUB_StageNumber("Order": Ordering.Order) returns Integer as $Stage
+folder 'Orders'
+begin
+  return if $Order/Status = Ordering.OrderStatus.QUEUED then 1
+    else if $Order/Status = Ordering.OrderStatus.BAKING then 2
+    else if $Order/Status = Ordering.OrderStatus.QA_CHECK then 3
+    else if $Order/Status = Ordering.OrderStatus.READY_FOR_DISPATCH or $Order/Status = Ordering.OrderStatus.READY_FOR_PICKUP or $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then 4
+    else if $Order/Status = Ordering.OrderStatus.DELIVERED or $Order/Status = Ordering.OrderStatus.PICKED_UP then 5
+    else if $Order/Status != Ordering.OrderStatus.CANCELLED then 0
+    else if $Order/ReadyAt != empty then 4
+    else if $Order/QaStartedAt != empty then 3
+    else if $Order/BakingStartedAt != empty then 2
+    else if $Order/QueuedAt != empty then 1
+    else 0;
+end;
+
+/** One stage of the pipeline as HTML. */
+create or modify microflow Storefront.SUB_StageHtml("Order": Ordering.Order, "Current": Integer, "Number": Integer, "Icon": String, "Label": String, "PlainLabel": String, "ReachedAt": DateTime) returns String as $Html
+folder 'Orders'
+begin
+  declare $IsCancelled Boolean = $Order/Status = Ordering.OrderStatus.CANCELLED;
+  declare $IsDone Boolean = $Number < $Current or $Current = 5;
+  declare $IsCurrent Boolean = $Number = $Current and $Current < 5;
+  $Time = call java action Ordering.FormatStoreTime("Moment" = $ReachedAt, "Pattern" = 'HH:mm');
+  return '<div class="pipe-step ' + (if $IsDone then 'done' else if $IsCurrent and $IsCancelled then 'current failed' else if $IsCurrent then 'current' else '') + '" role="listitem" aria-current="' + (if $IsCurrent then 'step' else 'false')
+    + '"><span class="node"><span class="ms" aria-hidden="true">' + (if $IsDone then 'check' else $Icon) + '</span></span><div><div class="lbl">' + toString($Number) + '. ' + $Label + '</div><div class="sub">' + $PlainLabel
+    + (if $IsCurrent and $IsCancelled then ' · rolled back' else '') + '</div>' + (if $IsDone and $ReachedAt != empty then '<div class="sub story-only"><span class="sr-only">completed, reached at </span>' + $Time + '</div>' else '') + '</div></div>';
+end;
+
+/** The five stages of an order as HTML (BR-TRK-04). */
+create or modify microflow Storefront.SUB_PipelineHtml("Order": Ordering.Order) returns String as $Html
+folder 'Orders'
+begin
+  declare $IsDelivery Boolean = $Order/OrderType = Ordering.OrderType.DELIVERY;
+  $Stage = call microflow Storefront.SUB_StageNumber("Order" = $Order);
+  $Queued = call microflow Storefront.SUB_StageHtml("Order" = $Order, "Current" = $Stage, "Number" = 1, "Icon" = 'inventory_2', "Label" = 'QUEUED', "PlainLabel" = 'Order received', "ReachedAt" = $Order/QueuedAt);
+  $Baking = call microflow Storefront.SUB_StageHtml("Order" = $Order, "Current" = $Stage, "Number" = 2, "Icon" = 'local_pizza', "Label" = 'BAKING', "PlainLabel" = 'In the oven', "ReachedAt" = $Order/BakingStartedAt);
+  $Qa = call microflow Storefront.SUB_StageHtml("Order" = $Order, "Current" = $Stage, "Number" = 3, "Icon" = 'fact_check', "Label" = 'QA_CHECK', "PlainLabel" = 'Quality check', "ReachedAt" = $Order/QaStartedAt);
+  $Ready = call microflow Storefront.SUB_StageHtml("Order" = $Order, "Current" = $Stage, "Number" = 4, "Icon" = if $IsDelivery then 'local_shipping' else 'storefront', "Label" = if $IsDelivery then 'DISPATCH' else 'READY_TO_PULL',
+    "PlainLabel" = if not($IsDelivery) then 'Ready for pickup' else if $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then 'Courier on the way' else 'Waiting for courier', "ReachedAt" = $Order/ReadyAt);
+  $Final = call microflow Storefront.SUB_StageHtml("Order" = $Order, "Current" = $Stage, "Number" = 5, "Icon" = 'done_all', "Label" = if $IsDelivery then 'DEPLOYED' else 'PULLED', "PlainLabel" = if $IsDelivery then 'Delivered' else 'Picked up', "ReachedAt" = $Order/CompletedAt);
+  return $Queued + $Baking + $Qa + $Ready + $Final + '<i class="fill" style="width:' + toString(if $Stage = 0 then 0 else ($Stage - 1) * 20) + '%"></i>';
+end;
+
+/** Whole percent of the running step of an order, at most 100 (BR-SIM-16b). */
+create or modify microflow Simulation.SUB_StepPercent("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Integer as $Percent
+folder 'Clock'
+begin
+  $Seconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = if $Order/Status = Ordering.OrderStatus.BAKING then $Settings/Bake else if $Order/Status = Ordering.OrderStatus.QA_CHECK then $Settings/Qa else $Settings/QueueWait, "SpeedFactor" = $Settings/SpeedFactor);
+  $Progress = call microflow Simulation.SUB_Progress("Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "EffectiveSeconds" = $Seconds);
+  return if $Progress >= 1 then 100 else floor($Progress * 100);
+end;
+
+/** What happens in the kitchen now, as HTML: the place in the queue, the oven with its progress, or the quality check. */
+create or modify microflow Storefront.SUB_KitchenHtml("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns String as $Html
+folder 'Orders'
+begin
+  if $Order/Status = Ordering.OrderStatus.QUEUED then
+    $Position = call microflow Ordering.SUB_QueuePosition("Order" = $Order);
+    return '<span class="t-small">Waiting for a free oven slot · position ' + toString($Position) + ' in the queue</span>';
+  elsif $Order/Status = Ordering.OrderStatus.BAKING then
+    $Percent = call microflow Simulation.SUB_StepPercent("Order" = $Order, "Settings" = $Settings);
+    retrieve $Oven from $Order/Ordering.Order_Oven;
+    return '<span class="t-small">' + (if $Percent >= 100 then 'Coming out of the oven' else 'Baking in ' + (if $Oven = empty then 'the oven' else $Oven/DisplayName) + ' · ' + toString($Percent) + '%')
+      + '</span><div class="progress orange" role="progressbar" aria-valuenow="' + toString($Percent) + '" aria-valuemin="0" aria-valuemax="100" aria-label="Bake progress"><i style="width:' + toString($Percent) + '%"></i></div>';
+  elsif $Order/Status = Ordering.OrderStatus.QA_CHECK then
+    return '<span class="t-small">Slicing, adding dips and sealing the box…</span>';
+  end if;
+  return '';
+end;
+
+/** The pipeline part: what the tracking page shows of the stages. */
+create or modify microflow Storefront.SUB_RefreshPipeline("View": Storefront.OrderView, "Order": Ordering.Order, "Settings": Simulation.SimulationSettings)
+folder 'Orders'
+begin
+  $Pipeline = call microflow Storefront.SUB_PipelineHtml("Order" = $Order);
+  $Kitchen = call microflow Storefront.SUB_KitchenHtml("Order" = $Order, "Settings" = $Settings);
+  change $View ("PipelineHtml" = $Pipeline, "DetailHtml" = $Kitchen);
+end;

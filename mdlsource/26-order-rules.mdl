@@ -114,6 +114,7 @@ begin
     "ReadyAt" = if $ToStatus = Ordering.OrderStatus.READY_FOR_DISPATCH or $ToStatus = Ordering.OrderStatus.READY_FOR_PICKUP then $Now else $Order/ReadyAt,
     "DispatchedAt" = if $ToStatus = Ordering.OrderStatus.OUT_FOR_DELIVERY then $Now else $Order/DispatchedAt,
     "CompletedAt" = if $ToStatus = Ordering.OrderStatus.DELIVERED or $ToStatus = Ordering.OrderStatus.PICKED_UP then $Now else $Order/CompletedAt,
+    "PipelineSeconds" = if ($ToStatus = Ordering.OrderStatus.DELIVERED or $ToStatus = Ordering.OrderStatus.PICKED_UP) and $Order/PaidAt != empty then round(secondsBetween($Order/PaidAt, $Now)) else $Order/PipelineSeconds,
     "CancelledAt" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $Now else $Order/CancelledAt,
     "CancelledBy" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $ActorType else $Order/CancelledBy,
     "CancelReason" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $Reason else $Order/CancelReason);

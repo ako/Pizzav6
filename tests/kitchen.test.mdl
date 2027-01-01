@@ -1,0 +1,256 @@
+mdl 1;
+
+/**
+ * @test T-08 after 20 seconds at the head of the queue an order enters the first oven
+ * @expect $Started = 1
+ * @expect $Now/Status = Ordering.OrderStatus.BAKING
+ * @expect $Now/BakingStartedAt != empty
+ * @expect $Oven/Code = 'OVEN_01'
+ * @expect $Last/Message = 'Entered OVEN_01 at 850°F. Bake timer 01:30.'
+ * @expect $Last/IsCustomerVisible
+ * @expect $Change/ActorType = Ordering.ActorType.SIMULATOR
+ * @expect $Change/ActorName = 'sim/kitchen-auto'
+ * @expect $Event/Message = 'MX-99101 QUEUED → BAKING'
+ */
+retrieve $Seeded from Ordering.Order where Status = 'QUEUED' or Status = 'BAKING';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99101, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -20), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -20));
+commit $Order;
+$Started = call microflow Simulation.SUB_StartBakes("Settings" = $Settings);
+retrieve $Now from Ordering.Order where OrderNumber = 99101 first;
+retrieve $Oven from $Now/Ordering.Order_Oven;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+retrieve $Event from Simulation.SimulationEvent where Simulation.SimulationEvent_Order = $Order first;
+/
+
+/**
+ * @test T-08 error: an order that waits 15 seconds stays in the queue, and so does everything behind it
+ * @expect $Started = 0
+ * @expect $First/Status = Ordering.OrderStatus.QUEUED
+ * @expect $Second/Status = Ordering.OrderStatus.QUEUED
+ */
+retrieve $Seeded from Ordering.Order where Status = 'QUEUED' or Status = 'BAKING';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$First = create Ordering.Order ("OrderNumber" = 99102, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -15), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -15), "IsPriority" = true);
+commit $First;
+$Second = create Ordering.Order ("OrderNumber" = 99103, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -100), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -100));
+commit $Second;
+$Started = call microflow Simulation.SUB_StartBakes("Settings" = $Settings);
+/
+
+/**
+ * @test BR-ORD-11 seven orders and two empty ovens: three in each oven, oldest first, the youngest waits for a slot
+ * @expect $Started = 6
+ * @expect $Again = 0
+ * @expect $FirstCount = 3
+ * @expect $SecondCount = 3
+ * @expect $HeadOfFirst/OrderNumber = 99114
+ * @expect $HeadOfSecond/OrderNumber = 99111
+ * @expect $WaitingCount = 1
+ * @expect $Left/OrderNumber = 99110
+ */
+retrieve $Seeded from Ordering.Order where Status = 'QUEUED' or Status = 'BAKING';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+declare $Number Integer = 99110;
+while $Number < 99117
+begin
+  $Order = create Ordering.Order ("OrderNumber" = $Number, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], 99000 - $Number), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -60));
+  commit $Order;
+  set $Number = $Number + 1;
+end while;
+$Started = call microflow Simulation.SUB_StartBakes("Settings" = $Settings);
+$Again = call microflow Simulation.SUB_StartBakes("Settings" = $Settings);
+retrieve $InFirst from Ordering.Order where Status = 'BAKING' and Ordering.Order_Oven/Ordering.Oven/Code = 'OVEN_01' sort by OrderNumber asc;
+retrieve $InSecond from Ordering.Order where Status = 'BAKING' and Ordering.Order_Oven/Ordering.Oven/Code = 'OVEN_02' sort by OrderNumber asc;
+$FirstCount = count $InFirst;
+$SecondCount = count $InSecond;
+$HeadOfFirst = head $InFirst;
+$HeadOfSecond = head $InSecond;
+retrieve $Waiting from Ordering.Order where Status = 'QUEUED';
+$WaitingCount = count $Waiting;
+$Left = head $Waiting;
+/
+
+/**
+ * @test BR-SIM-16c the place in the queue: priority first, then the oldest, orders of every source
+ * @expect $P1 = 1
+ * @expect $P2 = 2
+ * @expect $P3 = 3
+ */
+retrieve $Seeded from Ordering.Order where Status = 'QUEUED' or Status = 'BAKING';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Young = create Ordering.Order ("OrderNumber" = 99121, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -5), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5));
+commit $Young;
+$Old = create Ordering.Order ("OrderNumber" = 99122, "Source" = Ordering.OrderSource.SIMULATOR, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -50), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -50));
+commit $Old;
+$Urgent = create Ordering.Order ("OrderNumber" = 99123, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "QueuedAt" = addSeconds([%CurrentDateTime%], -1), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -1), "IsPriority" = true);
+commit $Urgent;
+$P1 = call microflow Ordering.SUB_QueuePosition("Order" = $Urgent);
+$P2 = call microflow Ordering.SUB_QueuePosition("Order" = $Old);
+$P3 = call microflow Ordering.SUB_QueuePosition("Order" = $Young);
+/
+
+/**
+ * @test T-10 after 90 seconds the order is pulled for the quality check; after 80 seconds not yet
+ * @expect $Early/Status = Ordering.OrderStatus.BAKING
+ * @expect $Order/Status = Ordering.OrderStatus.QA_CHECK
+ * @expect $Order/QaStartedAt != empty
+ * @expect startsWith($Pulled/Message, 'Pulled from OVEN_02 after 01:3')
+ * @expect $Kept/Code = 'OVEN_02'
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+retrieve $Oven from Ordering.Oven where Code = 'OVEN_02' first;
+$Early = create Ordering.Order ("OrderNumber" = 99131, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.BAKING, "QueuedAt" = addSeconds([%CurrentDateTime%], -80), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -80), Ordering.Order_Oven = $Oven);
+commit $Early;
+$Order = create Ordering.Order ("OrderNumber" = 99132, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.BAKING, "QueuedAt" = addSeconds([%CurrentDateTime%], -90), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -90), Ordering.Order_Oven = $Oven);
+commit $Order;
+call microflow Simulation.SUB_AdvanceBake("Order" = $Early, "Settings" = $Settings);
+call microflow Simulation.SUB_AdvanceBake("Order" = $Order, "Settings" = $Settings);
+retrieve $Pulled from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and Tag = 'OVEN' first;
+retrieve $Kept from $Order/Ordering.Order_Oven;
+/
+
+/**
+ * @test BR-SIM-16b 45 of 90 seconds is 50 %, and it never passes 100 %
+ * @expect $Half = 50
+ * @expect $Full = 100
+ * @expect $Faster = 50
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Baking = create Ordering.Order ("OrderNumber" = 99141, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.BAKING, "QueuedAt" = addSeconds([%CurrentDateTime%], -45), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -45));
+commit $Baking;
+$Late = create Ordering.Order ("OrderNumber" = 99142, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.BAKING, "QueuedAt" = addSeconds([%CurrentDateTime%], -200), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -200));
+commit $Late;
+$Quick = create Ordering.Order ("OrderNumber" = 99143, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.BAKING, "QueuedAt" = addSeconds([%CurrentDateTime%], 0), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], 0), "TimerProgress" = 0.5);
+commit $Quick;
+$Half = call microflow Simulation.SUB_StepPercent("Order" = $Baking, "Settings" = $Settings);
+$Full = call microflow Simulation.SUB_StepPercent("Order" = $Late, "Settings" = $Settings);
+$Faster = call microflow Simulation.SUB_StepPercent("Order" = $Quick, "Settings" = $Settings);
+/
+
+/**
+ * @test BR-ORD-12 the checks are ticked at a third and two thirds of the quality check
+ * @expect $First
+ * @expect not($Second)
+ * @expect $Order/QaSlicedDone
+ * @expect $Order/QaExtrasDone
+ * @expect not($Order/QaSealedDone)
+ * @expect $Order/Status = Ordering.OrderStatus.QA_CHECK
+ * @expect $Internal/Message = 'Slice matrix done: 6 slices.'
+ * @expect not($Internal/IsCustomerVisible)
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99151, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -11), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -11));
+commit $Order;
+$Line = create Ordering.OrderLine ("ProductCode" = 'PZ-01', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.SMALL, "Quantity" = 1, Ordering.OrderLine_Order = $Order);
+commit $Line;
+call microflow Simulation.SUB_AdvanceQa("Order" = $Order, "Settings" = $Settings);
+declare $First Boolean = $Order/QaSlicedDone;
+declare $Second Boolean = $Order/QaExtrasDone;
+change $Order ("TimerAnchorAt" = addSeconds([%CurrentDateTime%], -21)) commit;
+call microflow Simulation.SUB_AdvanceQa("Order" = $Order, "Settings" = $Settings);
+retrieve $Internal from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq asc first;
+/
+
+/**
+ * @test T-11 a sealed delivery order waits for a courier
+ * @expect $Order/Status = Ordering.OrderStatus.READY_FOR_DISPATCH
+ * @expect $Order/QaSealedDone
+ * @expect $Order/ReadyAt != empty
+ * @expect $Passed/Message = 'Passed: 6 slices, dips added, box sealed.'
+ * @expect $Last/Message = 'Waiting for courier…'
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99152, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -30), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -30));
+commit $Order;
+$Line = create Ordering.OrderLine ("ProductCode" = 'PZ-01', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.SMALL, "Quantity" = 1, Ordering.OrderLine_Order = $Order);
+commit $Line;
+call microflow Simulation.SUB_AdvanceQa("Order" = $Order, "Settings" = $Settings);
+retrieve $Passed from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and Tag = 'QA' and IsCustomerVisible = true() first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test T-12 a sealed pickup order is ready at the counter; a quality check never sends it back to the queue
+ * @expect $Order/Status = Ordering.OrderStatus.READY_FOR_PICKUP
+ * @expect $Order/RemakeCount = 0
+ * @expect $Passed/Message = 'Passed: box sealed.'
+ * @expect $Last/Message = 'Ready for pickup at the counter.'
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99153, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -500), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -500));
+commit $Order;
+call microflow Simulation.SUB_AdvanceQa("Order" = $Order, "Settings" = $Settings);
+retrieve $Passed from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and Tag = 'QA' and IsCustomerVisible = true() first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test The slice summary of the log
+ * @expect $One = '8 slices'
+ * @expect $Two = '2 pizzas sliced'
+ * @expect $Calzone = 'calzone left whole'
+ * @expect $NoPizza = 'no slicing needed'
+ */
+$A = create Ordering.Order ("OrderNumber" = 99161, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -1), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -1));
+commit $A;
+$B = create Ordering.Order ("OrderNumber" = 99162, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -1), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -1));
+commit $B;
+$C = create Ordering.Order ("OrderNumber" = 99163, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -1), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -1));
+commit $C;
+$D = create Ordering.Order ("OrderNumber" = 99164, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QA_CHECK, "QueuedAt" = addSeconds([%CurrentDateTime%], -1), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -1));
+commit $D;
+$LA = create Ordering.OrderLine ("ProductCode" = 'PZ-05', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.LARGE, "Quantity" = 1, Ordering.OrderLine_Order = $A);
+commit $LA;
+$LB = create Ordering.OrderLine ("ProductCode" = 'PZ-01', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.SMALL, "Quantity" = 2, Ordering.OrderLine_Order = $B);
+commit $LB;
+$LC = create Ordering.OrderLine ("ProductCode" = 'PZ-12', "Kind" = Catalog.ProductKind.PIZZA, "SizeCode" = Catalog.SizeCode.MEDIUM, "Quantity" = 1, Ordering.OrderLine_Order = $C);
+commit $LC;
+$LD = create Ordering.OrderLine ("ProductCode" = 'SD-01', "Kind" = Catalog.ProductKind.SIDE, "SizeCode" = Catalog.SizeCode.REGULAR, "Quantity" = 3, Ordering.OrderLine_Order = $D);
+commit $LD;
+$One = call microflow Simulation.SUB_SliceSummary("Order" = $A, "IsInternal" = false);
+$Two = call microflow Simulation.SUB_SliceSummary("Order" = $B, "IsInternal" = false);
+$Calzone = call microflow Simulation.SUB_SliceSummary("Order" = $C, "IsInternal" = false);
+$NoPizza = call microflow Simulation.SUB_SliceSummary("Order" = $D, "IsInternal" = false);
+/
+
+/**
+ * @test At speed 10 the kitchen takes 14 seconds: 2, 9 and 3
+ * @expect $Wait = 2
+ * @expect $Bake = 9
+ * @expect $Qa = 3
+ */
+$Wait = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 20, "SpeedFactor" = 10);
+$Bake = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 90, "SpeedFactor" = 10);
+$Qa = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 30, "SpeedFactor" = 10);
+/

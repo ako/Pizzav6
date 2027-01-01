@@ -28,7 +28,7 @@ public class StartClock extends UserAction<java.lang.Boolean>
 	{
 		// BEGIN USER CODE
 
-		String[] steps = {"Simulation.ACT_TickPayments"};
+		String[] steps = {"Simulation.ACT_TickPayments", "Simulation.ACT_TickKitchen"};
 		String id = java.util.UUID.randomUUID().toString();
 		System.setProperty("simulation.clock", id);
 		com.mendix.logging.ILogNode log = Core.getLogger("Simulation");

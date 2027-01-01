@@ -155,15 +155,20 @@ begin
     "IsDelivery" = $Order/OrderType = Ordering.OrderType.DELIVERY, "TypeLabel" = toString($Order/OrderType), "PlacedText" = $Placed, "ContactEmail" = $Order/ContactEmail, "Total" = $Total,
     "LogHtml" = $Log, "KitchenText" = $Kitchen, "QueuePosition" = $QueueLine);
   call microflow Storefront.SUB_RefreshPayment("View" = $View, "Order" = $Order, "Settings" = $Settings);
+  call microflow Storefront.SUB_RefreshPipeline("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshEta("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshCancel("View" = $View, "Order" = $Order);
   change $View refresh;
 end;
 
-/** Place in the queue when the order was paid, from its log. */
+/** Place in the queue now; when the order has left the queue, the place it got when it was paid, from its log. */
 create or modify microflow Storefront.SUB_QueuedAtPosition("Order": Ordering.Order) returns String as $Position
 folder 'Orders'
 begin
+  if $Order/Status = Ordering.OrderStatus.QUEUED then
+    $Now = call microflow Ordering.SUB_QueuePosition("Order" = $Order);
+    return toString($Now);
+  end if;
   retrieve $Entry from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and Tag = 'KITCHEN' and starts-with(Message, 'Order queued at position ') sort by Seq desc first;
   return if $Entry = empty then '' else replaceAll($Entry/Message, '[^0-9]', '');
 end;

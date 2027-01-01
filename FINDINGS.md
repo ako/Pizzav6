@@ -74,3 +74,10 @@ Each item was seen in this project and is worked around in the files named.
   once a minute for this purpose, and a gateway answers after 3 seconds.
 - **The prototype's failure text differs from US-104**; the story's text is used and both are replaced in the pixel comparison.
 - **Browser tests run at speed 2** (`Simulation.SpeedFactor=2`), where a full delivery takes about two minutes; times at speed 1 are unit tests.
+
+## EP-10 Kitchen
+
+- **A pixel test passes over one wrong character.** The pickup card showed `}};` for `};`: 0.002 % of the picture, under the limit of 0.05 %. A `{`
+  in a text template must be doubled, a `}` must not. The US-093 test now reads the text as well.
+- **A microflow that locks an order works on its own copy of the object**: a test has to retrieve the order again before it compares.
+- **The stages run in the order quality check, oven, queue** within one tick, so no order takes two steps in one second.

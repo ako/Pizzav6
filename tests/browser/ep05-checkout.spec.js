@@ -192,6 +192,7 @@ test('US-093 main: pickup shows the store and when the order is ready', async ({
   await openCheckout(page);
   await choose(page, 'type', 'PICKUP');
   const store = page.locator('.panel', { hasText: 'Pickup location' });
+  await expect(store.locator('.code')).toHaveText(/[^}]};$/);
   for (const text of ['Git Pizza MxDev — Mission Kitchen', '2140 Folsom Street, San Francisco, CA 94110', '(415) 555-0142']) await expect(store).toContainText(text);
   const ready = new Date(Date.now() + 140_000 / SPEED).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
   const before = new Date(Date.now() + 140_000 / SPEED - 60_000).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });

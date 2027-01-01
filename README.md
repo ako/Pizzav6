@@ -17,7 +17,8 @@ The app is for guests only. Payments, kitchen and delivery are simulated; the se
     ./mxcli verify -p GitPizza.mpr --through report
 
 runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the build, the browser tests in
-`tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`.
+`tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`. The browser tests expect fresh demo data
+and a simulation that runs twice as fast: add `--journeys-constant Simulation.ResetOnStartup=true --journeys-constant Simulation.SpeedFactor=2`.
 
 ## Where things are
 

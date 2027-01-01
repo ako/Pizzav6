@@ -137,7 +137,7 @@ end;
 
 /** Runs the steps of the simulation every second, each in a transaction of its own. A later call replaces the earlier clock. */
 create or modify java action Simulation.StartClock() returns Boolean as $$
-String[] steps = {"Simulation.ACT_TickPayments"};
+String[] steps = {"Simulation.ACT_TickPayments", "Simulation.ACT_TickKitchen"};
 String id = java.util.UUID.randomUUID().toString();
 System.setProperty("simulation.clock", id);
 com.mendix.logging.ILogNode log = Core.getLogger("Simulation");

@@ -1196,13 +1196,37 @@
       "rule": "CONV009",
       "document": "Storefront.SUB_RefreshOrderView",
       "documentType": "Microflow",
-      "message": "Microflow 'SUB_RefreshOrderView' has 16 activities (convention max: 15). Split into sub-microflows."
+      "message": "Microflow 'SUB_RefreshOrderView' has 17 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
       "document": "Storefront.SUB_RefreshSheet",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshSheet' has 25 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickKitchen",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickKitchen' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickKitchen",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickKitchen' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickKitchen",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickKitchen' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickKitchen",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickKitchen' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1931,6 +1955,20 @@
     },
     {
       "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceQa",
+      "documentId": "3d201877-bf1e-456c-9712-1839336de199",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceQa' is captioned with its whole condition ($Progress * 3 \u003e= 1 and not($Order/QaSlicedDone)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceQa",
+      "documentId": "3d201877-bf1e-456c-9712-1839336de199",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceQa' is captioned with its whole condition ($Progress * 3 \u003e= 2 and not($Order/QaExtrasDone)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Simulation.SUB_AnswerPayment",
       "documentId": "617e3e31-e333-4058-914e-eee5b4937a93",
       "documentType": "microflow",
@@ -1977,6 +2015,34 @@
       "documentId": "f53259d7-fd80-4122-a878-36156f66fa85",
       "documentType": "microflow",
       "message": "Exclusive split in 'Simulation.SUB_ReadySeconds' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.QUEUED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_Seal",
+      "documentId": "921033d4-a9d5-4120-a8fc-26aea79c04ed",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_Seal' is captioned with its whole condition ($Order/OrderType = Ordering.OrderType.DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_SliceSummary",
+      "documentId": "eec54009-f259-4126-8032-c4ca52d5e5ae",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_SliceSummary' is captioned with its whole condition ($Size != empty and $Size/Slices = 1). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_StartBakes",
+      "documentId": "62dfcb73-d15d-4d40-95a0-ac0213990ada",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_StartBakes' is captioned with its whole condition ($Order != empty and $Order/Status = Ordering.OrderStatus.QUEUED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_StartBakes",
+      "documentId": "62dfcb73-d15d-4d40-95a0-ac0213990ada",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_StartBakes' is captioned with its whole condition ($Progress \u003c 1 or $Oven = empty). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2061,6 +2127,34 @@
       "documentId": "5cb288c3-bad1-4dfa-9a23-522c325bd560",
       "documentType": "microflow",
       "message": "Exclusive split in 'Storefront.SUB_EditedLine' is captioned with its whole condition ($LineNumber = empty or not(isMatch($LineNumber, '[0-9]{1,18}'))). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_KitchenHtml",
+      "documentId": "72724257-245a-40bf-9009-49e891ab3bbb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_KitchenHtml' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.BAKING). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_KitchenHtml",
+      "documentId": "72724257-245a-40bf-9009-49e891ab3bbb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_KitchenHtml' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.QA_CHECK). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_KitchenHtml",
+      "documentId": "72724257-245a-40bf-9009-49e891ab3bbb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_KitchenHtml' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.QUEUED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_QueuedAtPosition",
+      "documentId": "badde480-a6d8-47d6-aa76-8bc3d1c945bc",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_QueuedAtPosition' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.QUEUED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2211,6 +2305,13 @@
     },
     {
       "rule": "CONV013",
+      "document": "Storefront.SUB_StageHtml",
+      "documentId": "1d7ef3a6-9afd-44e0-b9f2-841acbce339f",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_StageHtml' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
       "document": "Storefront.SUB_StoreCheckout",
       "documentId": "246e655c-27ab-47c6-952e-895dac81e958",
       "documentType": "microflow",
@@ -2222,6 +2323,13 @@
       "documentId": "255d2851-ab78-4979-8060-9e97449f3b1b",
       "documentType": "microflow",
       "message": "Microflow 'Ordering.SUB_Log' creates $Entry and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Ordering.SUB_LogInternal",
+      "documentId": "67678b76-322a-4a86-9042-9daf99c547ab",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_LogInternal' creates $Entry and commits it in the very next activity: one Create object activity with Commit set does both."
     },
     {
       "rule": "CONV021",
@@ -2667,7 +2775,7 @@
       "rule": "DESIGN001",
       "document": "Storefront.OrderView",
       "documentType": "Entity",
-      "message": "Entity 'OrderView' has 38 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'OrderView' has 40 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -2967,6 +3075,12 @@
     },
     {
       "rule": "MPR019",
+      "document": "Ordering.OrderLine",
+      "documentType": "entity",
+      "message": "'Ordering.OrderLine.Kind' is filtered on by an XPath constraint (retrieve action in Simulation.SUB_SliceSummary) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
       "document": "Ordering.OrderLogEntry",
       "documentType": "entity",
       "message": "'Ordering.OrderLogEntry.IsCustomerVisible' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_LogHtml) and no index leads with it, so each query scans the table."
@@ -2991,6 +3105,13 @@
     },
     {
       "rule": "PERF002",
+      "document": "Simulation.SUB_SliceSummary",
+      "documentId": "eec54009-f259-4126-8032-c4ca52d5e5ae",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_SliceSummary' retrieves Catalog.ProductSize from the database inside the loop over $Lines: one query per item."
+    },
+    {
+      "rule": "PERF002",
       "document": "Storefront.SUB_RefreshBuild",
       "documentId": "cb42d929-16b7-4ae3-94fa-6fce921bc31c",
       "documentType": "microflow",
@@ -3002,6 +3123,13 @@
       "documentId": "0bb248d0-d8f2-4926-8dcf-cb957bfb101b",
       "documentType": "microflow",
       "message": "Microflow 'Ordering.SUB_QueuePosition' loads every Ordering.Order of $Queue from the database only to add up $Number in a loop."
+    },
+    {
+      "rule": "PERF003",
+      "document": "Simulation.SUB_FreeOven",
+      "documentId": "8f5399b0-720a-4f90-8c35-ca140d13bb20",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_FreeOven' retrieves $Baking (Ordering.Order) from the database and aggregates it inside the loop over $Ovens: one query per item."
     },
     {
       "rule": "PERF003",

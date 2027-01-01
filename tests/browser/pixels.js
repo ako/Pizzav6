@@ -120,5 +120,8 @@ async function compareScreen({ page }, testInfo, { name, width, proto, app, hide
   expect(percent, `${name} at ${width} px, see ${testInfo.outputDir}`).toBeLessThanOrEqual(LIMIT);
 }
 
+/** Stops every timer of the page, so that the picture stands still. */
+const freeze = page => page.evaluate(() => { for (let n = setTimeout(() => {}); n > 0; n--) { clearInterval(n); } });
+
 const PROTOTYPE = `${BASE}/prototype/customer/`;
-module.exports = { compareScreen, PROTOTYPE, WIDTHS: [1440, 390] };
+module.exports = { compareScreen, freeze, PROTOTYPE, WIDTHS: [1440, 390] };

@@ -38,8 +38,8 @@ def tmpl(s):
     """-> (text, params)"""
     ps=[];out='';last=0
     for m in re.finditer(r'\{\{(.+?)\}\}',s):
-        out+=s[last:m.start()].replace('{','{{').replace('}','}}');ps.append(m.group(1).strip());out+='{%d}'%len(ps);last=m.end()
-    out+=s[last:].replace('{','{{').replace('}','}}')
+        out+=s[last:m.start()].replace('{','{{');ps.append(m.group(1).strip());out+='{%d}'%len(ps);last=m.end()
+    out+=s[last:].replace('{','{{')
     return out,ps
 def par(ps): return '('+', '.join('{%d} = %s'%(i+1,p) for i,p in enumerate(ps))+')'
 class G:

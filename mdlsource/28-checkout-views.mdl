@@ -64,6 +64,7 @@ create or modify non-persistent entity Storefront.OrderView (
   "Choice": String(20), "ChoiceFor": Integer default 0,
   "QueuePosition": String(3), "EtaHtml": String(100), "EtaAt": String(5), "KitchenText": String(60),
   "CancelTitle": String(60), "CancelText": String(200), "CancelButton": String(20),
-  "RolledBackBanner": String(400)
+  "RolledBackBanner": String(400),
+  "PipelineHtml": String(unlimited), "DetailHtml": String(unlimited)
 );
 grant read *, write ("Choice") on entity Storefront.OrderView to Storefront.Guest;

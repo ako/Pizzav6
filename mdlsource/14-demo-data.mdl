@@ -171,6 +171,7 @@ private static final class SeedLoader {
             for (int i = 0; i < 32; i++) token.append(chars.charAt(random.nextInt(64)));
             o.setValue(ctx, "TrackingToken", token.toString());
             o.setValue(ctx, "TimerAnchorAt", java.util.Date.from(t));
+            if ("OUT_FOR_DELIVERY".equals(j.getString("status"))) o.setValue(ctx, "TimerProgress", new java.math.BigDecimal(j.getInt("routeProgressPercent")).movePointLeft(2));
             if (!j.isNull("completedAt") && !j.isNull("paidAt"))
                 o.setValue(ctx, "PipelineSeconds", (int) java.time.Duration.between(time(j.getString("paidAt")), time(j.getString("completedAt"))).toSeconds());
             if (!j.isNull("oven")) link(o, "Ordering.Order_Oven", "V:" + j.getString("oven"));

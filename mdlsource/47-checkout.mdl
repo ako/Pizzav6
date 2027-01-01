@@ -417,7 +417,7 @@ CREATE OR MODIFY PAGE Storefront.Checkout FOLDER 'Checkout' (
                   DYNAMICTEXT txt287 (Content: 'Pickup location')
                 }
               }
-              HTMLELEMENT div290 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<span class=''k''>const</span> store <span class=''p''>= {{</span>&#10;  name: <span class=''s''>''{1}''</span><span class=''p''>,</span>&#10;  address: <span class=''s''>''{2}''</span><span class=''p''>,</span>&#10;  phone: <span class=''s''>''{3}''</span>&#10;<span class=''p''>}};</span>', tagContentHTMLParams: ({1} = StoreName, {2} = StoreAddress, {3} = StorePhone), Class: 'code')
+              HTMLELEMENT div290 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<span class=''k''>const</span> store <span class=''p''>= {{</span>&#10;  name: <span class=''s''>''{1}''</span><span class=''p''>,</span>&#10;  address: <span class=''s''>''{2}''</span><span class=''p''>,</span>&#10;  phone: <span class=''s''>''{3}''</span>&#10;<span class=''p''>};</span>', tagContentHTMLParams: ({1} = StoreName, {2} = StoreAddress, {3} = StorePhone), Class: 'code')
               DYNAMICTEXT txt291 (Content: '{1} (compressed demo time). We show the exact time on the tracking page.', ContentParams: ({1} = ReadyText), RenderMode: Paragraph, Class: 't-small c-muted', Style: 'margin-bottom:0')
             }
             CONTAINER section396 (Class: 'panel panel-pad', RenderMode: Section) {
