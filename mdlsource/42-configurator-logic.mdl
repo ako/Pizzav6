@@ -1,0 +1,542 @@
+mdl 1;
+
+/** A pizza that is being configured. The codes are the choices; the other attributes are derived from them by SUB_RefreshBuild. */
+create or modify non-persistent entity Storefront.Build (
+  /** OPEN, NOT_FOUND, NOT_PIZZA, LINE_GONE or DONE. */
+  "State": String(10),
+  "ProductCode": String(5),
+  /** new, or the number of the cart line that is edited. */
+  "LineNumber": String(20),
+  "SizeCode": String(10),
+  "CrustCode": String(5),
+  "SauceCode": String(5),
+  "CheeseCode": String(5),
+  "ExtraCodes": String(200),
+  "RemovedCodes": String(400),
+  "Quantity": Integer default 1,
+  "MaxExtras": Integer,
+  "IsEditing": Boolean default false,
+  "IsOrderable": Boolean default false,
+  "IsCrustFixed": Boolean default false,
+  "IsSizeFixed": Boolean default false,
+  "CanCommit": Boolean default false,
+  "IsFull": Boolean default false,
+  "Problem": String(300),
+  "Name": String(40),
+  "RealWorldName": String(40),
+  "Description": String(600),
+  "FileLabel": String(80),
+  "LiveLabel": String(80),
+  "ImageFile": String(100),
+  "ImageAlt": String(140),
+  "CrustName": String(40),
+  "BadgesHtml": String(1200),
+  "NoticeHtml": String(600),
+  "CounterText": String(40),
+  "ExtraPrices": String(100),
+  "ManifestHtml": String(unlimited),
+  "AllergenText": String(600),
+  "VegetarianText": String(20),
+  "VeganText": String(20),
+  "IsVegetarian": Boolean default false,
+  "IsVegan": Boolean default false,
+  "RowsHtml": String(unlimited),
+  "UnitPrice": String(20),
+  "LineTotal": String(20)
+);
+
+/** One choice on the configurator: a size, crust, sauce, cheese, extra or recipe ingredient. */
+create or modify non-persistent entity Storefront.BuildOption (
+  "GroupCode": String(10),
+  "Code": String(30),
+  "OptionKey": String(30),
+  "Name": String(50),
+  "Description": String(140),
+  "VersionTag": String(20),
+  "Sizes": String(40),
+  "SizeHint": String(40),
+  "Surcharge": String(20),
+  "PriceSmall": String(20),
+  "PriceMedium": String(20),
+  "PriceLarge": String(20),
+  "IsAvailable": Boolean default true,
+  "IsRemovable": Boolean default false,
+  "SortOrder": Integer,
+  "IsSelected": Boolean default false,
+  "IsDisabled": Boolean default false,
+  "Sub": String(120),
+  "Price": String(20)
+);
+create or modify association Storefront.BuildOption_Build from Storefront.BuildOption to Storefront.Build type Reference;
+grant read * on entity Storefront.Build to Storefront.Guest;
+grant read * on entity Storefront.BuildOption to Storefront.Guest;
+
+/** One row of the price breakdown. */
+create or modify microflow Storefront.SUB_PriceRow("Label": String, "Amount": Decimal, "Plus": Boolean, "IsExtraRow": Boolean) returns String as $Html
+folder 'Configurator'
+begin
+  $Money = call microflow Catalog.SUB_Money("Amount" = $Amount);
+  return '<div class="sum-row' + (if $IsExtraRow then ' story-only' else '') + '"><span class="lbl">' + $Label + '</span><span>' + (if $Plus and $Amount > 0 then '+' else '') + $Money + '</span></div>';
+end;
+
+/** A JSON list of quoted values for the manifest preview. */
+create or modify microflow Storefront.SUB_JsonList("Values": String) returns String as $Html
+folder 'Configurator'
+begin
+  return '<span class="p">[</span>' + (if $Values = empty or $Values = '' then '' else '<span class="s">"' + replaceAll($Values, ',', '"</span><span class="p">, </span><span class="s">"') + '"</span>') + '<span class="p">]</span>';
+end;
+
+/** The choices of a build as an uncommitted cart line, for the rules that work on cart lines. */
+create or modify microflow Storefront.SUB_BuildLine("Build": Storefront.Build) returns Ordering.CartLine as $Line
+folder 'Configurator'
+begin
+  retrieve $Product from Catalog.Product where Code = $Build/ProductCode and Status = 'PUBLISHED' first;
+  $Line = call microflow Ordering.SUB_LineFromCodes("Product" = $Product, "SizeCode" = $Build/SizeCode, "CrustCode" = $Build/CrustCode, "SauceCode" = $Build/SauceCode,
+    "CheeseCode" = $Build/CheeseCode, "ExtraCodes" = $Build/ExtraCodes, "RemovedCodes" = $Build/RemovedCodes, "Quantity" = $Build/Quantity);
+  return $Line;
+end;
+
+/** Recalculates prices, allergens, flags, preview and the state of every choice (BR-CONF-04 to 14). */
+create or modify microflow Storefront.SUB_RefreshBuild("Build": Storefront.Build)
+folder 'Configurator'
+begin
+  $Line = call microflow Storefront.SUB_BuildLine("Build" = $Build);
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $DefaultSauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $DefaultCheese from $Product/Catalog.Product_DefaultCheese;
+  declare $SizeCode String = $Build/SizeCode;
+  declare $ExtraCodes String = ',' + $Build/ExtraCodes + ',';
+  declare $ExtraCount Integer = if $Build/ExtraCodes = '' then 0 else round((length($Build/ExtraCodes) + 1) div 6);
+  declare $IsFull Boolean = $ExtraCount >= $Build/MaxExtras;
+  -- Price breakdown, in the order of choosing.
+  $UnitPrice = call microflow Ordering.SUB_LineUnitPrice("Line" = $Line);
+  $CrustPrice = call microflow Ordering.SUB_Surcharge("Option" = $Crust, "DefaultOption" = $DefaultCrust);
+  $SaucePrice = call microflow Ordering.SUB_Surcharge("Option" = $Sauce, "DefaultOption" = $DefaultSauce);
+  $CheesePrice = call microflow Ordering.SUB_Surcharge("Option" = $Cheese, "DefaultOption" = $DefaultCheese);
+  $SizeRow = call microflow Storefront.SUB_PriceRow("Label" = '<span class="story-only">' + $Product/Name + ' </span>' + getCaption($Size/SizeCode), "Amount" = $Size/Price, "Plus" = false, "IsExtraRow" = false);
+  $CrustRow = call microflow Storefront.SUB_PriceRow("Label" = $Crust/Name, "Amount" = $CrustPrice, "Plus" = true, "IsExtraRow" = $CrustPrice = 0);
+  $SauceRow = call microflow Storefront.SUB_PriceRow("Label" = $Sauce/Name, "Amount" = $SaucePrice, "Plus" = true, "IsExtraRow" = $SaucePrice = 0);
+  $CheeseRow = call microflow Storefront.SUB_PriceRow("Label" = $Cheese/Name, "Amount" = $CheesePrice, "Plus" = true, "IsExtraRow" = $CheesePrice = 0);
+  declare $Rows String = $SizeRow + $CrustRow + $SauceRow + $CheeseRow;
+  declare $Keys String = '';
+  declare $Index Integer = 0;
+  while $Index < $ExtraCount
+  begin
+    declare $ExtraCode String = substring($Build/ExtraCodes, $Index * 6, 5);
+    retrieve $Extra from Catalog.PizzaOption where Code = $ExtraCode first;
+    $ExtraPrice = call microflow Ordering.SUB_ExtraPrice("Option" = $Extra, "SizeCode" = $Size/SizeCode);
+    $ExtraRow = call microflow Storefront.SUB_PriceRow("Label" = '+ ' + $Extra/Name, "Amount" = $ExtraPrice, "Plus" = true, "IsExtraRow" = false);
+    set $Rows = $Rows + $ExtraRow;
+    set $Keys = $Keys + (if $Keys = '' then '' else ',') + $Extra/OptionKey;
+    set $Index = $Index + 1;
+  end while;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  loop $Ingredient in $Removed
+  begin
+    $RemovedRow = call microflow Storefront.SUB_PriceRow("Label" = $Ingredient/Name + ' removed', "Amount" = 0, "Plus" = false, "IsExtraRow" = true);
+    set $Rows = $Rows + $RemovedRow;
+  end loop;
+  -- Allergens, flags and the preview.
+  $Diet = call microflow Ordering.SUB_LineDiet("Line" = $Line);
+  $Badges = call microflow Catalog.SUB_BadgesHtml("Product" = $Product, "Vegetarian" = $Diet/IsVegetarian, "Vegan" = $Diet/IsVegan);
+  declare $AllergenKeys String = '';
+  retrieve $Allergens from Catalog.Allergen sort by AllergenKey asc;
+  loop $Allergen in $Allergens
+  begin
+    if contains(',' + $Diet/Allergens + ',', ',' + $Allergen/AllergenKey + ',') then
+      set $AllergenKeys = $AllergenKeys + (if $AllergenKeys = '' then '' else ',') + $Allergen/AllergenKey;
+    end if;
+  end loop;
+  $Dependencies = call microflow Storefront.SUB_JsonList("Values" = $Keys);
+  $Unlinked = call microflow Storefront.SUB_JsonList("Values" = $Build/RemovedCodes);
+  $AllergenList = call microflow Storefront.SUB_JsonList("Values" = $AllergenKeys);
+  declare $Next String = '<span class="p">,</span>' + urlDecode('%0A') + '  <span class="f">"';
+  declare $Colon String = '"</span><span class="p">:</span> ';
+  declare $Manifest String = '<span class="p">{</span>' + urlDecode('%0A') + '  <span class="f">"module' + $Colon + '<span class="s">"' + $Product/ModuleKey + '"</span>'
+    + $Next + 'version' + $Colon + '<span class="s">"' + $Product/VersionTag + '"</span>'
+    + $Next + 'size' + $Colon + '<span class="s">"' + $SizeCode + '"</span>'
+    + $Next + 'core_kernel' + $Colon + '<span class="s">"' + $Crust/OptionKey + '"</span>'
+    + $Next + 'base_layer' + $Colon + '<span class="s">"' + $Sauce/OptionKey + '"</span>'
+    + $Next + 'cheese_driver' + $Colon + '<span class="s">"' + $Cheese/OptionKey + '"</span>'
+    + $Next + 'dependencies' + $Colon + $Dependencies
+    + $Next + 'unlinked' + $Colon + $Unlinked
+    + $Next + 'instances' + $Colon + '<span class="n">' + toString($Build/Quantity) + '</span>'
+    + $Next + 'unit_price' + $Colon + '<span class="n">' + formatDecimal($UnitPrice, '0.00') + '</span>'
+    + $Next + 'allergens' + $Colon + $AllergenList
+    + $Next + 'vegetarian' + $Colon + '<span class="b">' + toString($Diet/IsVegetarian) + '</span>'
+    + $Next + 'vegan' + $Colon + '<span class="b">' + toString($Diet/IsVegan) + '</span>' + urlDecode('%0A') + '<span class="p">}</span>';
+  -- Every choice.
+  retrieve $Options from $Build/Storefront.BuildOption_Build;
+  loop $Option in $Options
+  begin
+    declare $Price String = if $SizeCode = 'SMALL' then $Option/PriceSmall else if $SizeCode = 'LARGE' then $Option/PriceLarge else $Option/PriceMedium;
+    declare $FitsSize Boolean = contains(',' + $Option/Sizes + ',', ',' + $SizeCode + ',');
+    declare $IsSelected Boolean = if $Option/GroupCode = 'SIZE' then $Option/Code = $SizeCode
+      else if $Option/GroupCode = 'CRUST' then $Option/Code = $Build/CrustCode
+      else if $Option/GroupCode = 'SAUCE' then $Option/Code = $Build/SauceCode
+      else if $Option/GroupCode = 'CHEESE' then $Option/Code = $Build/CheeseCode
+      else if $Option/GroupCode = 'EXTRA' then contains($ExtraCodes, ',' + $Option/Code + ',')
+      else not(contains(',' + $Build/RemovedCodes + ',', ',' + $Option/Code + ','));
+    change $Option ("IsSelected" = $IsSelected, "Price" = '+' + $Price,
+      "IsDisabled" = if $Option/GroupCode = 'SIZE' or $Option/GroupCode = 'RECIPE' then false
+        else if $Option/GroupCode = 'EXTRA' then not($IsSelected) and ($IsFull or not($Option/IsAvailable) or not($FitsSize))
+        else not($Option/IsAvailable) or not($FitsSize),
+      "Sub" = if $Option/GroupCode = 'SIZE' or $Option/GroupCode = 'RECIPE' then $Option/Sub
+        else if $Option/GroupCode = 'EXTRA' then $Option/Name + ' · ' + (if $Option/IsAvailable then $Option/VersionTag else 'SOLD_OUT')
+        else $Option/OptionKey + ' · ' + (if not($Option/IsAvailable) then 'SOLD_OUT' else if not($FitsSize) then $Option/SizeHint else $Option/Surcharge)) refresh;
+  end loop;
+  retrieve $Standard from Catalog.PizzaOption where PriceClass = 'STANDARD' first;
+  retrieve $Premium from Catalog.PizzaOption where PriceClass = 'PREMIUM' first;
+  $StandardAmount = call microflow Ordering.SUB_ExtraPrice("Option" = $Standard, "SizeCode" = $Size/SizeCode);
+  $PremiumAmount = call microflow Ordering.SUB_ExtraPrice("Option" = $Premium, "SizeCode" = $Size/SizeCode);
+  $Problem = call microflow Ordering.SUB_LineProblem("Line" = $Line);
+  $UnitText = call microflow Catalog.SUB_Money("Amount" = $UnitPrice);
+  $TotalText = call microflow Catalog.SUB_Money("Amount" = $UnitPrice * $Build/Quantity);
+  change $Build ("IsOrderable" = $Product/IsOrderable, "CanCommit" = $Problem = '', "Problem" = if $Product/IsOrderable then $Problem else '', "IsFull" = $IsFull,
+    "BadgesHtml" = $Badges, "CounterText" = toString($ExtraCount) + ' / ' + toString($Build/MaxExtras) + ' dependencies',
+    "ExtraPrices" = 'Standard $' + formatDecimal($StandardAmount, '0.00') + ' · Premium $' + formatDecimal($PremiumAmount, '0.00') + ' for ' + getCaption($Size/SizeCode),
+    "ManifestHtml" = $Manifest, "AllergenText" = $Diet/AllergenText, "IsVegetarian" = $Diet/IsVegetarian, "IsVegan" = $Diet/IsVegan,
+    "VegetarianText" = (if $Diet/IsVegetarian then '✓' else '✗') + ' Vegetarian', "VeganText" = (if $Diet/IsVegan then '✓' else '✗') + ' Vegan',
+    "RowsHtml" = $Rows, "UnitPrice" = $UnitText, "LineTotal" = $TotalText, "CrustName" = $Crust/Name) refresh;
+end;
+
+/** Puts the choices of a cart line on a build. */
+create or modify microflow Storefront.SUB_SetChoices("Build": Storefront.Build, "Line": Ordering.CartLine)
+folder 'Configurator'
+begin
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  declare $ExtraCodes String = '';
+  declare $RemovedCodes String = '';
+  $SortedExtras = sort $Extras by SortOrder asc;
+  loop $Extra in $SortedExtras
+  begin
+    set $ExtraCodes = $ExtraCodes + (if $ExtraCodes = '' then '' else ',') + $Extra/Code;
+  end loop;
+  loop $Ingredient in $Removed
+  begin
+    set $RemovedCodes = $RemovedCodes + (if $RemovedCodes = '' then '' else ',') + $Ingredient/Code;
+  end loop;
+  change $Build ("SizeCode" = toString($Size/SizeCode), "CrustCode" = $Crust/Code, "SauceCode" = $Sauce/Code, "CheeseCode" = $Cheese/Code,
+    "ExtraCodes" = $ExtraCodes, "RemovedCodes" = $RemovedCodes, "Quantity" = $Line/Quantity, "NoticeHtml" = '');
+end;
+
+/** The edited cart line of this visitor, or empty. */
+create or modify microflow Storefront.SUB_EditedLine("Cart": Ordering.Cart, "LineNumber": String) returns Ordering.CartLine as $Line
+folder 'Configurator'
+begin
+  if $LineNumber = empty or not(isMatch($LineNumber, '[0-9]{1,18}')) then
+    return empty;
+  end if;
+  declare $Number Long = parseInteger($LineNumber);
+  retrieve $Line from Ordering.CartLine where Ordering.CartLine_Cart = $Cart and SortOrder = $Number first;
+  return $Line;
+end;
+
+/** Starts from the cart line in edit mode, or from the default build of the menu (BR-CONF-01, 02 and 20). */
+create or modify microflow Storefront.SUB_StartChoices("Build": Storefront.Build, "Product": Catalog.Product)
+folder 'Configurator'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Edited = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $Build/LineNumber);
+  if $Edited != empty then
+    call microflow Storefront.SUB_SetChoices("Build" = $Build, "Line" = $Edited);
+  else
+    $Default = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 1);
+    call microflow Storefront.SUB_SetChoices("Build" = $Build, "Line" = $Default);
+  end if;
+end;
+
+/** Makes the list of choices of a pizza once; SUB_RefreshBuild keeps them up to date. */
+create or modify microflow Storefront.SUB_CreateOptions("Build": Storefront.Build, "Product": Catalog.Product)
+folder 'Configurator'
+begin
+  retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Product;
+  loop $Size in $Sizes
+  begin
+    $SizePrice = call microflow Catalog.SUB_Money("Amount" = $Size/Price);
+    $SizeOption = create Storefront.BuildOption (Storefront.BuildOption_Build = $Build, "GroupCode" = 'SIZE', "Code" = toString($Size/SizeCode), "Name" = toString($Size/SizeCode),
+      "SortOrder" = $Size/DiameterInches, "Sub" = toString($Size/DiameterInches) + '" · ' + toString($Size/Slices) + (if $Size/Slices = 1 then ' piece' else ' slices') + ' · ' + $SizePrice);
+  end loop;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $DefaultSauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $DefaultCheese from $Product/Catalog.Product_DefaultCheese;
+  retrieve $Options from Catalog.PizzaOption where IsActive = true() sort by SortOrder asc;
+  loop $Option in $Options
+  begin
+    $IsAvailable = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Option);
+    declare $IsDefault Boolean = $Option/Code = $DefaultCrust/Code or $Option/Code = $DefaultSauce/Code or $Option/Code = $DefaultCheese/Code;
+    $Choice = create Storefront.BuildOption (Storefront.BuildOption_Build = $Build, "GroupCode" = toString($Option/OptionGroup), "Code" = $Option/Code, "OptionKey" = $Option/OptionKey, "Name" = $Option/Name,
+      "Description" = if $Option/Description = empty then $Option/Name else $Option/Description, "VersionTag" = $Option/VersionTag, "Sizes" = $Option/AvailableSizes,
+      "SizeHint" = if $Option/AvailableSizes = 'SMALL' then 'Small 10" only' else 'Medium & Large only', "IsAvailable" = $IsAvailable, "SortOrder" = $Option/SortOrder,
+      "Surcharge" = (if $IsDefault or $Option/Surcharge = 0 then 'included' else '+$' + formatDecimal($Option/Surcharge, '0.00')) + (if $IsDefault then ' · default' else ''),
+      "PriceSmall" = '$' + formatDecimal($Option/PriceSmall, '0.00'), "PriceMedium" = '$' + formatDecimal($Option/PriceMedium, '0.00'), "PriceLarge" = '$' + formatDecimal($Option/PriceLarge, '0.00'));
+  end loop;
+  retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product;
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    $RecipeOption = create Storefront.BuildOption (Storefront.BuildOption_Build = $Build, "GroupCode" = 'RECIPE', "Code" = $Ingredient/Code, "Name" = $Ingredient/Name, "SortOrder" = $Item/SortOrder,
+      "IsAvailable" = $Ingredient/IsInStock, "IsRemovable" = $Item/IsRemovable, "Sub" = if $Item/Role = Catalog.RecipeRole.FINISH then 'finish' else 'topping',
+      "Description" = $Ingredient/Name + ' is unavailable today and was removed from this build.');
+  end loop;
+end;
+
+/** Opens the configurator for a product, or for a line of the visitor's own cart. */
+create or modify microflow Storefront.DS_Build("ProductCode": String, "LineNumber": String) returns Storefront.Build as $Build
+folder 'Configurator'
+begin
+  retrieve $Product from Catalog.Product where Code = $ProductCode and Status = 'PUBLISHED' first;
+  $Build = create Storefront.Build ("State" = 'OPEN', "ProductCode" = $ProductCode, "LineNumber" = $LineNumber, "IsEditing" = $LineNumber != 'new');
+  if $Product = empty then
+    change $Build ("State" = 'NOT_FOUND');
+    return $Build;
+  elsif $Product/Kind != Catalog.ProductKind.PIZZA then
+    change $Build ("State" = 'NOT_PIZZA');
+    return $Build;
+  end if;
+  if $Build/IsEditing then
+    $Cart = call microflow Storefront.SUB_GetCart();
+    $Edited = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $LineNumber);
+    retrieve $EditedProduct from $Edited/Ordering.CartLine_Product;
+    if $Edited = empty or $EditedProduct != $Product then
+      change $Build ("State" = 'LINE_GONE');
+      return $Build;
+    end if;
+  end if;
+  retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Product;
+  $SizeCount = count $Sizes;
+  change $Build ("MaxExtras" = $Product/MaxExtras, "IsCrustFixed" = not($Product/CrustSelectable), "IsSizeFixed" = $SizeCount = 1, "Name" = $Product/Name, "RealWorldName" = $Product/RealWorldName, "Description" = $Product/Description,
+    "FileLabel" = './pizzas/' + $Product/ModuleKey + '.ts · ' + $Product/Code, "LiveLabel" = 'LIVE_RENDER: ' + $Product/ModuleKey + '@' + $Product/VersionTag,
+    "ImageFile" = $Product/ImageFile, "ImageAlt" = $Product/ImageAlt);
+  call microflow Storefront.SUB_StartChoices("Build" = $Build, "Product" = $Product);
+  call microflow Storefront.SUB_CreateOptions("Build" = $Build, "Product" = $Product);
+  call microflow Storefront.SUB_RefreshBuild("Build" = $Build);
+  return $Build;
+end;
+
+/** The choices of one group. */
+create or modify microflow Storefront.DS_BuildOptions("Build": Storefront.Build, "GroupCode": String) returns List of Storefront.BuildOption as $Sorted
+folder 'Configurator'
+begin
+  retrieve $All from $Build/Storefront.BuildOption_Build;
+  $Group = filter $All by GroupCode = $GroupCode;
+  $Sorted = sort $Group by SortOrder asc;
+  return $Sorted;
+end;
+
+/** Adds a code to a comma separated list, or takes it out when it is in it. */
+create or modify microflow Storefront.SUB_ToggleCode("Codes": String, "Code": String) returns String as $Result
+folder 'Configurator'
+begin
+  if contains(',' + $Codes + ',', ',' + $Code + ',') then
+    declare $Rest String = replaceAll(',' + $Codes + ',', ',' + $Code + ',', ',');
+    return if length($Rest) <= 1 then '' else substring($Rest, 1, length($Rest) - 2);
+  end if;
+  return if $Codes = empty or $Codes = '' then $Code else $Codes + ',' + $Code;
+end;
+
+/** Changes the size; a crust that does not come in the new size goes back to the default (BR-CONF-05). */
+create or modify microflow Storefront.SUB_ChooseSize("Build": Storefront.Build, "SizeCode": String)
+folder 'Configurator'
+begin
+  retrieve $Options from $Build/Storefront.BuildOption_Build;
+  $Same = filter $Options by Code = $SizeCode;
+  $Size = head $Same;
+  if $Size = empty or $Size/GroupCode != 'SIZE' then
+    return;
+  end if;
+  change $Build ("SizeCode" = $SizeCode);
+  retrieve $Crust from Catalog.PizzaOption where Code = $Build/CrustCode first;
+  if not(contains(',' + $Crust/AvailableSizes + ',', ',' + $SizeCode + ',')) then
+    retrieve $Product from Catalog.Product where Code = $Build/ProductCode first;
+    retrieve $Default from $Product/Catalog.Product_DefaultCrust;
+    change $Build ("CrustCode" = $Default/Code,
+      "NoticeHtml" = '<code>core_kernel</code> reset to <code>' + $Default/OptionKey + '</code>: ' + $Crust/Name + ' is not available in ' + (if $SizeCode = 'SMALL' then 'Small 10"' else if $SizeCode = 'LARGE' then 'Large 14"' else 'Medium 12"') + '.');
+  end if;
+end;
+
+/** Chooses, adds or removes one option, or changes the quantity (GroupCode QUANTITY, RESET). The server decides what is possible. */
+create or modify microflow Storefront.ACT_Choose("Build": Storefront.Build, "GroupCode": String, "Code": String)
+folder 'Configurator'
+begin
+  change $Build ("NoticeHtml" = '');
+  if $GroupCode = 'SIZE' then
+    call microflow Storefront.SUB_ChooseSize("Build" = $Build, "SizeCode" = $Code);
+  elsif $GroupCode = 'CRUST' and not($Build/IsCrustFixed) then
+    change $Build ("CrustCode" = $Code);
+  elsif $GroupCode = 'SAUCE' then
+    change $Build ("SauceCode" = $Code);
+  elsif $GroupCode = 'CHEESE' then
+    change $Build ("CheeseCode" = $Code);
+  elsif $GroupCode = 'EXTRA' then
+    $ExtraCodes = call microflow Storefront.SUB_ToggleCode("Codes" = $Build/ExtraCodes, "Code" = $Code);
+    if length($ExtraCodes) < $Build/MaxExtras * 6 then
+      change $Build ("ExtraCodes" = $ExtraCodes);
+    end if;
+  elsif $GroupCode = 'RECIPE' then
+    $RemovedCodes = call microflow Storefront.SUB_ToggleCode("Codes" = $Build/RemovedCodes, "Code" = $Code);
+    change $Build ("RemovedCodes" = $RemovedCodes);
+  elsif $GroupCode = 'QUANTITY' then
+    declare $Quantity Integer = $Build/Quantity + (if $Code = 'MORE' then 1 else -1);
+    change $Build ("Quantity" = if $Quantity < 1 then 1 else if $Quantity > 10 then 10 else $Quantity);
+  elsif $GroupCode = 'RESET' then
+    retrieve $Product from Catalog.Product where Code = $Build/ProductCode and Status = 'PUBLISHED' first;
+    call microflow Storefront.SUB_StartChoices("Build" = $Build, "Product" = $Product);
+  end if;
+  call microflow Storefront.SUB_RefreshBuild("Build" = $Build);
+end;
+
+/** Adds the build to the cart or replaces the edited line, after checking everything again (BR-CONF-16, BR-CONF-17). */
+create or modify microflow Storefront.ACT_Deploy("Build": Storefront.Build) returns List of Storefront.Notice as $Notices
+folder 'Configurator'
+begin
+  $Notices = create list of Storefront.Notice;
+  if $Build/State != 'OPEN' then
+    return $Notices;
+  end if;
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Line = call microflow Storefront.SUB_BuildLine("Build" = $Build);
+  $Problem = call microflow Ordering.SUB_LineProblem("Line" = $Line);
+  if $Problem != '' then
+    $Refused = create Storefront.Notice ("Message" = $Problem, "Kind" = 'error');
+    add $Refused to $Notices;
+    call microflow Storefront.SUB_RefreshBuild("Build" = $Build);
+    return $Notices;
+  end if;
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  $Label = call microflow Storefront.SUB_ItemLabel("Product" = $Product, "Size" = $Size);
+  if $Build/IsEditing then
+    $Edited = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $Build/LineNumber);
+    if $Edited = empty then
+      $Gone = create Storefront.Notice ("Message" = 'This manifest line no longer exists.', "Kind" = 'error');
+      add $Gone to $Notices;
+      change $Build ("State" = 'DONE') refresh;
+      return $Notices;
+    end if;
+    $Replaced = call microflow Ordering.SUB_ReplaceLine("Cart" = $Cart, "Line" = $Edited, "NewLine" = $Line);
+    $Updated = call microflow Storefront.SUB_AddNotice("Result" = $Replaced, "Added" = 'Manifest updated: ' + $Label + '.',
+      "Merged" = 'Same build already in MANIFEST.LOCK — instances: ' + toString($Replaced/Quantity) + '.');
+    change $Updated ("LinkText" = empty);
+    add $Updated to $Notices;
+    if $Replaced/Outcome = 'CART_FULL' then
+      return $Notices;
+    end if;
+  else
+    $Result = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+    $Added = call microflow Storefront.SUB_AddNotice("Result" = $Result, "Added" = 'Built ' + $Label + ' and deployed to MANIFEST.LOCK.',
+      "Merged" = 'Same build already in MANIFEST.LOCK — instances: ' + toString($Result/Quantity) + '.');
+    add $Added to $Notices;
+    if $Result/Added = 0 then
+      return $Notices;
+    end if;
+  end if;
+  change $Build ("State" = 'DONE') refresh;
+  $Session = call microflow Storefront.SUB_RefreshSession();
+  return $Notices;
+end;
+
+/** The product of a code, to open its details instead of the configurator. */
+create or modify microflow Storefront.SUB_FindProduct("ProductCode": String) returns Catalog.Product as $Product
+folder 'Configurator'
+begin
+  retrieve $Product from Catalog.Product where Code = $ProductCode and Status = 'PUBLISHED' first;
+  return $Product;
+end;
+
+/** Waits until the previous change of the same kind is done, so that quick clicks are handled one after the other. */
+create or modify javascript action Storefront.TakeTurn("Queue": String not null) returns Boolean platform Web as $$
+const queues = (window.gitPizzaQueues ??= {});
+const before = queues[queue]?.done ?? Promise.resolve();
+let release;
+const mine = { done: new Promise(r => { release = r; }) };
+mine.release = release;
+queues[queue] = mine;
+await before;
+queues[queue + ":running"] = mine;
+return true;
+$$;
+
+/** Ends the turn that TakeTurn gave. */
+create or modify javascript action Storefront.EndTurn("Queue": String not null) returns Boolean platform Web as $$
+window.gitPizzaQueues?.[queue + ":running"]?.release();
+return true;
+$$;
+
+/** Back to the previous screen of the app. False when there is none, for example after opening a link. */
+create or modify javascript action Storefront.GoBack() returns Boolean platform Web as $$
+if (!(window.navigation?.canGoBack ?? history.length > 1)) return false;
+const from = location.href;
+history.back();
+for (let n = 0; n < 40 && location.href === from; n++) await new Promise(r => setTimeout(r, 50));
+await new Promise(r => setTimeout(r, 50));
+return location.href !== from;
+$$;
+
+/** Is this screen open now? NavKey as in MarkCurrentPage. */
+create or modify javascript action Storefront.IsCurrentPage("NavKey": String not null) returns Boolean platform Web as $$
+return window.gitPizzaNav === navKey;
+$$;
+
+/** One change on the configurator; quick clicks wait for each other. */
+create or modify nanoflow Storefront.NAV_Choose("Build": Storefront.Build, "GroupCode": String, "Code": String) folder 'Configurator'
+begin
+  call javascript action Storefront.TakeTurn("Queue" = 'build');
+  call microflow Storefront.ACT_Choose("Build" = $Build, "GroupCode" = $GroupCode, "Code" = $Code);
+  call javascript action Storefront.EndTurn("Queue" = 'build');
+end;
+
+/** Adds or commits the build, then returns to the screen it was opened from. An edited line returns to the cart. */
+create or modify nanoflow Storefront.NAV_Deploy("Build": Storefront.Build) folder 'Configurator'
+begin
+  call javascript action Storefront.TakeTurn("Queue" = 'build');
+  $Notices = call microflow Storefront.ACT_Deploy("Build" = $Build);
+  call javascript action Storefront.EndTurn("Queue" = 'build');
+  if $Build/State = 'DONE' then
+    $WentBack = call javascript action Storefront.GoBack();
+    if not($WentBack) then
+      show page Storefront.Menu("Show" = 'PIZZAS');
+    end if;
+    if $Build/IsEditing then
+      $OnCart = call javascript action Storefront.IsCurrentPage("NavKey" = 'cart');
+      if not($OnCart) then
+        call nanoflow Storefront.NAV_Cart();
+      end if;
+    end if;
+  end if;
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+/** Sends a visitor on when the address is not that of a pizza or of an own cart line (BR-CONF-19, FD-03 section 8). */
+create or modify nanoflow Storefront.NAV_BuildOpened("Build": Storefront.Build) folder 'Configurator'
+begin
+  if $Build/State = 'NOT_FOUND' then
+    show page Storefront.NotFound;
+  elsif $Build/State = 'NOT_PIZZA' then
+    $Product = call microflow Storefront.SUB_FindProduct("ProductCode" = $Build/ProductCode);
+    show page Storefront.Menu("Show" = $Product/Name);
+    show page Storefront.ItemInfo("Product" = $Product);
+  elsif $Build/State = 'LINE_GONE' then
+    show page Storefront.Cart;
+    call javascript action Storefront.ShowToast("Message" = 'This manifest line no longer exists.', "Kind" = 'error');
+  end if;
+end;
+
+grant execute on microflow Storefront.DS_Build to Storefront.Guest;
+grant execute on microflow Storefront.DS_BuildOptions to Storefront.Guest;
+grant execute on microflow Storefront.ACT_Choose to Storefront.Guest;
+grant execute on microflow Storefront.ACT_Deploy to Storefront.Guest;
+grant execute on microflow Storefront.SUB_FindProduct to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Choose to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Deploy to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_BuildOpened to Storefront.Guest;

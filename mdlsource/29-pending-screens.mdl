@@ -71,16 +71,14 @@ CREATE OR MODIFY PAGE Storefront.CartDrawer (
   }
 };
 GRANT VIEW ON PAGE Storefront.CartDrawer TO Storefront.Guest;
-CREATE OR MODIFY PAGE Storefront.Configurator (
-  Params: ($ProductCode: String, $Line: String),
-  Title: 'Configurator — Git Pizza MxDev',
+CREATE OR MODIFY PAGE Storefront.NotFound (
+  Title: '404 — Git Pizza MxDev',
   Layout: Storefront.App,
-  Url: 'configure/{ProductCode}/{Line}',
-  Class: 'scr-03'
+  Url: '404',
+  Class: 'scr-40'
 ) {
   CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Module Configurator', RenderMode: H1, Class: 't-display')
+    DYNAMICTEXT txt1 (Content: '404: Slice Not Found', RenderMode: H1, Class: 't-display')
   }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'menu'))
 };
-GRANT VIEW ON PAGE Storefront.Configurator TO Storefront.Guest;
+GRANT VIEW ON PAGE Storefront.NotFound TO Storefront.Guest;

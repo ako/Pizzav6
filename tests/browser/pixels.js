@@ -1,7 +1,7 @@
 // Compares a screen of the app with the same screen of the prototype, pixel by pixel.
 const fs = require('fs');
 const path = require('path');
-const { expect } = require('./app');
+const { expect, BASE } = require('./app');
 
 const LIMIT = 0.05; // percent of the pixels that may differ
 const ROOT = path.join(__dirname, '..', '..');
@@ -12,8 +12,8 @@ const HIDDEN = '.proto-fab, .proto-panel { display: none !important; } * { caret
 
 /** Serves the prototype from tests/browser/prototype; its images are the ones of the app. */
 async function servePrototype(context) {
-  await context.route('http://prototype.local/**', route => {
-    const file = decodeURIComponent(new URL(route.request().url()).pathname);
+  await context.route(`${BASE}/__proto/**`, route => {
+    const file = decodeURIComponent(new URL(route.request().url()).pathname).replace('/__proto', '');
     const real = file.startsWith('/assets/') ? path.join(ROOT, 'theme/web', file) : path.join(__dirname, file);
     if (!fs.existsSync(real)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ body: fs.readFileSync(real), contentType: TYPES[path.extname(real)] || 'application/octet-stream' });
@@ -36,14 +36,17 @@ async function settle(page, hide, texts) {
     for (const i of document.images) i.loading = 'eager';
     await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
     await document.fonts.ready;
-    // Draw everything anew: text that was first drawn during a transition keeps other edges.
-    document.body.style.display = 'none';
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    document.body.style.display = '';
   }, texts);
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);
 }
+
+/** Draws everything anew: text that was first drawn during a transition keeps other edges. */
+const redraw = page => page.evaluate(async () => {
+  document.body.style.display = 'none';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  document.body.style.display = '';
+});
 
 /** A screenshot of a page that stands still: two in a row are the same. */
 async function still(page, options) {
@@ -85,24 +88,26 @@ async function difference(page, a, b) {
  * app    async page => brings the app in the same state
  * hide   selectors hidden on both sides, texts [[pattern, replacement]] applied to both sides
  */
-async function compareScreen({ browser, page }, testInfo, { name, width, proto, app, hide = [], texts = [], fullPage = true }) {
+async function compareScreen({ page }, testInfo, { name, width, proto, app, hide = [], texts = [], fullPage = true }) {
   const viewport = { width, height: width < 768 ? 844 : 900 };
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-  await servePrototype(context);
-  const original = await context.newPage();
+  // A browser process draws letter edges in one of two ways, at random. With one address and one context both pages share their process.
+  await servePrototype(page.context());
+  const original = await page.context().newPage();
+  await original.setViewportSize(viewport);
   await page.setViewportSize(viewport);
   await Promise.all([proto(original), app(page)]);
   await Promise.all([settle(original, hide, texts), settle(page, hide, texts)]);
+  await Promise.all([redraw(original), redraw(page)]);
   const [a, b] = await Promise.all([still(original, { fullPage }), still(page, { fullPage })]);
-  const blank = await context.newPage();
+  const blank = await page.context().newPage();
   const { percent, sizes, png } = await difference(blank, a, b);
   const file = s => testInfo.outputPath(`${name.replace(/\W+/g, '-')}-${width}-${s}.png`);
   if (percent > 0) { fs.writeFileSync(file('prototype'), a); fs.writeFileSync(file('app'), b); fs.writeFileSync(file('difference'), Buffer.from(png, 'base64')); }
-  await context.close();
+  await Promise.all([original.close(), blank.close()]);
   console.log(`PIXELS ${name} at ${width}: ${percent.toFixed(4)} % different, sizes ${JSON.stringify(sizes)}`);
   testInfo.annotations.push({ type: 'pixels', description: `${percent.toFixed(4)} %` });
   expect(percent, `${name} at ${width} px, see ${testInfo.outputDir}`).toBeLessThanOrEqual(LIMIT);
 }
 
-const PROTOTYPE = 'http://prototype.local/prototype/customer/';
+const PROTOTYPE = `${BASE}/__proto/prototype/customer/`;
 module.exports = { compareScreen, PROTOTYPE, WIDTHS: [1440, 390] };

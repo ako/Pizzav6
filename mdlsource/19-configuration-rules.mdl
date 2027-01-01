@@ -1,0 +1,166 @@
+mdl 1;
+
+/** The recipe ingredients that a comma separated set of codes removes; fixed ingredients are never removed (BR-CONF-10). */
+create or modify microflow Ordering.SUB_RemovedFromCodes("Product": Catalog.Product, "Codes": String) returns List of Catalog.Ingredient as $Removed
+folder 'Configuration'
+begin
+  $Removed = create list of Catalog.Ingredient;
+  retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product and IsRemovable = true() sort by SortOrder asc;
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    if contains(',' + $Codes + ',', ',' + $Ingredient/Code + ',') or not($Ingredient/IsInStock) then
+      add $Ingredient to $Removed;
+    end if;
+  end loop;
+  return $Removed;
+end;
+
+/** An uncommitted cart line for the codes of a pizza configuration. Unknown codes leave their choice empty. */
+create or modify microflow Ordering.SUB_LineFromCodes("Product": Catalog.Product, "SizeCode": String, "CrustCode": String, "SauceCode": String, "CheeseCode": String, "ExtraCodes": String, "RemovedCodes": String, "Quantity": Integer) returns Ordering.CartLine as $Line
+folder 'Configuration'
+begin
+  $Line = create Ordering.CartLine ("Quantity" = $Quantity, Ordering.CartLine_Product = $Product);
+  retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Product;
+  loop $Size in $Sizes
+  begin
+    if toString($Size/SizeCode) = $SizeCode then
+      change $Line (Ordering.CartLine_ProductSize = $Size);
+    end if;
+  end loop;
+  retrieve $Crust from Catalog.PizzaOption where Code = $CrustCode and OptionGroup = 'CRUST' first;
+  retrieve $Sauce from Catalog.PizzaOption where Code = $SauceCode and OptionGroup = 'SAUCE' first;
+  retrieve $Cheese from Catalog.PizzaOption where Code = $CheeseCode and OptionGroup = 'CHEESE' first;
+  $Extras = create list of Catalog.PizzaOption;
+  retrieve $AllExtras from Catalog.PizzaOption where OptionGroup = 'EXTRA' sort by SortOrder asc;
+  loop $Extra in $AllExtras
+  begin
+    if contains(',' + $ExtraCodes + ',', ',' + $Extra/Code + ',') then
+      add $Extra to $Extras;
+    end if;
+  end loop;
+  $Removed = call microflow Ordering.SUB_RemovedFromCodes("Product" = $Product, "Codes" = $RemovedCodes);
+  change $Line (Ordering.CartLine_Crust = $Crust, Ordering.CartLine_Sauce = $Sauce, Ordering.CartLine_Cheese = $Cheese, Ordering.CartLine_Extras = $Extras, Ordering.CartLine_Removed = $Removed);
+  return $Line;
+end;
+
+/** An option fits when it is available and offered in the size. */
+create or modify microflow Ordering.SUB_OptionProblem("Option": Catalog.PizzaOption, "SizeCode": String, "GroupName": String) returns String as $Problem
+folder 'Configuration'
+begin
+  if $Option = empty then
+    return 'Choose a ' + $GroupName + '.';
+  end if;
+  $IsAvailable = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Option);
+  return if $IsAvailable and contains(',' + $Option/AvailableSizes + ',', ',' + $SizeCode + ',') then ''
+    else $Option/Name + ' is no longer available. Choose another ' + $GroupName + '.';
+end;
+
+/** Checks a cart line before it is stored or ordered (BR-CONF-16). Returns the reason when it cannot be made, or an empty text. */
+create or modify microflow Ordering.SUB_LineProblem("Line": Ordering.CartLine) returns String as $Problem
+folder 'Configuration'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  $IsOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+  if not($IsOrderable) then
+    return $Product/Name + ' is sold out and can''t be imported.';
+  elsif $Size = empty or $Line/Quantity < 1 or $Line/Quantity > 10 then
+    return 'This build is no longer available: choose a size and a quantity from 1 to 10.';
+  elsif $Product/Kind != Catalog.ProductKind.PIZZA then
+    return '';
+  end if;
+  declare $SizeCode String = toString($Size/SizeCode);
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  if not($Product/CrustSelectable) and ($Crust = empty or $Crust/Code != $DefaultCrust/Code) then
+    return 'Crust is fixed for this module: ' + $DefaultCrust/Name + '.';
+  end if;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  $CrustProblem = call microflow Ordering.SUB_OptionProblem("Option" = $Crust, "SizeCode" = $SizeCode, "GroupName" = 'crust');
+  $SauceProblem = call microflow Ordering.SUB_OptionProblem("Option" = $Sauce, "SizeCode" = $SizeCode, "GroupName" = 'sauce');
+  $CheeseProblem = call microflow Ordering.SUB_OptionProblem("Option" = $Cheese, "SizeCode" = $SizeCode, "GroupName" = 'cheese');
+  declare $First String = if $CrustProblem != '' then $CrustProblem else if $SauceProblem != '' then $SauceProblem else $CheeseProblem;
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  $ExtraCount = count $Extras;
+  if $ExtraCount > $Product/MaxExtras then
+    return 'Dependency limit reached: max ' + toString($Product/MaxExtras) + ' extras per pizza.';
+  end if;
+  loop $Extra in $Extras
+  begin
+    $ExtraProblem = call microflow Ordering.SUB_OptionProblem("Option" = $Extra, "SizeCode" = $SizeCode, "GroupName" = 'extra');
+    set $First = if $First != '' then $First else $ExtraProblem;
+  end loop;
+  return $First;
+end;
+
+/** Allergens and dietary flags of a cart line as configured (BR-DATA-10, BR-DATA-11). */
+create or modify microflow Ordering.SUB_LineDiet("Line": Ordering.CartLine) returns Catalog.DietInfo as $Diet
+folder 'Configuration'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    $Declared = call microflow Catalog.SUB_DietInfo("Allergens" = $Product/DeclaredAllergens, "Vegetarian" = $Product/DeclaredVegetarian, "Vegan" = $Product/DeclaredVegan);
+    return $Declared;
+  end if;
+  $Ingredients = create list of Catalog.Ingredient;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product;
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    $IsRemoved = contains $Ingredient in $Removed;
+    if not($IsRemoved) then
+      add $Ingredient to $Ingredients;
+    end if;
+  end loop;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  call microflow Catalog.SUB_AddOptionIngredient("Option" = $Crust, "Ingredients" = $Ingredients);
+  call microflow Catalog.SUB_AddOptionIngredient("Option" = $Sauce, "Ingredients" = $Ingredients);
+  call microflow Catalog.SUB_AddOptionIngredient("Option" = $Cheese, "Ingredients" = $Ingredients);
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  loop $Extra in $Extras
+  begin
+    call microflow Catalog.SUB_AddOptionIngredient("Option" = $Extra, "Ingredients" = $Ingredients);
+  end loop;
+  $Diet = call microflow Catalog.SUB_EvaluateIngredients("Ingredients" = $Ingredients);
+  return $Diet;
+end;
+
+/** Gives an existing line a new configuration and quantity; an equal other line takes it over (BR-CONF-17). */
+create or modify microflow Ordering.SUB_ReplaceLine("Cart": Ordering.Cart, "Line": Ordering.CartLine, "NewLine": Ordering.CartLine) returns Ordering.AddResult as $Result
+folder 'Cart'
+begin
+  call microflow Ordering.SUB_LockCart("Cart" = $Cart);
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Key = call microflow Ordering.SUB_ConfigKey("Line" = $NewLine);
+  $Count = call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  retrieve $Same from Ordering.CartLine where Ordering.CartLine_Cart = $Cart and ConfigKey = $Key first;
+  declare $IsOther Boolean = $Same != empty and $Same != $Line;
+  declare $Wanted Integer = $NewLine/Quantity + (if $IsOther then $Same/Quantity else 0);
+  declare $Quantity Integer = if $Wanted > $Store/MaxQuantityPerLine then $Store/MaxQuantityPerLine else $Wanted;
+  if $Count - $Line/Quantity - (if $IsOther then $Same/Quantity else 0) + $Quantity > $Store/MaxItemsPerOrder then
+    $Full = create Ordering.AddResult ("Outcome" = 'CART_FULL', "Quantity" = $Line/Quantity);
+    return $Full;
+  end if;
+  if $IsOther then
+    change $Same ("Quantity" = $Quantity) commit;
+    delete $Line;
+  else
+    retrieve $Size from $NewLine/Ordering.CartLine_ProductSize;
+    retrieve $Crust from $NewLine/Ordering.CartLine_Crust;
+    retrieve $Sauce from $NewLine/Ordering.CartLine_Sauce;
+    retrieve $Cheese from $NewLine/Ordering.CartLine_Cheese;
+    retrieve $Extras from $NewLine/Ordering.CartLine_Extras;
+    retrieve $Removed from $NewLine/Ordering.CartLine_Removed;
+    change $Line ("Quantity" = $Quantity, "ConfigKey" = $Key, Ordering.CartLine_ProductSize = $Size, Ordering.CartLine_Crust = $Crust, Ordering.CartLine_Sauce = $Sauce,
+      Ordering.CartLine_Cheese = $Cheese, Ordering.CartLine_Extras = $Extras, Ordering.CartLine_Removed = $Removed) commit;
+  end if;
+  call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  $Result = create Ordering.AddResult ("Added" = $Quantity, "Quantity" = $Quantity,
+    "Outcome" = if $Quantity < $Wanted then 'CAPPED' else if $IsOther then 'MERGED' else 'ADDED');
+  return $Result;
+end;

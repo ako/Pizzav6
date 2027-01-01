@@ -1,7 +1,7 @@
 // Shared helpers of the browser tests.
 const base = require('playwright/test');
 
-const BASE = process.env.MXCLI_APP_URL || 'http://localhost:8080';
+const BASE = (process.env.MXCLI_APP_URL || 'http://localhost:8080').replace(/\/$/, ''); // mxcli verify passes it with a slash
 const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 900, height: 1000 };
 const SCREENS = { home: '/p/home', menu: '/p/menu/PIZZAS', cart: '/p/cart', checkout: '/p/checkout', track: '/p/track' };
@@ -38,4 +38,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { ...base, test, escape, endSession, PHONE, TABLET, SCREENS, open };
+module.exports = { ...base, test, BASE, escape, endSession, PHONE, TABLET, SCREENS, open };

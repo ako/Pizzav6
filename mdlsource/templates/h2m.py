@@ -114,7 +114,7 @@ class G:
             if k in('class',':class','if','name','style','ds','tag','html'): continue
             s.n+=1
             if k.startswith('@'):
-                ev,*mods=k[1:].split('-');ev={'click':'onClick','blur':'onBlur','keydown':'onKeyDown','submit':'onSubmit','load':'onLoad','error':'onError'}.get(ev,ev)
+                ev,*mods=k[1:].split('-');ev={'click':'onClick','blur':'onBlur','keydown':'onKeyDown','submit':'onSubmit','load':'onLoad','error':'onError','change':'onChange'}.get(ev,ev)
                 x=[f"eventName: '{ev}'",f"eventAction{R}: {unent(v)}"]
                 if 'bubble' in mods: x.append('eventStopPropagation: false')
                 if 'nodef' in mods: x.append('eventPreventDefault: false')

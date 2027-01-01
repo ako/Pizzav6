@@ -27,3 +27,14 @@ Each item was seen in this project and is worked around in the files named.
   of the prototype and the text cursor.
 - **A request that is still running when a session logs out writes the session back to the database.** Under the trial
   licence such leftovers block the next visitors, so the tests leave the page, wait a moment and only then log out.
+
+## EP-03 Configurator
+
+- **Chromium draws letter edges in one of two ways, chosen per renderer process (about 6 % of them).** Measured on the unchanged
+  prototype: 90 browsers, 12 with an odd process; redrawing or reloading never changes it. Two processes therefore differ up to 0.15 %
+  at random. The pixel tests now load the prototype through the address of the app, in the same context, so both share a process:
+  0 mismatches in 184 pairs, 7 of them both odd. The limit stays 0.05 %.
+- **`mxcli verify` passes the journeys address with a trailing slash** (`http://localhost:8080/`); a joined path then has `//`.
+- **Optional boolean attributes** of HTML Element (`disabled`, `checked`) take `''` as false, so one element can serve both states and keeps focus.
+- **A list item of Mendix sits in a wrapper of its own**, so `:last-child` in a stylesheet matches every row. Style the wrapper instead.
+- **Quick clicks arrive at the server in any order.** The configurator queues them in the browser (`TakeTurn`/`EndTurn`).

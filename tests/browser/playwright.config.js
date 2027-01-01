@@ -13,7 +13,8 @@ module.exports = defineConfig({
     viewport: { width: 1440, height: 900 },
     contextOptions: { reducedMotion: 'reduce' },
     // The same pixels on every run.
-    launchOptions: { args: ['--font-render-hinting=none', '--disable-partial-raster', '--disable-skia-runtime-opts', '--disable-lcd-text'] },
+    launchOptions: { args: ['--font-render-hinting=none', '--disable-partial-raster', '--disable-skia-runtime-opts', '--disable-lcd-text',
+      '--renderer-process-limit=1', '--disable-site-isolation-trials'] },
     trace: 'off',
   },
 });

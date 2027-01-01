@@ -68,3 +68,10 @@ body:focus { outline: none; }
 }
 // US-025: two columns on a tablet.
 @media (min-width: 768px) and (max-width: 1199px) { .scr-02 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+// Shown because a story asks for it; the prototype does not have it.
+.sum-row.story-only, .story-only.btn { margin-top: 8px; }
+// US-048: the preview can be folded on a phone and starts folded.
+button.term-bar { width: 100%; border-width: 0 0 1px; text-align: left; font-family: inherit; line-height: inherit; cursor: default; }
+@media (max-width: 767px) { button.term-bar { cursor: pointer; } .manifest:not(.open) pre { display: none; } }
+// Each row sits in a wrapper of its own, so :last-child of the prototype would match every row.
+.scr-03 .panel > .dc:not(:last-child) > .ing { border-bottom: 1px solid var(--border-subtle); }
