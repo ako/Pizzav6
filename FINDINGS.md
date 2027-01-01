@@ -63,3 +63,14 @@ Each item was seen in this project and is worked around in the files named.
   sometimes opened on top of the cart page: the check read a mark that the page sets when it has loaded. Seen as a test
   that failed about once in 20 runs with three browsers at a time; the recorded answers showed a correct cart drawn twice. The check
   now looks at the address. Verified with 60 runs in a row.
+
+## EP-06 Payment
+
+- **`close page` closes the page the action started on.** A confirm dialog cannot close the sheet below it: a second `close page`
+  does nothing, also after a wait. The sheet now opens the question, waits for the answer (`WaitForAnswer`) and closes itself.
+- **A busy flag on a form that stays open must be cleared on success too**: after a rolled-back order the checkout below the payment
+  sheet still said "Executing" and would not take a new order. Found by the US-107 test.
+- **The simulation runs on a clock of its own** (`StartClock`, one step per second). Mendix scheduled events go no faster than
+  once a minute for this purpose, and a gateway answers after 3 seconds.
+- **The prototype's failure text differs from US-104**; the story's text is used and both are replaced in the pixel comparison.
+- **Browser tests run at speed 2** (`Simulation.SpeedFactor=2`), where a full delivery takes about two minutes; times at speed 1 are unit tests.

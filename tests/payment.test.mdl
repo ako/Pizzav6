@@ -1,0 +1,577 @@
+mdl 1;
+
+/**
+ * @test BR-PAY-04 the method and test card alone decide the outcome of a payment
+ * @expect $R0 = empty
+ * @expect $R1 = empty
+ * @expect $R2 = empty
+ * @expect $R3 = empty
+ * @expect $R4 = Ordering.FailureCode.DECLINED
+ * @expect $R5 = Ordering.FailureCode.INSUFFICIENT_FUNDS
+ * @expect $R6 = Ordering.FailureCode.GATEWAY_TIMEOUT
+ * @expect $R7 = empty
+ */
+$R0 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.APPLE_PAY, "TestCard" = empty);
+$R1 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty);
+$R2 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242);
+$R3 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.MASTERCARD_4444);
+$R4 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002);
+$R5 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_9995);
+$R6 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.AMEX_0005);
+$R7 = call microflow Ordering.SUB_PaymentFailure("Method" = Ordering.PaymentMethod.APPLE_PAY, "TestCard" = Ordering.TestCard.VISA_0002);
+/
+
+/**
+ * @test T-02 a successful payment: paid, queued, transaction number, and an empty cart without coupon
+ * @expect $Order/Status = Ordering.OrderStatus.QUEUED
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.PAID
+ * @expect $Order/PaidAt != empty
+ * @expect $Order/QueuedAt != empty
+ * @expect $Answered/Status = Ordering.AttemptStatus.SUCCEEDED
+ * @expect startsWith($Answered/TransactionId, 'txn_sim_')
+ * @expect length($Answered/TransactionId) = 20
+ * @expect $LineCount = 0
+ * @expect $Coupon2 = empty
+ * @expect startsWith($Last/Message, 'Order queued at position ')
+ * @expect $Change/ActorName = 'sim/payment-gateway'
+ * @expect $Change/ActorType = Ordering.ActorType.SIMULATOR
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'MERGE10' first;
+$Cart = create Ordering.Cart (Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$Line = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%], Ordering.Order_Cart = $Cart);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+$LineCount = count $Lines;
+retrieve $Coupon2 from $Cart/Ordering.Cart_Coupon;
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+$Answered = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+/
+
+/**
+ * @test T-03 DECLINED: the order waits for another attempt
+ * @expect $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Answered/Status = Ordering.AttemptStatus.FAILED
+ * @expect $Answered/FailureCode = Ordering.FailureCode.DECLINED
+ * @expect $Answered/TransactionId = empty
+ * @expect $Last/Message = 'ERROR 402: Card declined by issuer. Attempt 1 of 3.'
+ * @expect $Change/Reason = 'Card declined by issuer'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+$Answered = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+/
+
+/**
+ * @test T-03 INSUFFICIENT_FUNDS: the order waits for another attempt
+ * @expect $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Answered/Status = Ordering.AttemptStatus.FAILED
+ * @expect $Answered/FailureCode = Ordering.FailureCode.INSUFFICIENT_FUNDS
+ * @expect $Answered/TransactionId = empty
+ * @expect $Last/Message = 'ERROR 402: Insufficient funds. Attempt 1 of 3.'
+ * @expect $Change/Reason = 'Insufficient funds'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_9995, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+$Answered = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+/
+
+/**
+ * @test T-03 GATEWAY_TIMEOUT: the order waits for another attempt
+ * @expect $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Answered/Status = Ordering.AttemptStatus.FAILED
+ * @expect $Answered/FailureCode = Ordering.FailureCode.GATEWAY_TIMEOUT
+ * @expect $Answered/TransactionId = empty
+ * @expect $Last/Message = 'ERROR 402: Payment gateway timed out. Attempt 1 of 3.'
+ * @expect $Change/Reason = 'Payment gateway timed out'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.AMEX_0005, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+$Answered = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+/
+
+/**
+ * @test T-04 the third failure cancels the order, without a refund
+ * @expect $Order/Status = Ordering.OrderStatus.CANCELLED
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Order/CancelReason = 'Payment failed 3 times'
+ * @expect $Order/CancelledBy = Ordering.ActorType.SYSTEM
+ * @expect $Answered/RefundId = empty
+ * @expect $Last/Message = 'Order rolled back: payment failed 3 times.'
+ * @expect $Change/FromStatus = Ordering.OrderStatus.PAYMENT_PENDING
+ * @expect $Change/ActorName = 'sim/payment-gateway'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 3, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+$Answered = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+/
+
+/**
+ * @test an attempt is answered once
+ * @expect $Order/Status = Ordering.OrderStatus.QUEUED
+ * @expect $Count = 1
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+retrieve $Changes from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order;
+$Count = count $Changes;
+/
+
+/**
+ * @test T-05 a retry starts one new attempt on the same order and amount; a second one is refused (BR-PAY-08)
+ * @expect $First = ''
+ * @expect $Second = 'A payment attempt is already processing.'
+ * @expect $Now/Status = Ordering.OrderStatus.PAYMENT_PENDING
+ * @expect $New/AttemptNumber = 2
+ * @expect $New/Amount = 20
+ * @expect $New/Method = Ordering.PaymentMethod.GOOGLE_PAY
+ * @expect $New/Status = Ordering.AttemptStatus.PROCESSING
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$First = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+$Second = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+$New = call microflow Ordering.SUB_LastAttempt("Order" = $Now);
+/
+
+/**
+ * @test T-05 no retry for an order that is QUEUED
+ * @expect $R = 'This order no longer waits for a payment.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+/
+
+/**
+ * @test T-05 no retry for an order that is CANCELLED
+ * @expect $R = 'This order no longer waits for a payment.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.CANCELLED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+/
+
+/**
+ * @test T-05 no retry for an order that is DELIVERED
+ * @expect $R = 'This order no longer waits for a payment.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.DELIVERED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.GOOGLE_PAY, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+/
+
+/**
+ * @test a retry with a card needs a test card
+ * @expect $R = 'Choose a payment method.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_RetryPayment("OrderNumber" = 99001, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = empty, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest');
+/
+
+/**
+ * @test T-06 cancelling before payment gives no refund (BR-ORD-10)
+ * @expect $R = ''
+ * @expect $Now/Status = Ordering.OrderStatus.CANCELLED
+ * @expect $Now/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Now/CancelledBy = Ordering.ActorType.GUEST
+ * @expect $Last/Message = 'Order rolled back by customer before payment.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test T-09 BR-PRICE-14 cancelling in the queue refunds the whole amount, tip and delivery included
+ * @expect $R = ''
+ * @expect $Now/Status = Ordering.OrderStatus.CANCELLED
+ * @expect $Now/PaymentStatus = Ordering.PaymentStatus.REFUNDED
+ * @expect $Paid/Status = Ordering.AttemptStatus.REFUNDED
+ * @expect $Paid/Amount = $Now/Total
+ * @expect startsWith($Paid/RefundId, 'rfd_sim_')
+ * @expect $Paid/RefundedAt != empty
+ * @expect $Last/Message = 'Order rolled back by customer. Refund issued.'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%], "PaymentStatus" = Ordering.PaymentStatus.PAID, "TipAmount" = 3, "DeliveryFee" = 3.99);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "Amount" = 20, "Status" = Ordering.AttemptStatus.SUCCEEDED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+$Paid = call microflow Ordering.SUB_LastAttempt("Order" = $Now);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc;
+$Last = head $Logs;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is PAYMENT_PENDING
+ * @expect $R = 'ROLLBACK REJECTED — this order can no longer be cancelled.'
+ * @expect $Now/Status = Ordering.OrderStatus.PAYMENT_PENDING
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is BAKING
+ * @expect $R = 'ROLLBACK REJECTED — your order is already in the oven.'
+ * @expect $Now/Status = Ordering.OrderStatus.BAKING
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.BAKING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is QA_CHECK
+ * @expect $R = 'ROLLBACK REJECTED — your order is already in the oven.'
+ * @expect $Now/Status = Ordering.OrderStatus.QA_CHECK
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QA_CHECK, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is READY_FOR_DISPATCH
+ * @expect $R = 'ROLLBACK REJECTED — your order is already packed.'
+ * @expect $Now/Status = Ordering.OrderStatus.READY_FOR_DISPATCH
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is READY_FOR_PICKUP
+ * @expect $R = 'ROLLBACK REJECTED — your order is already packed.'
+ * @expect $Now/Status = Ordering.OrderStatus.READY_FOR_PICKUP
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.READY_FOR_PICKUP, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is OUT_FOR_DELIVERY
+ * @expect $R = 'ROLLBACK REJECTED — your order is already on its way.'
+ * @expect $Now/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is DELIVERED
+ * @expect $R = 'ROLLBACK REJECTED — this order can no longer be cancelled.'
+ * @expect $Now/Status = Ordering.OrderStatus.DELIVERED
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.DELIVERED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is PICKED_UP
+ * @expect $R = 'ROLLBACK REJECTED — this order can no longer be cancelled.'
+ * @expect $Now/Status = Ordering.OrderStatus.PICKED_UP
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PICKED_UP, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-ORD-08 a guest cannot cancel an order that is CANCELLED
+ * @expect $R = 'ROLLBACK REJECTED — this order can no longer be cancelled.'
+ * @expect $Now/Status = Ordering.OrderStatus.CANCELLED
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.CANCELLED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
+commit $Order;
+$R = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99001);
+retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
+/
+
+/**
+ * @test BR-PAY-05 no answer after 2 seconds
+ * @expect $Due = ''
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -2));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test BR-PAY-05 an answer after 3 seconds
+ * @expect $Due = 'ANSWER'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -3));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test BR-PAY-05 a timeout is not known after 9 seconds
+ * @expect $Due = ''
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -9));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.AMEX_0005, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test BR-PAY-05 a timeout is known after 10 seconds
+ * @expect $Due = 'ANSWER'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -10));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.AMEX_0005, "Amount" = 20, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test T-07 a failed payment of a guest waits 600 seconds
+ * @expect $Due = ''
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -598));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test T-07 and expires then
+ * @expect $Due = 'EXPIRE'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -600));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test T-07 at speed 10 after 60 seconds
+ * @expect $Due = 'EXPIRE'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -60));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 10);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test SIM-01 a simulated customer retries after 15 seconds
+ * @expect $Due = 'RETRY'
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.SIMULATOR, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -15));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test SIM-01 and does not retry after the second failure
+ * @expect $Due = ''
+ */
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.SIMULATOR, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.PAYMENT_FAILED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -15));
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 2, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_0002, "Amount" = 20, "Status" = Ordering.AttemptStatus.FAILED, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Due = call microflow Simulation.SUB_DuePayment("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test BR-ORD-11 remakes first, then the longest waiting
+ * @expect $Position = 2
+ */
+retrieve $Queued from Ordering.Order where Status = 'QUEUED';
+loop $Q in $Queued
+begin
+  change $Q ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Queued;
+$Order = create Ordering.Order ("OrderNumber" = 99002, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%], "QueuedAt" = addSeconds([%CurrentDateTime%], -30));
+commit $Order;
+$Remake = create Ordering.Order ("OrderNumber" = 99003, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%], "IsPriority" = true, "QueuedAt" = [%CurrentDateTime%]);
+commit $Remake;
+$Later = create Ordering.Order ("OrderNumber" = 99004, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%], "QueuedAt" = addSeconds([%CurrentDateTime%], -10));
+commit $Later;
+$Position = call microflow Ordering.SUB_QueuePosition("Order" = $Order);
+/
+
+/**
+ * @test 7.3 a delivery that was just queued: queue, bake, check, courier, handover and trip
+ * @expect $Eta = 347
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -0), "DistanceMiles" = 2.8);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test 7.3 at double speed
+ * @expect $Eta = 174
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -0), "DistanceMiles" = 2.8);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 2);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test 7.3 a pickup that was just queued
+ * @expect $Eta = 140
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.QUEUED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -0), "DistanceMiles" = 0);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test 7.3 a pickup in the oven for 30 seconds
+ * @expect $Eta = 90
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.BAKING, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -30), "DistanceMiles" = 0);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test 7.3 a delivery on its way for 100 of 172 seconds
+ * @expect $Eta = 72
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -100), "DistanceMiles" = 2.8);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test 7.3 never below zero
+ * @expect $Eta = 0
+ */
+retrieve $Baking from Ordering.Order where Status = 'BAKING';
+loop $B in $Baking
+begin
+  change $B ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Baking;
+$Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -500), "DistanceMiles" = 2.8);
+commit $Order;
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/

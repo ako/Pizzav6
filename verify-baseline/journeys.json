@@ -3,7 +3,8 @@
   "checker": "verify journeys",
   "command": "tests/browser/run.sh",
   "constants": [
-    "Simulation.ResetOnStartup=true"
+    "Simulation.ResetOnStartup=true",
+    "Simulation.SpeedFactor=2"
   ],
   "findings": []
 }

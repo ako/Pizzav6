@@ -1,0 +1,130 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.OrderTracking FOLDER 'Orders' (
+  Params: ($Token: String),
+  Title: 'Order tracking — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'track/{Token}',
+  Class: 'scr-09'
+) {
+  CONTAINER div78 (Class: 'page') {
+    DATAVIEW dvOrder (DataSource: microflow Storefront.DS_OrderByToken(Token = $Token), Class: 'dc') {
+      CONTAINER div3 (Class: 'panel panel-pad', Style: 'max-width:640px;margin:40px auto', Visible: not($currentObject/IsFound)) {
+        DYNAMICTEXT txt1 (Content: 'ERROR 404 // DEPLOYMENT_NOT_FOUND', RenderMode: H1, Class: 't-h2 c-error')
+        DYNAMICTEXT txt2 (Content: 'This tracking link is invalid, or the order no longer exists (the demo may have been reset).', RenderMode: Paragraph, Class: 't-body-long mt-8')
+      }
+      CONTAINER div77 (Class: 'dc', Visible: $currentObject/IsFound) {
+        CONTAINER div17 (Class: 'trk-head') {
+          CONTAINER div13 {
+            CONTAINER div5 (Class: 't-micro c-muted') {
+              DYNAMICTEXT txt4 (Content: './track.log')
+            }
+            DYNAMICTEXT txt6 (Content: 'DEPLOYMENT_STATUS', RenderMode: H1, Class: 't-display c-primary', Style: 'font-size:clamp(28px,5vw,48px)')
+            CONTAINER div12 (Class: 't-small mt-8') {
+              DYNAMICTEXT txt7 (Content: 'ORDER: ')
+              DYNAMICTEXT txt8 (Content: '{1}', ContentParams: ({1} = Number), Class: 'c-primary')
+              DYNAMICTEXT txt9 (Content: ' | COMMIT: ')
+              DYNAMICTEXT txt10 (Content: '{1}', ContentParams: ({1} = Hash), Class: 'c-green')
+              DYNAMICTEXT txt11 (Content: ' | PLACED: {1} | {2}', ContentParams: ({1} = PlacedText, {2} = TypeLabel))
+            }
+          }
+          CONTAINER div16 (Class: 'row') {
+            DYNAMICTEXT txt14 (Content: '{1}', ContentParams: ({1} = StatusLabel), DynamicClasses: $currentObject/StatusClass)
+            DYNAMICTEXT txt15 (Content: '{1}', ContentParams: ({1} = StatusPlain), Class: 't-small c-secondary')
+          }
+        }
+        HTMLELEMENT div29 (tagName: 'div', tagContentMode: 'container', Class: 'notice warn mt-16', Visible: $currentObject/Status = 'PAYMENT_PENDING') {
+          attribute at18 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c28 {
+            HTMLELEMENT span22 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at19 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c21 {
+                DYNAMICTEXT txt20 (Content: 'hourglass_top')
+              }
+            }
+            CONTAINER div27 {
+              HTMLELEMENT strong25 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c24 {
+                  DYNAMICTEXT txt23 (Content: 'STAGED — Processing payment…')
+                }
+              }
+              DYNAMICTEXT txt26 (Content: ' The pipeline starts as soon as the simulated payment is confirmed.')
+            }
+          }
+        }
+        HTMLELEMENT div52 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'PAYMENT_FAILED') {
+          attribute at30 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+          tagcontentcontainer c51 {
+            HTMLELEMENT span34 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at31 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c33 {
+                DYNAMICTEXT txt32 (Content: 'credit_card_off')
+              }
+            }
+            CONTAINER div50 (Style: 'flex:1') {
+              HTMLELEMENT strong37 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c36 {
+                  DYNAMICTEXT txt35 (Content: 'PAYMENT_FAILED //')
+                }
+              }
+              DYNAMICTEXT txt38 (Content: ' {1}. Retry the payment or cancel the order.', ContentParams: ({1} = FailureText))
+              CONTAINER div49 (Class: 'row mt-8') {
+                HTMLELEMENT button43 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-sm') {
+                  attribute at39 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  event ev40 (eventName: 'onClick', eventAction: show page Storefront.PaymentSheet(View = $currentObject))
+                  tagcontentcontainer c42 {
+                    DYNAMICTEXT txt41 (Content: 'Retry payment')
+                  }
+                }
+                HTMLELEMENT button48 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-sm story-only') {
+                  attribute at44 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  event ev45 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
+                  tagcontentcontainer c47 {
+                    DYNAMICTEXT txt46 (Content: 'Cancel order')
+                  }
+                }
+              }
+            }
+          }
+        }
+        HTMLELEMENT div64 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'CANCELLED') {
+          attribute at53 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c63 {
+            HTMLELEMENT span57 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at54 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c56 {
+                DYNAMICTEXT txt55 (Content: 'undo')
+              }
+            }
+            CONTAINER div62 {
+              HTMLELEMENT strong60 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c59 {
+                  DYNAMICTEXT txt58 (Content: 'ROLLED_BACK — This order was rolled back.')
+                }
+              }
+              DYNAMICTEXT txt61 (Content: ' {1}', ContentParams: ({1} = RolledBackBanner))
+            }
+          }
+        }
+        CONTAINER section76 (Class: 'panel panel-pad mt-16', Visible: $currentObject/Status = 'QUEUED', RenderMode: Section) {
+          HTMLELEMENT button74 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
+            attribute at65 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at66 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+            event ev67 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
+            tagcontentcontainer c73 {
+              HTMLELEMENT span71 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at68 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c70 {
+                  DYNAMICTEXT txt69 (Content: 'undo')
+                }
+              }
+              DYNAMICTEXT txt72 (Content: 'Rollback order')
+            }
+          }
+          DYNAMICTEXT txt75 (Content: 'You can cancel until baking starts; you get a full refund (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+        }
+      }
+      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'track'), seconds: 3, onTick: call nanoflow Storefront.NAV_PollTracking(View = $currentObject))
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.OrderTracking TO Storefront.Guest;

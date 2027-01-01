@@ -46,3 +46,24 @@ create or modify non-persistent entity Storefront.Execution (
 );
 grant read *, write ("IsBusy") on entity Storefront.CheckoutForm to Storefront.Guest;
 grant read * on entity Storefront.Execution to Storefront.Guest;
+/** An order as its guest sees it: payment sheet, confirmation and tracking page. Updated in place, so that the screen does not flicker. */
+create or modify non-persistent entity Storefront.OrderView (
+  "OrderNumber": Integer default 0,
+  /** False for a wrong link or an order that no longer exists. */
+  "IsFound": Boolean default false,
+  "Number": String(10), "Hash": String(8), "Token": String(32), "TrackingPath": String(60),
+  "Status": String(20), "StatusLabel": String(20), "StatusPlain": String(40), "StatusClass": String(40), "IsFinal": Boolean default false,
+  "IsDelivery": Boolean default true, "TypeLabel": String(10), "PlacedText": String(20), "ContactEmail": String(254), "Total": String(20),
+  /** PROCESSING, SUCCESS, FAILED or ROLLED_BACK. */
+  "Sheet": String(12),
+  "AttemptNumber": Integer default 0, "AttemptsLeftText": String(20), "MethodLabel": String(40), "TransactionId": String(24),
+  "BarsHtml": String(200), "ProgressHtml": String(300), "LogHtml": String(unlimited),
+  "FailureText": String(60),
+  "RolledTitle": String(80), "RolledLead": String(80), "RolledText": String(300),
+  /** The option for the next attempt: a wallet or a test card; set by the browser. */
+  "Choice": String(20), "ChoiceFor": Integer default 0,
+  "QueuePosition": String(3), "EtaHtml": String(100), "EtaAt": String(5), "KitchenText": String(60),
+  "CancelTitle": String(60), "CancelText": String(200), "CancelButton": String(20),
+  "RolledBackBanner": String(400)
+);
+grant read *, write ("Choice") on entity Storefront.OrderView to Storefront.Guest;

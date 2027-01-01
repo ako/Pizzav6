@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "overallScore": 21.2,
+  "overallScore": 17.3,
   "categories": [
     {
       "name": "Security",
@@ -16,7 +16,7 @@
     },
     {
       "name": "Performance",
-      "score": 93
+      "score": 87
     },
     {
       "name": "Naming",
@@ -24,11 +24,11 @@
     },
     {
       "name": "Design",
-      "score": 25
+      "score": 0
     },
     {
       "name": "Other",
-      "score": 9
+      "score": 0
     }
   ],
   "accepted": 0

@@ -246,16 +246,3 @@ folder 'Reset'
 begin
   return if $Trigger = 'initial-seed' then 'SYSTEM (initial seed)' else 'SYSTEM (' + $Trigger + ')';
 end;
-
-/** Runs before the app accepts requests: loads the seed into an empty database, or resets when the constant asks for it. */
-create or modify microflow Simulation.ASU_Start() returns Boolean as $Ok
-begin
-  retrieve $AnyProduct from Catalog.Product first;
-  if @Simulation.ResetOnStartup then
-    call microflow Simulation.SUB_ResetDemoData("Trigger" = 'startup');
-  elsif $AnyProduct = empty then
-    call microflow Simulation.SUB_ResetDemoData("Trigger" = 'initial-seed');
-  end if;
-  return true;
-end;
-alter settings runtime (AfterStartupMicroflow: 'Simulation.ASU_Start');

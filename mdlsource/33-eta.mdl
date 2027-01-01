@@ -1,0 +1,79 @@
+mdl 1;
+
+/** Seconds left of a step at the current speed; never below 0. */
+create or modify microflow Simulation.SUB_Remaining("Seconds": Decimal, "Progress": Decimal, "AnchorAt": DateTime, "SpeedFactor": Integer) returns Decimal as $Left
+folder 'Clock'
+begin
+  $Effective = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Seconds, "SpeedFactor" = $SpeedFactor);
+  $Done = call microflow Simulation.SUB_Progress("Progress" = $Progress, "AnchorAt" = $AnchorAt, "EffectiveSeconds" = $Effective);
+  return if $Done >= 1 then 0 else (1 - $Done) * $Effective;
+end;
+
+/** Seconds a new bake has to wait for an oven: 0 when a slot is free, else what is left of the oldest bake. */
+create or modify microflow Simulation.SUB_OvenWait("Settings": Simulation.SimulationSettings) returns Decimal as $Seconds
+folder 'Clock'
+begin
+  retrieve $Ovens from Ordering.Oven where Status = 'ONLINE';
+  $Slots = sum $Ovens by CapacityOrders;
+  retrieve $Baking from Ordering.Order where Status = 'BAKING' sort by BakingStartedAt asc;
+  $Busy = count $Baking;
+  if $Busy = 0 or $Busy < $Slots then
+    return 0;
+  end if;
+  $Oldest = head $Baking;
+  $Left = call microflow Simulation.SUB_Remaining("Seconds" = $Settings/Bake, "Progress" = $Oldest/TimerProgress, "AnchorAt" = $Oldest/TimerAnchorAt, "SpeedFactor" = $Settings/SpeedFactor);
+  return $Left;
+end;
+
+/** Seconds until the order is packed (order lifecycle 7.3). */
+create or modify microflow Simulation.SUB_ReadySeconds("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Decimal as $Seconds
+folder 'Clock'
+begin
+  $Kitchen = call microflow Simulation.SUB_KitchenSeconds("Settings" = $Settings);
+  $Bake = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Bake, "SpeedFactor" = $Settings/SpeedFactor);
+  $Qa = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Qa, "SpeedFactor" = $Settings/SpeedFactor);
+  $Left = call microflow Simulation.SUB_Remaining("Seconds" = if $Order/Status = Ordering.OrderStatus.QUEUED then $Settings/QueueWait else if $Order/Status = Ordering.OrderStatus.BAKING then $Settings/Bake else $Settings/Qa,
+    "Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "SpeedFactor" = $Settings/SpeedFactor);
+  if $Order/Status = Ordering.OrderStatus.QUEUED then
+    $Wait = call microflow Simulation.SUB_OvenWait("Settings" = $Settings);
+    return $Left + $Wait + $Bake + $Qa;
+  end if;
+  return if $Order/Status = Ordering.OrderStatus.PAYMENT_PENDING or $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED then $Kitchen
+    else if $Order/Status = Ordering.OrderStatus.BAKING then $Left + $Qa
+    else if $Order/Status = Ordering.OrderStatus.QA_CHECK then $Left
+    else 0;
+end;
+
+/** Seconds until the order is delivered, or ready for pickup (order lifecycle 7.3). */
+create or modify microflow Simulation.SUB_EtaSeconds("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Integer as $Seconds
+folder 'Clock'
+begin
+  $Ready = call microflow Simulation.SUB_ReadySeconds("Order" = $Order, "Settings" = $Settings);
+  if $Order/OrderType = Ordering.OrderType.PICKUP then
+    return round($Ready);
+  end if;
+  declare $TripSeconds Decimal = $Settings/TravelBase + $Settings/TravelPerMile * $Order/DistanceMiles;
+  if $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then
+    $OnTheWay = call microflow Simulation.SUB_Remaining("Seconds" = $TripSeconds, "Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "SpeedFactor" = $Settings/SpeedFactor);
+    return round($OnTheWay);
+  end if;
+  $Trip = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $TripSeconds, "SpeedFactor" = $Settings/SpeedFactor);
+  $Handover = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Handover, "SpeedFactor" = $Settings/SpeedFactor);
+  $ToStore = call microflow Simulation.SUB_CourierSeconds("Order" = $Order, "Settings" = $Settings);
+  return round($Ready + $ToStore + $Handover + $Trip);
+end;
+
+/** Seconds until the courier is at the store: a whole ride while nobody is assigned. */
+create or modify microflow Simulation.SUB_CourierSeconds("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Decimal as $Seconds
+folder 'Clock'
+begin
+  retrieve $Courier from $Order/Ordering.Order_Courier;
+  if $Courier = empty then
+    $Whole = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/CourierToStore, "SpeedFactor" = $Settings/SpeedFactor);
+    return $Whole;
+  elsif $Courier/Status != Ordering.CourierStatus.TO_STORE then
+    return 0;
+  end if;
+  $Left = call microflow Simulation.SUB_Remaining("Seconds" = $Settings/CourierToStore, "Progress" = $Courier/TimerProgress, "AnchorAt" = $Courier/TimerAnchorAt, "SpeedFactor" = $Settings/SpeedFactor);
+  return $Left;
+end;

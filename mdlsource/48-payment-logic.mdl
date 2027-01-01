@@ -1,0 +1,193 @@
+mdl 1;
+
+/** Keeps every countdown on the screen running: elements with data-left show mm:ss until 0. Also lets Escape press the close button of a pop-up; while a payment is processing Escape does nothing. */
+create or modify javascript action Storefront.RunCountdowns() returns Boolean platform Web as $$
+if (window.gitPizzaCountdowns) return false;
+window.gitPizzaCountdowns = true;
+const ends = new WeakMap();
+setInterval(() => {
+    for (const e of document.querySelectorAll("[data-left]")) {
+        if (!ends.has(e)) ends.set(e, Date.now() + Number(e.dataset.left) * 1000);
+        const left = Math.max(0, Math.round((ends.get(e) - Date.now()) / 1000));
+        const text = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+        if (e.textContent !== text) e.textContent = text;
+    }
+}, 250);
+window.addEventListener("keydown", event => {
+    const top = [...document.querySelectorAll(".mx-window")].pop();
+    if (event.key !== "Escape" || !top) return;
+    const button = top.querySelector("[data-escape]");
+    if (!top.querySelector(".hold") && !button) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    if (!top.querySelector(".hold")) button.click();
+}, true);
+return true;
+$$;
+
+create or modify javascript action Storefront.CopyText("Text": String) returns Boolean platform Web as $$
+try { await navigator.clipboard.writeText(text || ""); return true; } catch { return false; }
+$$;
+
+/** Turns the path in a field into a full address. */
+create or modify javascript action Storefront.CompleteAddress("FieldId": String not null) returns String platform Web as $$
+const field = document.getElementById(fieldId);
+if (!field) return "";
+field.value = new URL(field.value, location.origin).href;
+return field.value;
+$$;
+
+create or modify nanoflow Storefront.NAV_Copy("Text": String) folder 'Orders'
+begin
+  $Copied = call javascript action Storefront.CopyText("Text" = $Text);
+  call javascript action Storefront.ShowToast("Message" = if $Copied then 'Copied to clipboard.' else 'Your browser does not allow copying. Select the text and copy it.', "Kind" = 'info', "LinkText" = '', "LinkSelector" = '');
+end;
+
+create or modify nanoflow Storefront.NAV_CopyLink() folder 'Orders'
+begin
+  $Address = call javascript action Storefront.CompleteAddress("FieldId" = 'track-link');
+  call nanoflow Storefront.NAV_Copy("Text" = $Address);
+end;
+
+create or modify nanoflow Storefront.NAV_SheetOpened() folder 'Orders'
+begin
+  call javascript action Storefront.RunCountdowns();
+end;
+
+create or modify nanoflow Storefront.NAV_ConfirmationOpened() folder 'Orders'
+begin
+  call javascript action Storefront.RunCountdowns();
+  call javascript action Storefront.CompleteAddress("FieldId" = 'track-link');
+  call javascript action Storefront.MarkCurrentPage("NavKey" = 'track');
+end;
+
+/** Chooses the wallet or test card of the next attempt. */
+create or modify nanoflow Storefront.NAV_ChoosePayment("View": Storefront.OrderView, "Code": String) folder 'Orders'
+begin
+  change $View ("Choice" = $Code) refresh;
+end;
+
+/** Follows the payment; after a success the confirmation takes the place of the sheet. */
+create or modify nanoflow Storefront.NAV_PollSheetPayment("View": Storefront.OrderView) folder 'Orders'
+begin
+  if $View/Sheet = 'ROLLED_BACK' then
+    return;
+  end if;
+  $IsFirst = call javascript action Storefront.TryStart("Job" = 'poll-payment');
+  if not($IsFirst) then
+    return;
+  end if;
+  call microflow Storefront.ACT_PollOrder("View" = $View) on error without rollback begin
+    call javascript action Storefront.EndJob("Job" = 'poll-payment');
+    return;
+  end error;
+  if $View/Sheet = 'SUCCESS' then
+    call microflow Storefront.ACT_PollSession();
+    call javascript action Storefront.Wait("Milliseconds" = 700);
+    close page;
+    show page Storefront.OrderConfirmation("View" = $View);
+  end if;
+  call javascript action Storefront.EndJob("Job" = 'poll-payment');
+end;
+
+/** Starts the next attempt once, also after a double click. */
+create or modify nanoflow Storefront.NAV_RetryPayment("View": Storefront.OrderView) folder 'Orders'
+begin
+  $IsFirst = call javascript action Storefront.TryStart("Job" = 'retry');
+  if not($IsFirst) then
+    return;
+  end if;
+  $Message = call microflow Storefront.ACT_RetryPayment("View" = $View) on error without rollback begin
+    call javascript action Storefront.EndJob("Job" = 'retry');
+    call javascript action Storefront.ShowToast("Message" = 'Could not start the payment. Nothing was charged. Please try again.', "Kind" = 'error', "LinkText" = '', "LinkSelector" = '');
+    return;
+  end error;
+  call javascript action Storefront.EndJob("Job" = 'retry');
+  if $Message != '' then
+    call javascript action Storefront.ShowToast("Message" = $Message, "Kind" = 'info', "LinkText" = '', "LinkSelector" = '');
+  end if;
+end;
+
+/** Waits for the answer to the question that is on the screen; closing the question is a no. */
+create or modify javascript action Storefront.WaitForAnswer() returns Boolean platform Web as $$
+window.gitPizzaAnswer = false;
+const shown = () => document.querySelector(".mx-window .modal.dialog");
+for (let n = 0; n < 50 && !shown(); n++) await new Promise(r => setTimeout(r, 50));
+while (shown()) await new Promise(r => setTimeout(r, 50));
+return window.gitPizzaAnswer;
+$$;
+
+/** Answers the question with yes; the caller closes it. */
+create or modify javascript action Storefront.AnswerYes() returns Boolean platform Web as $$
+window.gitPizzaAnswer = true;
+return true;
+$$;
+
+create or modify nanoflow Storefront.NAV_Yes() folder 'Orders'
+begin
+  call javascript action Storefront.AnswerYes();
+  close page;
+end;
+
+/** Asks, and cancels the order after a yes. From the payment sheet the guest goes back to the cart, on the tracking page the guest stays (BR-PAY-10). */
+create or modify nanoflow Storefront.NAV_AskCancel("View": Storefront.OrderView, "From": String) folder 'Orders'
+begin
+  show page Storefront.ConfirmCancel("View" = $View);
+  $IsSure = call javascript action Storefront.WaitForAnswer();
+  if not($IsSure) then
+    return;
+  end if;
+  $Notice = call microflow Storefront.ACT_CancelOrder("View" = $View) on error without rollback begin
+    call javascript action Storefront.ShowToast("Message" = 'Could not cancel the order. Please try again.', "Kind" = 'error', "LinkText" = '', "LinkSelector" = '');
+    return;
+  end error;
+  if $From = 'SHEET' and $Notice/Kind = 'info' then
+    close page;
+    call nanoflow Storefront.NAV_Cart();
+  end if;
+  call javascript action Storefront.ShowToast("Message" = $Notice/Message, "Kind" = $Notice/Kind, "LinkText" = '', "LinkSelector" = '');
+end;
+
+/** From the sheet or the confirmation to the tracking page of the order. */
+create or modify nanoflow Storefront.NAV_LeaveSheet("View": Storefront.OrderView) folder 'Orders'
+begin
+  close page;
+  $IsThere = call javascript action Storefront.IsCurrentPage("NavKey" = 'track');
+  if not($IsThere) then
+    show page Storefront.OrderTracking("Token" = $View/Token);
+  end if;
+end;
+
+/** To the receipt of the order, which the tracking page offers. */
+create or modify nanoflow Storefront.NAV_Receipt("View": Storefront.OrderView) folder 'Orders'
+begin
+  close page;
+  show page Storefront.OrderTracking("Token" = $View/Token);
+end;
+
+create or modify nanoflow Storefront.NAV_BackToCart() folder 'Orders'
+begin
+  close page;
+  call nanoflow Storefront.NAV_Cart();
+end;
+
+create or modify nanoflow Storefront.NAV_PollTracking("View": Storefront.OrderView) folder 'Orders'
+begin
+  if $View/IsFound and not($View/IsFinal) then
+    call microflow Storefront.ACT_PollOrder("View" = $View);
+  end if;
+end;
+
+grant execute on nanoflow Storefront.NAV_Copy to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CopyLink to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_SheetOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ConfirmationOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ChoosePayment to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PollSheetPayment to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_RetryPayment to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_AskCancel to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Yes to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_LeaveSheet to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Receipt to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_BackToCart to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PollTracking to Storefront.Guest;

@@ -1,0 +1,18 @@
+mdl 1;
+
+/** Runs before the app accepts requests: loads the seed into an empty database, or resets when the constant asks for it. */
+create or modify microflow Simulation.ASU_Start() returns Boolean as $Ok
+begin
+  retrieve $AnyProduct from Catalog.Product first;
+  if @Simulation.ResetOnStartup then
+    call microflow Simulation.SUB_ResetDemoData("Trigger" = 'startup');
+  elsif $AnyProduct = empty then
+    call microflow Simulation.SUB_ResetDemoData("Trigger" = 'initial-seed');
+  end if;
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  change $Settings ("SpeedFactor" = if @Simulation.SpeedFactor = 2 or @Simulation.SpeedFactor = 5 or @Simulation.SpeedFactor = 10 then @Simulation.SpeedFactor else 1) commit;
+  log info node 'Simulation' 'CONFIG SpeedFactor={1} ResetOnStartup={2}' with ({1} = toString($Settings/SpeedFactor), {2} = toString(@Simulation.ResetOnStartup));
+  $Started = call java action Simulation.StartClock();
+  return true;
+end;
+alter settings runtime (AfterStartupMicroflow: 'Simulation.ASU_Start');

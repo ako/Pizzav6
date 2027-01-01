@@ -1,4 +1,4 @@
-const { test, expect, open } = require('./app');
+const { test, expect, open, SPEED } = require('./app');
 const { EXAMPLE_A, EXAMPLE_B, EXAMPLE_D, GUEST, fillCart, fillForm, checkout, choose, execute, coupon, amount } = require('./orders');
 
 const ROOT = [{ code: 'PZ-01' }];
@@ -193,9 +193,9 @@ test('US-093 main: pickup shows the store and when the order is ready', async ({
   await choose(page, 'type', 'PICKUP');
   const store = page.locator('.panel', { hasText: 'Pickup location' });
   for (const text of ['Git Pizza MxDev — Mission Kitchen', '2140 Folsom Street, San Francisco, CA 94110', '(415) 555-0142']) await expect(store).toContainText(text);
-  const ready = new Date(Date.now() + 140_000).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
-  const before = new Date(Date.now() + 80_000).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
-  await expect(store).toContainText(new RegExp(`Ready at ~(${ready}|${before}), about 02:20 min after payment`));
+  const ready = new Date(Date.now() + 140_000 / SPEED).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
+  const before = new Date(Date.now() + 140_000 / SPEED - 60_000).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
+  await expect(store).toContainText(new RegExp(`Ready at ~(${ready}|${before}), about ${SPEED === 2 ? '01:10' : '02:20'} min after payment`));
 });
 
 test('US-093 error: pickup still needs the contact details', async ({ page }) => {

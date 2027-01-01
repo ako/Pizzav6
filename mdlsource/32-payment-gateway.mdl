@@ -1,0 +1,153 @@
+mdl 1;
+
+/** Notes what the simulation did. */
+create or modify microflow Simulation.SUB_AddEvent("Order": Ordering.Order, "EventType": Enumeration(Simulation.EventType), "Message": String)
+folder 'Clock'
+begin
+  $Event = create Simulation.SimulationEvent ("OccurredAt" = [%CurrentDateTime%], "EventType" = $EventType, "Message" = $Message, Simulation.SimulationEvent_Order = $Order);
+  commit $Event;
+end;
+
+/** How much of a step is done: 1 or more when it is due. Progress made at an earlier speed is kept (BR-ORD-21). */
+create or modify microflow Simulation.SUB_Progress("Progress": Decimal, "AnchorAt": DateTime, "EffectiveSeconds": Integer) returns Decimal as $Done
+folder 'Clock'
+begin
+  return if $AnchorAt = empty then 1 else $Progress + (millisecondsBetween($AnchorAt, [%CurrentDateTime%]) div 1000) div $EffectiveSeconds;
+end;
+
+/** Seconds the gateway takes to answer: a timeout takes longer (BR-PAY-05). */
+create or modify microflow Simulation.SUB_AnswerSeconds("Settings": Simulation.SimulationSettings, "Attempt": Ordering.PaymentAttempt) returns Integer as $Seconds
+folder 'Payment gateway'
+begin
+  $Effective = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = if $Attempt/Method = Ordering.PaymentMethod.CARD and $Attempt/TestCard = Ordering.TestCard.AMEX_0005 then $Settings/PaymentTimeout else $Settings/PaymentProcessing, "SpeedFactor" = $Settings/SpeedFactor);
+  return $Effective;
+end;
+
+/** Cancels an order in the name of the system (T-04, T-07). */
+create or modify microflow Simulation.SUB_CancelUnpaid("Order": Ordering.Order, "ActorName": String, "Reason": String, "LogMessage": String)
+folder 'Payment gateway'
+begin
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.CANCELLED, "ActorType" = Ordering.ActorType.SYSTEM, "ActorName" = $ActorName, "Reason" = $Reason);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.ERROR, "Tag" = 'ROLLBACK', "Message" = $LogMessage);
+  call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.AUTO_CANCELLED, "Message" = 'MX-' + toString($Order/OrderNumber) + ' ' + $Reason);
+end;
+
+/** The payment succeeds: T-02. The order joins the queue and the cart it came from is emptied (BR-ORD-07). */
+create or modify microflow Simulation.SUB_PaymentSucceeded("Order": Ordering.Order, "Attempt": Ordering.PaymentAttempt)
+folder 'Payment gateway'
+begin
+  $Code = call java action Ordering.RandomText("Length" = 12, "Characters" = '0123456789abcdef');
+  change $Attempt ("Status" = Ordering.AttemptStatus.SUCCEEDED, "TransactionId" = 'txn_sim_' + $Code, "FinishedAt" = [%CurrentDateTime%]) commit;
+  change $Order ("PaymentStatus" = Ordering.PaymentStatus.PAID, "PaidAt" = [%CurrentDateTime%]);
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.QUEUED, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/payment-gateway', "Reason" = empty);
+  $Position = call microflow Ordering.SUB_QueuePosition("Order" = $Order);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.SUCCESS, "Tag" = 'PAYMENT', "Message" = 'Payment confirmed. TxID ' + $Attempt/TransactionId);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'KITCHEN', "Message" = 'Order queued at position ' + toString($Position) + '.');
+  retrieve $Cart from $Order/Ordering.Order_Cart;
+  if $Cart != empty then
+    call microflow Ordering.SUB_ClearCart("Cart" = $Cart);
+  end if;
+end;
+
+/** The payment fails: T-03, or T-04 when it was the last attempt. */
+create or modify microflow Simulation.SUB_PaymentFailed("Order": Ordering.Order, "Attempt": Ordering.PaymentAttempt, "Failure": Enumeration(Ordering.FailureCode))
+folder 'Payment gateway'
+begin
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Text = call microflow Ordering.SUB_FailureText("Failure" = $Failure);
+  change $Attempt ("Status" = Ordering.AttemptStatus.FAILED, "FailureCode" = $Failure, "FinishedAt" = [%CurrentDateTime%]) commit;
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.ERROR, "Tag" = 'PAYMENT', "Message" = 'ERROR 402: ' + $Text + '. Attempt ' + toString($Attempt/AttemptNumber) + ' of 3.');
+  if $Attempt/AttemptNumber >= $Store/MaxPaymentAttempts then
+    call microflow Simulation.SUB_CancelUnpaid("Order" = $Order, "ActorName" = 'sim/payment-gateway', "Reason" = 'Payment failed 3 times', "LogMessage" = 'Order rolled back: payment failed 3 times.');
+  else
+    $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/payment-gateway', "Reason" = $Text);
+  end if;
+end;
+
+/** The gateway answers the attempt that is processing. */
+create or modify microflow Simulation.SUB_AnswerPayment("Order": Ordering.Order)
+folder 'Payment gateway'
+begin
+  $Attempt = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+  if $Attempt = empty or $Attempt/Status != Ordering.AttemptStatus.PROCESSING then
+    return;
+  end if;
+  $Failure = call microflow Ordering.SUB_PaymentFailure("Method" = $Attempt/Method, "TestCard" = $Attempt/TestCard);
+  if $Failure = empty then
+    call microflow Simulation.SUB_PaymentSucceeded("Order" = $Order, "Attempt" = $Attempt);
+  else
+    call microflow Simulation.SUB_PaymentFailed("Order" = $Order, "Attempt" = $Attempt, "Failure" = $Failure);
+  end if;
+  $Label = call microflow Ordering.SUB_MethodLabel("Attempt" = $Attempt);
+  $Amount = call microflow Catalog.SUB_Money("Amount" = $Attempt/Amount);
+  call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.PAYMENT_RESULT,
+    "Message" = 'MX-' + toString($Order/OrderNumber) + ' attempt ' + toString($Attempt/AttemptNumber) + '/3 ' + toString($Attempt/Status) + ' · ' + $Label + ' · ' + $Amount);
+end;
+
+/** What is due for an order that is not paid: ANSWER, RETRY, EXPIRE or nothing. */
+create or modify microflow Simulation.SUB_DuePayment("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns String as $Due
+folder 'Payment gateway'
+begin
+  $Attempt = call microflow Ordering.SUB_LastAttempt("Order" = $Order);
+  if $Attempt = empty then
+    return '';
+  end if;
+  $AnswerSeconds = call microflow Simulation.SUB_AnswerSeconds("Settings" = $Settings, "Attempt" = $Attempt);
+  $RetrySeconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/SimulatedRetryDelay, "SpeedFactor" = $Settings/SpeedFactor);
+  $ExpirySeconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/PaymentFailedTimeout, "SpeedFactor" = $Settings/SpeedFactor);
+  declare $Retries Boolean = $Order/Source = Ordering.OrderSource.SIMULATOR and $Attempt/AttemptNumber = 1;
+  $Progress = call microflow Simulation.SUB_Progress("Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt,
+    "EffectiveSeconds" = if $Order/Status = Ordering.OrderStatus.PAYMENT_PENDING then $AnswerSeconds else if $Retries then $RetrySeconds else $ExpirySeconds);
+  return if $Progress < 1 then '' else if $Order/Status = Ordering.OrderStatus.PAYMENT_PENDING then 'ANSWER' else if $Retries then 'RETRY' else 'EXPIRE';
+end;
+
+/** One step for one unpaid order, when it is due. */
+create or modify microflow Simulation.SUB_AdvancePayment("Candidate": Ordering.Order, "Settings": Simulation.SimulationSettings)
+folder 'Payment gateway'
+begin
+  $Due = call microflow Simulation.SUB_DuePayment("Order" = $Candidate, "Settings" = $Settings);
+  if $Due = '' then
+    return;
+  elsif $Due = 'RETRY' then
+    $Rejection = call microflow Ordering.SUB_RetryPayment("OrderNumber" = $Candidate/OrderNumber, "Method" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/customer');
+    return;
+  end if;
+  declare $Expected Enumeration(Ordering.OrderStatus) = $Candidate/Status;
+  $Order = call java action Ordering.LockOrder("OrderNumber" = $Candidate/OrderNumber);
+  if $Order = empty or $Order/Status != $Expected then
+    return;
+  elsif $Due = 'ANSWER' then
+    call microflow Simulation.SUB_AnswerPayment("Order" = $Order);
+  else
+    call microflow Simulation.SUB_CancelUnpaid("Order" = $Order, "ActorName" = 'sys/timer', "Reason" = 'Payment not completed in time', "LogMessage" = 'Payment window expired. Order rolled back.');
+  end if;
+end;
+
+/** Every second: payment answers, retries of simulated customers and payments nobody finished (SIM-01). */
+create or modify microflow Simulation.ACT_TickPayments()
+folder 'Clock'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  retrieve $Waiting from Ordering.Order where Status = 'PAYMENT_PENDING' or Status = 'PAYMENT_FAILED' sort by OrderNumber asc;
+  loop $Order in $Waiting
+  begin
+    call microflow Simulation.SUB_AdvancePayment("Candidate" = $Order, "Settings" = $Settings);
+  end loop;
+end;
+
+/** Runs the steps of the simulation every second, each in a transaction of its own. A later call replaces the earlier clock. */
+create or modify java action Simulation.StartClock() returns Boolean as $$
+String[] steps = {"Simulation.ACT_TickPayments"};
+String id = java.util.UUID.randomUUID().toString();
+System.setProperty("simulation.clock", id);
+com.mendix.logging.ILogNode log = Core.getLogger("Simulation");
+java.util.concurrent.ScheduledExecutorService clock = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "simulation-clock"); t.setDaemon(true); return t; });
+clock.scheduleWithFixedDelay(() -> {
+    if (!id.equals(System.getProperty("simulation.clock"))) { clock.shutdown(); return; }
+    for (String step : steps) {
+        try { Core.microflowCall(step).execute(Core.createSystemContext()); }
+        catch (Throwable e) { log.error("The simulation step " + step + " failed; it is tried again in the next second.", e); }
+    }
+}, 1, 1, java.util.concurrent.TimeUnit.SECONDS);
+return true;
+$$;

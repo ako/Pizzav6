@@ -1,0 +1,118 @@
+mdl 1;
+
+/** Why a payment with a method and test card fails; empty when it succeeds. Nothing else decides the outcome (BR-PAY-04, US-112). */
+create or modify microflow Ordering.SUB_PaymentFailure("Method": Enumeration(Ordering.PaymentMethod), "TestCard": Enumeration(Ordering.TestCard)) returns Enumeration(Ordering.FailureCode) as $Failure
+folder 'Payment'
+begin
+  return if $Method != Ordering.PaymentMethod.CARD then empty
+    else if $TestCard = Ordering.TestCard.VISA_0002 then Ordering.FailureCode.DECLINED
+    else if $TestCard = Ordering.TestCard.VISA_9995 then Ordering.FailureCode.INSUFFICIENT_FUNDS
+    else if $TestCard = Ordering.TestCard.AMEX_0005 then Ordering.FailureCode.GATEWAY_TIMEOUT
+    else empty;
+end;
+
+create or modify microflow Ordering.SUB_FailureText("Failure": Enumeration(Ordering.FailureCode)) returns String as $Text
+folder 'Payment'
+begin
+  return if $Failure = Ordering.FailureCode.DECLINED then 'Card declined by issuer'
+    else if $Failure = Ordering.FailureCode.INSUFFICIENT_FUNDS then 'Insufficient funds'
+    else if $Failure = Ordering.FailureCode.GATEWAY_TIMEOUT then 'Payment gateway timed out'
+    else if $Failure = Ordering.FailureCode.VOIDED then 'Voided — order cancelled'
+    else '';
+end;
+
+/** What was paid with, e.g. Visa •••• 4242 or Apple Pay. */
+create or modify microflow Ordering.SUB_MethodLabel("Attempt": Ordering.PaymentAttempt) returns String as $Label
+folder 'Payment'
+begin
+  return if $Attempt = empty then '' else if $Attempt/Method = Ordering.PaymentMethod.CARD then getCaption($Attempt/TestCard) else getCaption($Attempt/Method);
+end;
+
+/** The last payment attempt of an order. */
+create or modify microflow Ordering.SUB_LastAttempt("Order": Ordering.Order) returns Ordering.PaymentAttempt as $Attempt
+folder 'Payment'
+begin
+  retrieve $Attempt from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order sort by AttemptNumber desc first;
+  return $Attempt;
+end;
+
+/** Place of a queued order in the kitchen: remakes first, then the longest waiting (BR-ORD-11, BR-SIM-16c). */
+create or modify microflow Ordering.SUB_QueuePosition("Order": Ordering.Order) returns Integer as $Position
+folder 'Status'
+begin
+  declare $Number Integer = 0;
+  declare $Found Boolean = false;
+  retrieve $Queue from Ordering.Order where Status = 'QUEUED' sort by IsPriority desc, QueuedAt asc, OrderNumber asc;
+  loop $Queued in $Queue
+  begin
+    if not($Found) then
+      set $Number = $Number + 1;
+      set $Found = $Queued = $Order;
+    end if;
+  end loop;
+  return $Number;
+end;
+
+/** Gives the money of a paid order back, always the whole amount (BR-ORD-10, BR-PRICE-14). Does nothing for an unpaid order. */
+create or modify microflow Ordering.SUB_Refund("Order": Ordering.Order)
+folder 'Payment'
+begin
+  if $Order/PaymentStatus != Ordering.PaymentStatus.PAID then
+    return;
+  end if;
+  retrieve $Paid from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order and Status = 'SUCCEEDED' first;
+  $Code = call java action Ordering.RandomText("Length" = 12, "Characters" = '0123456789abcdef');
+  change $Paid ("Status" = Ordering.AttemptStatus.REFUNDED, "RefundedAt" = [%CurrentDateTime%], "RefundId" = 'rfd_sim_' + $Code) commit;
+  change $Order ("PaymentStatus" = Ordering.PaymentStatus.REFUNDED) commit;
+end;
+
+/** Why an order in a status cannot be cancelled by the guest; empty when it can (BR-ORD-08). */
+create or modify microflow Ordering.SUB_RollbackRejection("Status": Enumeration(Ordering.OrderStatus)) returns String as $Reason
+folder 'Status'
+begin
+  return if $Status = Ordering.OrderStatus.PAYMENT_FAILED or $Status = Ordering.OrderStatus.QUEUED then ''
+    else if $Status = Ordering.OrderStatus.BAKING or $Status = Ordering.OrderStatus.QA_CHECK then 'ROLLBACK REJECTED — your order is already in the oven.'
+    else if $Status = Ordering.OrderStatus.READY_FOR_DISPATCH or $Status = Ordering.OrderStatus.READY_FOR_PICKUP then 'ROLLBACK REJECTED — your order is already packed.'
+    else if $Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then 'ROLLBACK REJECTED — your order is already on its way.'
+    else 'ROLLBACK REJECTED — this order can no longer be cancelled.';
+end;
+
+/** The guest cancels an order: before payment (T-06) or while it is queued, with a refund (T-09). Returns why not, or an empty text. */
+create or modify microflow Ordering.SUB_CancelByGuest("OrderNumber": Integer) returns String as $Rejection
+folder 'Status'
+begin
+  $Order = call java action Ordering.LockOrder("OrderNumber" = $OrderNumber);
+  if $Order = empty then
+    return 'ROLLBACK REJECTED — this order can no longer be cancelled.';
+  end if;
+  $Reason = call microflow Ordering.SUB_RollbackRejection("Status" = $Order/Status);
+  if $Reason != '' then
+    return $Reason;
+  end if;
+  declare $IsPaid Boolean = $Order/Status = Ordering.OrderStatus.QUEUED;
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.CANCELLED, "ActorType" = Ordering.ActorType.GUEST, "ActorName" = 'guest',
+    "Reason" = if $IsPaid then 'Cancelled by customer' else 'Cancelled by customer before payment');
+  call microflow Ordering.SUB_Refund("Order" = $Order);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.ERROR, "Tag" = 'ROLLBACK', "Message" = if $IsPaid then 'Order rolled back by customer. Refund issued.' else 'Order rolled back by customer before payment.');
+  return '';
+end;
+
+/** Starts the next attempt after a failed one: T-05. Returns why not, or an empty text (BR-ORD-05, BR-SIM-12). */
+create or modify microflow Ordering.SUB_RetryPayment("OrderNumber": Integer, "Method": Enumeration(Ordering.PaymentMethod), "TestCard": Enumeration(Ordering.TestCard), "ActorType": Enumeration(Ordering.ActorType), "ActorName": String) returns String as $Rejection
+folder 'Payment'
+begin
+  $Order = call java action Ordering.LockOrder("OrderNumber" = $OrderNumber);
+  if $Order = empty then
+    return 'This order no longer exists.';
+  elsif $Order/Status = Ordering.OrderStatus.PAYMENT_PENDING then
+    return 'A payment attempt is already processing.';
+  elsif $Order/Status != Ordering.OrderStatus.PAYMENT_FAILED then
+    return 'This order no longer waits for a payment.';
+  elsif $Method = empty or ($Method = Ordering.PaymentMethod.CARD and $TestCard = empty) then
+    return 'Choose a payment method.';
+  end if;
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ActorType" = $ActorType, "ActorName" = $ActorName, "Reason" = empty);
+  $Attempt = call microflow Ordering.SUB_StartAttempt("Order" = $Order, "Method" = $Method, "TestCard" = $TestCard);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'PAYMENT', "Message" = 'Retrying payment (attempt ' + toString($Attempt/AttemptNumber) + ' of 3)…');
+  return '';
+end;

@@ -236,3 +236,9 @@
     .page { padding-bottom: 120px; }
   }
 }
+// The bar fills by itself in the time the gateway needs; it stays full until the answer is there.
+.scr-07 .progress > i.paying { transition: none; width: 100%; animation: gp-pay linear both; }
+@keyframes gp-pay { from { width: 0; } to { width: 100%; } }
+// The text cursor after the last line of the confirmation log.
+.first-lines .log-line:last-child > span:last-child::after { content: ''; display: inline-block; width: 8px; height: 1.1em; background: var(--success-text); vertical-align: text-bottom; animation: blink 1s step-end infinite; }
+@media (prefers-reduced-motion: reduce) { .first-lines .log-line:last-child > span:last-child::after { animation: none; } }

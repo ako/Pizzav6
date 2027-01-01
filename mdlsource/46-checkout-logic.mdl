@@ -202,18 +202,6 @@ begin
   return $Execution;
 end;
 
-/** Lets the current session open an order. */
-create or modify microflow Storefront.SUB_GrantAccess("Order": Ordering.Order, "IsPlacedHere": Boolean)
-folder 'Session'
-begin
-  retrieve $Existing from Ordering.OrderAccess where Ordering.OrderAccess_Order = $Order and Ordering.OrderAccess_User = $currentUser first;
-  if $Existing != empty then
-    return;
-  end if;
-  $Access = create Ordering.OrderAccess ("GrantedAt" = [%CurrentDateTime%], "IsPlacedHere" = $IsPlacedHere, Ordering.OrderAccess_Order = $Order, Ordering.OrderAccess_User = $currentUser);
-  commit $Access;
-end;
-
 /** All fields with a data-f attribute as a JSON object. */
 create or modify javascript action Storefront.ReadFields() returns String platform Web as $$
 return JSON.stringify(Object.fromEntries([...document.querySelectorAll("[data-f]")].map(f => [f.dataset.f, f.value])));
@@ -324,7 +312,9 @@ begin
   call javascript action Storefront.EndTurn("Queue" = 'checkout');
   call javascript action Storefront.EndJob("Job" = 'execute');
   if $Execution/OrderNumber != empty then
-    show page Storefront.PaymentSheet("Execution" = $Execution);
+    $View = call microflow Storefront.DS_OrderByToken("Token" = $Execution/TrackingToken);
+    change $Form ("IsBusy" = false) refresh;
+    show page Storefront.PaymentSheet("View" = $View);
   elsif $Execution/Message != '' then
     call javascript action Storefront.ShowToast("Message" = $Execution/Message, "Kind" = $Execution/Kind, "LinkText" = $Execution/LinkText, "LinkSelector" = '[data-cart]');
   else

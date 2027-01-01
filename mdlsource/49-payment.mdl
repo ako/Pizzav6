@@ -1,0 +1,689 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.PaymentSheet FOLDER 'Checkout' (
+  Params: ($View: Storefront.OrderView),
+  Title: 'Payment',
+  Layout: Storefront.Popup
+) {
+  CONTAINER div269 (Class: 'scr-07') {
+    CONTAINER div1 (Class: 'scrim') {
+    }
+    DATAVIEW dvPay (DataSource: $View, Class: 'dc') {
+      CONTAINER div268 (Class: 'modal sheet') {
+        CONTAINER div54 (Class: 'dc hold', Visible: $currentObject/Sheet = 'PROCESSING' or $currentObject/Sheet = 'SUCCESS') {
+          CONTAINER div11 (Class: 'modal-head') {
+            HTMLELEMENT span5 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+              attribute at2 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c4 {
+                DYNAMICTEXT txt3 (Content: 'sync')
+              }
+            }
+            CONTAINER div9 (Style: 'flex:1') {
+              CONTAINER div7 (Class: 't-micro c-muted') {
+                DYNAMICTEXT txt6 (Content: 'PAYMENT_PROTOCOL · {1} · {2}', ContentParams: ({1} = Number, {2} = Hash))
+              }
+              DYNAMICTEXT txt8 (Content: 'Processing payment…', RenderMode: H2, Class: 't-h3')
+            }
+            DYNAMICTEXT txt10 (Content: 'SIMULATED', Class: 'chip tag-badge')
+          }
+          CONTAINER div38 (Class: 'modal-body') {
+            CONTAINER div24 (Class: 'between') {
+              CONTAINER div20 {
+                CONTAINER div17 (Class: 't-small c-secondary') {
+                  DYNAMICTEXT txt12 (Content: 'Charging ')
+                  HTMLELEMENT strong15 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container', Class: 'c-primary') {
+                    tagcontentcontainer c14 {
+                      DYNAMICTEXT txt13 (Content: '{1}', ContentParams: ({1} = Total))
+                    }
+                  }
+                  DYNAMICTEXT txt16 (Content: ' to {1}', ContentParams: ({1} = MethodLabel))
+                }
+                CONTAINER div19 (Class: 't-micro c-muted mt-8') {
+                  DYNAMICTEXT txt18 (Content: 'Attempt {1} of 3 · do not close this window', ContentParams: ({1} = AttemptNumber))
+                }
+              }
+              HTMLELEMENT div23 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = BarsHtml), Class: 'attempts') {
+                attribute at21 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''img''')
+                attribute at22 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Payment attempt {1} of 3', attributeValueTemplateParams: ({1} = AttemptNumber))
+              }
+            }
+            HTMLELEMENT div26 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = ProgressHtml), Class: 'progress orange mt-16') {
+              attribute at25 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            }
+            CONTAINER div37 (Class: 'term mt-16') {
+              CONTAINER div34 (Class: 'term-bar') {
+                HTMLELEMENT span32 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+                  attribute at27 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c31 {
+                    HTMLELEMENT i28 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i29 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i30 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                  }
+                }
+                DYNAMICTEXT txt33 (Content: 'bash — payment.log')
+              }
+              HTMLELEMENT div36 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml), Class: 'term-body') {
+                attribute at35 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+              }
+            }
+          }
+          CONTAINER div53 (Class: 'modal-foot') {
+            HTMLELEMENT button43 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost') {
+              attribute at39 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at40 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+              tagcontentcontainer c42 {
+                DYNAMICTEXT txt41 (Content: 'Cancel order')
+              }
+            }
+            HTMLELEMENT button52 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary') {
+              attribute at44 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at45 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+              tagcontentcontainer c51 {
+                HTMLELEMENT span49 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                  attribute at46 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c48 {
+                    DYNAMICTEXT txt47 (Content: 'hourglass_top')
+                  }
+                }
+                DYNAMICTEXT txt50 (Content: 'Processing…')
+              }
+            }
+          }
+        }
+        CONTAINER div221 (Class: 'dc', Visible: $currentObject/Sheet = 'FAILED') {
+          CONTAINER div74 (Class: 'modal-head') {
+            HTMLELEMENT span58 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-error') {
+              attribute at55 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c57 {
+                DYNAMICTEXT txt56 (Content: 'error')
+              }
+            }
+            CONTAINER div62 (Style: 'flex:1') {
+              CONTAINER div60 (Class: 't-micro c-muted') {
+                DYNAMICTEXT txt59 (Content: 'PAYMENT_PROTOCOL · {1} · {2}', ContentParams: ({1} = Number, {2} = Hash))
+              }
+              DYNAMICTEXT txt61 (Content: 'ERROR 402 // PAYMENT_FAILED', RenderMode: H2, Class: 't-h3')
+            }
+            DYNAMICTEXT txt63 (Content: 'SIMULATED', Class: 'chip tag-badge')
+            HTMLELEMENT button73 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn story-only') {
+              attribute at64 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at65 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close''')
+              attribute at66 (attributeName: 'data-escape', attributeValueType: 'expression', attributeValueExpression: '''''')
+              event ev67 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_LeaveSheet(View = $currentObject))
+              tagcontentcontainer c72 {
+                HTMLELEMENT span71 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at68 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c70 {
+                    DYNAMICTEXT txt69 (Content: 'close')
+                  }
+                }
+              }
+            }
+          }
+          CONTAINER div203 (Class: 'modal-body') {
+            HTMLELEMENT div86 (tagName: 'div', tagContentMode: 'container', Class: 'notice error') {
+              attribute at75 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+              tagcontentcontainer c85 {
+                HTMLELEMENT span79 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at76 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c78 {
+                    DYNAMICTEXT txt77 (Content: 'credit_card_off')
+                  }
+                }
+                CONTAINER div84 {
+                  HTMLELEMENT strong82 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                    tagcontentcontainer c81 {
+                      DYNAMICTEXT txt80 (Content: '{1}', ContentParams: ({1} = FailureText))
+                    }
+                  }
+                  DYNAMICTEXT txt83 (Content: '. Attempt {1} of 3 failed. Choose a payment method and retry, or cancel the order. Your manifest is unchanged.', ContentParams: ({1} = AttemptNumber))
+                }
+              }
+            }
+            CONTAINER div91 (Class: 'between mt-16') {
+              DYNAMICTEXT txt87 (Content: 'Attempt {1} of 3 failed · {2} · same total {3}', ContentParams: ({1} = AttemptNumber, {2} = AttemptsLeftText, {3} = Total), Class: 't-small c-secondary')
+              HTMLELEMENT div90 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = BarsHtml), Class: 'attempts') {
+                attribute at88 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''img''')
+                attribute at89 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Payment attempt {1} of 3', attributeValueTemplateParams: ({1} = AttemptNumber))
+              }
+            }
+            HTMLELEMENT div95 (tagName: 'div', tagContentMode: 'container', Class: 'field-label mt-16') {
+              attribute at92 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''m-l''')
+              tagcontentcontainer c94 {
+                DYNAMICTEXT txt93 (Content: 'Choose a payment method and retry')
+              }
+            }
+            HTMLELEMENT div190 (tagName: 'div', tagContentMode: 'container', Class: 'pay-opts mt-8') {
+              attribute at96 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
+              attribute at97 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''m-l''')
+              tagcontentcontainer c189 {
+                HTMLELEMENT button110 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at98 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at99 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at100 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''APPLE_PAY''')
+                  attribute at101 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''APPLE_PAY'' then ''true'' else ''false''')
+                  event ev102 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'APPLE_PAY'))
+                  tagcontentcontainer c109 {
+                    HTMLELEMENT span106 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at103 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c105 {
+                        DYNAMICTEXT txt104 (Content: 'phone_iphone')
+                      }
+                    }
+                    DYNAMICTEXT txt107 (Content: 'Apple Pay', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt108 (Content: 'Approves', Class: 'badge st-deployed')
+                  }
+                }
+                HTMLELEMENT button123 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at111 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at112 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at113 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''GOOGLE_PAY''')
+                  attribute at114 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''GOOGLE_PAY'' then ''true'' else ''false''')
+                  event ev115 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'GOOGLE_PAY'))
+                  tagcontentcontainer c122 {
+                    HTMLELEMENT span119 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at116 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c118 {
+                        DYNAMICTEXT txt117 (Content: 'account_balance_wallet')
+                      }
+                    }
+                    DYNAMICTEXT txt120 (Content: 'Google Pay', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt121 (Content: 'Approves', Class: 'badge st-deployed')
+                  }
+                }
+                HTMLELEMENT button136 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at124 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at125 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at126 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''VISA_4242''')
+                  attribute at127 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''VISA_4242'' then ''true'' else ''false''')
+                  event ev128 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'VISA_4242'))
+                  tagcontentcontainer c135 {
+                    HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at129 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c131 {
+                        DYNAMICTEXT txt130 (Content: 'credit_card')
+                      }
+                    }
+                    DYNAMICTEXT txt133 (Content: 'Visa •••• 4242', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt134 (Content: 'Approves', Class: 'badge st-deployed')
+                  }
+                }
+                HTMLELEMENT button149 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at137 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at138 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at139 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''MASTERCARD_4444''')
+                  attribute at140 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''MASTERCARD_4444'' then ''true'' else ''false''')
+                  event ev141 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'MASTERCARD_4444'))
+                  tagcontentcontainer c148 {
+                    HTMLELEMENT span145 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at142 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c144 {
+                        DYNAMICTEXT txt143 (Content: 'credit_card')
+                      }
+                    }
+                    DYNAMICTEXT txt146 (Content: 'Mastercard •••• 4444', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt147 (Content: 'Approves', Class: 'badge st-deployed')
+                  }
+                }
+                HTMLELEMENT button162 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at150 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at151 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at152 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''VISA_0002''')
+                  attribute at153 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''VISA_0002'' then ''true'' else ''false''')
+                  event ev154 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'VISA_0002'))
+                  tagcontentcontainer c161 {
+                    HTMLELEMENT span158 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at155 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c157 {
+                        DYNAMICTEXT txt156 (Content: 'credit_card')
+                      }
+                    }
+                    DYNAMICTEXT txt159 (Content: 'Visa •••• 0002', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt160 (Content: 'Declined', Class: 'badge st-failed')
+                  }
+                }
+                HTMLELEMENT button175 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at163 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at164 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at165 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''VISA_9995''')
+                  attribute at166 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''VISA_9995'' then ''true'' else ''false''')
+                  event ev167 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'VISA_9995'))
+                  tagcontentcontainer c174 {
+                    HTMLELEMENT span171 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at168 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c170 {
+                        DYNAMICTEXT txt169 (Content: 'credit_card')
+                      }
+                    }
+                    DYNAMICTEXT txt172 (Content: 'Visa •••• 9995', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt173 (Content: 'Insufficient funds', Class: 'badge st-failed')
+                  }
+                }
+                HTMLELEMENT button188 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                  attribute at176 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  attribute at177 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                  attribute at178 (attributeName: 'data-pay', attributeValueType: 'expression', attributeValueExpression: '''AMEX_0005''')
+                  attribute at179 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Choice = ''AMEX_0005'' then ''true'' else ''false''')
+                  event ev180 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ChoosePayment(View = $currentObject, Code = 'AMEX_0005'))
+                  tagcontentcontainer c187 {
+                    HTMLELEMENT span184 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                      attribute at181 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c183 {
+                        DYNAMICTEXT txt182 (Content: 'credit_card')
+                      }
+                    }
+                    DYNAMICTEXT txt185 (Content: 'Amex •••• 0005', Class: 'o-title', Style: 'flex:1')
+                    DYNAMICTEXT txt186 (Content: 'Gateway timeout', Class: 'badge st-failed')
+                  }
+                }
+              }
+            }
+            CONTAINER div201 (Class: 'term mt-16') {
+              CONTAINER div198 (Class: 'term-bar') {
+                HTMLELEMENT span196 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+                  attribute at191 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c195 {
+                    HTMLELEMENT i192 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i193 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i194 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                  }
+                }
+                DYNAMICTEXT txt197 (Content: 'bash — payment.log')
+              }
+              HTMLELEMENT div200 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml), Class: 'term-body') {
+                attribute at199 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+              }
+            }
+            DYNAMICTEXT txt202 (Content: 'Unpaid orders are rolled back automatically after 10 minutes. Your manifest is kept until payment succeeds.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8')
+          }
+          CONTAINER div220 (Class: 'modal-foot') {
+            HTMLELEMENT button209 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger') {
+              attribute at204 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at205 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+              event ev206 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'SHEET'))
+              tagcontentcontainer c208 {
+                DYNAMICTEXT txt207 (Content: 'Cancel order')
+              }
+            }
+            HTMLELEMENT button219 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary') {
+              attribute at210 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at211 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Retry payment {1}', attributeValueTemplateParams: ({1} = Total))
+              event ev212 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_RetryPayment(View = $currentObject))
+              tagcontentcontainer c218 {
+                HTMLELEMENT span216 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                  attribute at213 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c215 {
+                    DYNAMICTEXT txt214 (Content: 'replay')
+                  }
+                }
+                DYNAMICTEXT txt217 (Content: 'Retry payment')
+              }
+            }
+          }
+        }
+        CONTAINER div267 (Class: 'dc', Visible: $currentObject/Sheet = 'ROLLED_BACK') {
+          CONTAINER div231 (Class: 'modal-head') {
+            HTMLELEMENT span225 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-error') {
+              attribute at222 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c224 {
+                DYNAMICTEXT txt223 (Content: 'undo')
+              }
+            }
+            CONTAINER div229 (Style: 'flex:1') {
+              CONTAINER div227 (Class: 't-micro c-muted') {
+                DYNAMICTEXT txt226 (Content: 'PAYMENT_PROTOCOL · {1} · {2}', ContentParams: ({1} = Number, {2} = Hash))
+              }
+              DYNAMICTEXT txt228 (Content: '{1}', ContentParams: ({1} = RolledTitle), RenderMode: H2, Class: 't-h3')
+            }
+            DYNAMICTEXT txt230 (Content: 'SIMULATED', Class: 'chip tag-badge')
+          }
+          CONTAINER div255 (Class: 'modal-body') {
+            HTMLELEMENT div243 (tagName: 'div', tagContentMode: 'container', Class: 'notice error') {
+              attribute at232 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+              tagcontentcontainer c242 {
+                HTMLELEMENT span236 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at233 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c235 {
+                    DYNAMICTEXT txt234 (Content: 'block')
+                  }
+                }
+                CONTAINER div241 {
+                  HTMLELEMENT strong239 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                    tagcontentcontainer c238 {
+                      DYNAMICTEXT txt237 (Content: '{1}', ContentParams: ({1} = RolledLead))
+                    }
+                  }
+                  DYNAMICTEXT txt240 (Content: ' {1}', ContentParams: ({1} = RolledText))
+                }
+              }
+            }
+            CONTAINER div254 (Class: 'term mt-16') {
+              CONTAINER div251 (Class: 'term-bar') {
+                HTMLELEMENT span249 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+                  attribute at244 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c248 {
+                    HTMLELEMENT i245 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i246 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i247 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                  }
+                }
+                DYNAMICTEXT txt250 (Content: 'bash — payment.log')
+              }
+              HTMLELEMENT div253 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml), Class: 'term-body') {
+                attribute at252 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+              }
+            }
+          }
+          CONTAINER div266 (Class: 'modal-foot') {
+            HTMLELEMENT a260 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost') {
+              attribute at256 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = TrackingPath))
+              event ev257 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_LeaveSheet(View = $currentObject))
+              tagcontentcontainer c259 {
+                DYNAMICTEXT txt258 (Content: 'View order status')
+              }
+            }
+            HTMLELEMENT a265 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary') {
+              attribute at261 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+              event ev262 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_BackToCart)
+              tagcontentcontainer c264 {
+                DYNAMICTEXT txt263 (Content: 'Back to manifest')
+              }
+            }
+          }
+        }
+      }
+      LIVETIMER tmrPay (onStart: call nanoflow Storefront.NAV_SheetOpened, seconds: 1, onTick: call nanoflow Storefront.NAV_PollSheetPayment(View = $currentObject))
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.PaymentSheet TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.ConfirmCancel FOLDER 'Checkout' (
+  Params: ($View: Storefront.OrderView),
+  Title: 'Cancel order',
+  Layout: Storefront.Popup
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  DATAVIEW dvCancel (DataSource: $View, Class: 'dc') {
+    CONTAINER div23 (Class: 'modal dialog') {
+      CONTAINER div8 (Class: 'modal-head') {
+        HTMLELEMENT span6 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-error') {
+          attribute at3 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+          tagcontentcontainer c5 {
+            DYNAMICTEXT txt4 (Content: 'undo')
+          }
+        }
+        DYNAMICTEXT txt7 (Content: '{1}', ContentParams: ({1} = CancelTitle), RenderMode: H2, Class: 't-h3')
+      }
+      CONTAINER div10 (Class: 'modal-body t-small c-secondary') {
+        DYNAMICTEXT txt9 (Content: '{1}', ContentParams: ({1} = CancelText))
+      }
+      CONTAINER div22 (Class: 'modal-foot') {
+        HTMLELEMENT button15 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost') {
+          attribute at11 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+          event ev12 (eventName: 'onClick', eventAction: close page)
+          tagcontentcontainer c14 {
+            DYNAMICTEXT txt13 (Content: 'Keep order')
+          }
+        }
+        HTMLELEMENT button21 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger-strong') {
+          attribute at16 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+          attribute at17 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+          event ev18 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Yes)
+          tagcontentcontainer c20 {
+            DYNAMICTEXT txt19 (Content: '{1}', ContentParams: ({1} = CancelButton))
+          }
+        }
+      }
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.ConfirmCancel TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.OrderConfirmation FOLDER 'Checkout' (
+  Params: ($View: Storefront.OrderView),
+  Title: 'Order confirmed',
+  Layout: Storefront.Popup
+) {
+  CONTAINER div160 (Class: 'scr-08') {
+    CONTAINER div1 (Class: 'scrim', Style: 'background:rgba(0,0,0,.4)') {
+    }
+    DATAVIEW dvDone (DataSource: $View, Class: 'dc') {
+      CONTAINER div159 (Class: 'modal wide fullscreen-phone') {
+        CONTAINER div20 (Class: 'modal-head') {
+          HTMLELEMENT span7 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+            attribute at2 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c6 {
+              HTMLELEMENT i3 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+              HTMLELEMENT i4 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+              HTMLELEMENT i5 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+            }
+          }
+          DYNAMICTEXT txt8 (Content: 'tty: deploy-runner · mission-kitchen', Class: 't-small c-muted', Style: 'flex:1')
+          DYNAMICTEXT txt9 (Content: 'HTTP 200 OK', Class: 'badge st-deployed')
+          HTMLELEMENT button19 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn story-only') {
+            attribute at10 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at11 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close''')
+            attribute at12 (attributeName: 'data-escape', attributeValueType: 'expression', attributeValueExpression: '''''')
+            event ev13 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_LeaveSheet(View = $currentObject))
+            tagcontentcontainer c18 {
+              HTMLELEMENT span17 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at14 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c16 {
+                  DYNAMICTEXT txt15 (Content: 'close')
+                }
+              }
+            }
+          }
+        }
+        CONTAINER div138 (Class: 'modal-body stack-lg') {
+          CONTAINER div40 (Class: 'row', Style: 'gap:20px;flex-wrap:nowrap;align-items:flex-start') {
+            HTMLELEMENT div26 (tagName: 'div', tagContentMode: 'container', Class: 'ok-icon') {
+              attribute at21 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c25 {
+                HTMLELEMENT img24 (tagName: 'img') {
+                  attribute at22 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-mark.svg''')
+                  attribute at23 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+                }
+              }
+            }
+            CONTAINER div39 {
+              CONTAINER div30 (Class: 't-label c-green') {
+                HTMLELEMENT span28 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                  attribute at27 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+                DYNAMICTEXT txt29 (Content: ' DEPLOYMENT SUCCESSFUL // 200 OK')
+              }
+              DYNAMICTEXT txt31 (Content: 'Order placed and paid', RenderMode: H1, Class: 't-h1 mt-8')
+              HTMLELEMENT p38 (tagName: 'p', tagContentMode: 'container', Class: 't-body-long', Style: 'margin:8px 0 0') {
+                tagcontentcontainer c37 {
+                  DYNAMICTEXT txt32 (Content: 'The kitchen accepted your order. Position ')
+                  HTMLELEMENT strong35 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container', Class: 'c-primary') {
+                    tagcontentcontainer c34 {
+                      DYNAMICTEXT txt33 (Content: '{1}', ContentParams: ({1} = QueuePosition))
+                    }
+                  }
+                  DYNAMICTEXT txt36 (Content: ' in the build queue.')
+                }
+              }
+            }
+          }
+          CONTAINER div58 (Class: 'hashbox') {
+            HTMLELEMENT span44 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+              attribute at41 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c43 {
+                DYNAMICTEXT txt42 (Content: 'fingerprint')
+              }
+            }
+            DYNAMICTEXT txt45 (Content: 'DEPLOYMENT_HASH:', Class: 't-small c-secondary')
+            DYNAMICTEXT txt46 (Content: '{1}', ContentParams: ({1} = Hash), Class: 'c-green', Style: 'font-weight:700')
+            DYNAMICTEXT txt47 (Content: '· order {1}', ContentParams: ({1} = Number), Class: 't-small c-muted')
+            HTMLELEMENT button57 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm', Style: 'margin-left:auto') {
+              attribute at48 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at49 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Copy commit hash''')
+              event ev50 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Copy(Text = $currentObject/Hash))
+              tagcontentcontainer c56 {
+                HTMLELEMENT span54 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                  attribute at51 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c53 {
+                    DYNAMICTEXT txt52 (Content: 'content_copy')
+                  }
+                }
+                DYNAMICTEXT txt55 (Content: 'COPY HASH')
+              }
+            }
+          }
+          CONTAINER div94 (Class: 'tiles') {
+            CONTAINER div68 (Class: 'tile') {
+              CONTAINER div64 (Class: 'between') {
+                DYNAMICTEXT txt59 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsDelivery then 'ESTIMATED_DELIVERY' else 'READY_FOR_PICKUP'), Class: 't-label c-secondary')
+                HTMLELEMENT span63 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+                  attribute at60 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c62 {
+                    DYNAMICTEXT txt61 (Content: 'schedule')
+                  }
+                }
+              }
+              HTMLELEMENT div65 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: 'ETA {1}', tagContentHTMLParams: ({1} = EtaHtml), Class: 't-price-lg c-primary')
+              CONTAINER div67 (Class: 't-small c-muted') {
+                DYNAMICTEXT txt66 (Content: '{1}{2} · demo time', ContentParams: ({1} = if $currentObject/IsDelivery then 'Delivered at about ' else 'Ready at about ', {2} = EtaAt))
+              }
+            }
+            CONTAINER div79 (Class: 'tile') {
+              CONTAINER div74 (Class: 'between') {
+                DYNAMICTEXT txt69 (Content: 'HARDWARE_CLUSTER', Class: 't-label c-secondary')
+                HTMLELEMENT span73 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-orange') {
+                  attribute at70 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c72 {
+                    DYNAMICTEXT txt71 (Content: 'local_fire_department')
+                  }
+                }
+              }
+              CONTAINER div76 (Class: 't-h3') {
+                DYNAMICTEXT txt75 (Content: 'Oven assigned when baking starts')
+              }
+              CONTAINER div78 (Class: 't-small c-green') {
+                DYNAMICTEXT txt77 (Content: '● {1}', ContentParams: ({1} = KitchenText))
+              }
+            }
+            CONTAINER div93 (Class: 'tile') {
+              CONTAINER div85 (Class: 'between') {
+                DYNAMICTEXT txt80 (Content: 'TX_PROTOCOL', Class: 't-label c-secondary')
+                HTMLELEMENT span84 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-green') {
+                  attribute at81 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c83 {
+                    DYNAMICTEXT txt82 (Content: 'verified_user')
+                  }
+                }
+              }
+              CONTAINER div87 (Class: 't-h3 c-green') {
+                DYNAMICTEXT txt86 (Content: '{1}', ContentParams: ({1} = MethodLabel))
+              }
+              CONTAINER div90 (Class: 't-small') {
+                DYNAMICTEXT txt88 (Content: 'STATUS: ')
+                DYNAMICTEXT txt89 (Content: 'PAID // {1}', ContentParams: ({1} = Total), Class: 'c-green')
+              }
+              CONTAINER div92 (Class: 't-micro c-muted') {
+                DYNAMICTEXT txt91 (Content: 'TxID {1} (simulated)', ContentParams: ({1} = TransactionId))
+              }
+            }
+          }
+          CONTAINER div107 (Class: 'term') {
+            CONTAINER div105 (Class: 'term-bar') {
+              HTMLELEMENT span98 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm c-green') {
+                attribute at95 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c97 {
+                  DYNAMICTEXT txt96 (Content: 'terminal')
+                }
+              }
+              DYNAMICTEXT txt99 (Content: 'PIPELINE_STREAMS // STDOUT')
+              HTMLELEMENT span104 (tagName: 'span', tagContentMode: 'container', Class: 'c-green', Style: 'margin-left:auto') {
+                tagcontentcontainer c103 {
+                  HTMLELEMENT span101 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                    attribute at100 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  }
+                  DYNAMICTEXT txt102 (Content: ' LIVE')
+                }
+              }
+            }
+            HTMLELEMENT div106 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml), Class: 'term-body first-lines')
+          }
+          CONTAINER div137 (Class: 'panel panel-pad') {
+            CONTAINER div113 (Class: 'section-label') {
+              HTMLELEMENT span111 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at108 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c110 {
+                  DYNAMICTEXT txt109 (Content: 'link')
+                }
+              }
+              DYNAMICTEXT txt112 (Content: 'TRACKING_LINK')
+            }
+            HTMLELEMENT p120 (tagName: 'p', tagContentMode: 'container', Class: 't-small c-secondary', Style: 'margin-top:0') {
+              tagcontentcontainer c119 {
+                DYNAMICTEXT txt114 (Content: 'Save this link to follow your order. You can also find it with your order number and email: ')
+                HTMLELEMENT strong117 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                  tagcontentcontainer c116 {
+                    DYNAMICTEXT txt115 (Content: '{1}', ContentParams: ({1} = Number))
+                  }
+                }
+                DYNAMICTEXT txt118 (Content: ' and {1}.', ContentParams: ({1} = ContactEmail))
+              }
+            }
+            CONTAINER div135 (Class: 'row', Style: 'flex-wrap:nowrap') {
+              HTMLELEMENT input125 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input') {
+                attribute at121 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''track-link''')
+                attribute at122 (attributeName: 'readonly', attributeValueType: 'expression', attributeValueExpression: '''readonly''')
+                attribute at123 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = TrackingPath))
+                attribute at124 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Tracking link''')
+              }
+              HTMLELEMENT button134 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost') {
+                attribute at126 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at127 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Copy tracking link''')
+                event ev128 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_CopyLink)
+                tagcontentcontainer c133 {
+                  HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                    attribute at129 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c131 {
+                      DYNAMICTEXT txt130 (Content: 'content_copy')
+                    }
+                  }
+                }
+              }
+            }
+            DYNAMICTEXT txt136 (Content: 'We use your email only to let you look up this order. No emails are sent in this demo.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+          }
+        }
+        CONTAINER div158 (Class: 'modal-foot') {
+          HTMLELEMENT a147 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost') {
+            attribute at139 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = TrackingPath))
+            event ev140 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Receipt(View = $currentObject))
+            tagcontentcontainer c146 {
+              HTMLELEMENT span144 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at141 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c143 {
+                  DYNAMICTEXT txt142 (Content: 'receipt_long')
+                }
+              }
+              DYNAMICTEXT txt145 (Content: 'View receipt')
+            }
+          }
+          HTMLELEMENT a157 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary') {
+            attribute at148 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = TrackingPath))
+            attribute at149 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Track this order''')
+            event ev150 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_LeaveSheet(View = $currentObject))
+            tagcontentcontainer c156 {
+              HTMLELEMENT span154 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at151 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c153 {
+                  DYNAMICTEXT txt152 (Content: 'monitoring')
+                }
+              }
+              DYNAMICTEXT txt155 (Content: 'MONITOR PIPELINE →')
+            }
+          }
+        }
+      }
+      LIVETIMER tmrDone (onStart: call nanoflow Storefront.NAV_ConfirmationOpened, seconds: 5, onTick: call microflow Storefront.ACT_PollOrder(View = $currentObject))
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.OrderConfirmation TO Storefront.Guest;

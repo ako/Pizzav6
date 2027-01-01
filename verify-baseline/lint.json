@@ -263,6 +263,12 @@
       "message": "Module Ordering may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
     },
     {
+      "rule": "ARCH004",
+      "document": "Storefront",
+      "documentType": "module",
+      "message": "Module Storefront may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
+    {
       "rule": "CONV001",
       "document": "Catalog.Product",
       "documentType": "Entity",
@@ -755,6 +761,24 @@
       "message": "Attribute 'ItemInfo.Quantity' has default value '1'. Use a BCR_ microflow to set defaults instead."
     },
     {
+      "rule": "CONV002",
+      "document": "Storefront.OrderView",
+      "documentType": "Entity",
+      "message": "Attribute 'OrderView.AttemptNumber' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Storefront.OrderView",
+      "documentType": "Entity",
+      "message": "Attribute 'OrderView.ChoiceFor' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Storefront.OrderView",
+      "documentType": "Entity",
+      "message": "Attribute 'OrderView.OrderNumber' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
       "rule": "CONV003",
       "document": "Storefront.AllergenNotice",
       "documentType": "Page",
@@ -783,6 +807,12 @@
       "document": "Storefront.Configurator",
       "documentType": "Page",
       "message": "Page 'Configurator' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.ConfirmCancel",
+      "documentType": "Page",
+      "message": "Page 'ConfirmCancel' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
       "rule": "CONV003",
@@ -819,6 +849,12 @@
       "document": "Storefront.NotFound",
       "documentType": "Page",
       "message": "Page 'NotFound' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.OrderConfirmation",
+      "documentType": "Page",
+      "message": "Page 'OrderConfirmation' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
       "rule": "CONV003",
@@ -1142,7 +1178,7 @@
       "rule": "CONV009",
       "document": "Storefront.NAV_ExecuteOrder",
       "documentType": "Nanoflow",
-      "message": "Nanoflow 'NAV_ExecuteOrder' has 17 activities (convention max: 15). Split into sub-nanoflows."
+      "message": "Nanoflow 'NAV_ExecuteOrder' has 19 activities (convention max: 15). Split into sub-nanoflows."
     },
     {
       "rule": "CONV009",
@@ -1158,9 +1194,27 @@
     },
     {
       "rule": "CONV009",
+      "document": "Storefront.SUB_RefreshOrderView",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_RefreshOrderView' has 16 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Storefront.SUB_RefreshSheet",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshSheet' has 25 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickPayments",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickPayments' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickPayments",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickPayments' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1197,6 +1251,24 @@
       "document": "Storefront.ACT_ApplyCoupon",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_CancelOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_CancelOrder' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_CancelOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_CancelOrder' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_CancelOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_CancelOrder' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1789,6 +1861,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Ordering.SUB_Refund",
+      "documentId": "5f1f9ce0-db48-437d-85af-d8ed363b9d59",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_Refund' is captioned with its whole condition ($Order/PaymentStatus != Ordering.PaymentStatus.PAID). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Ordering.SUB_RemovedFromCodes",
       "documentId": "ec5b8215-2e9e-4eed-ba1b-1eb10d3b689a",
       "documentType": "microflow",
@@ -1800,6 +1879,27 @@
       "documentId": "e385d01b-2897-42c9-af56-8e2b774daca6",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_ReplaceLine' is captioned with its whole condition ($Count - $Line/Quantity - (if $IsOther then $Same/Quantity else 0) + $Quantity \u003e $Store/MaxItemsPerOrder). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_RetryPayment",
+      "documentId": "dcb3ab25-c0ec-49bb-85f7-7b5d9bc4e4eb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_RetryPayment' is captioned with its whole condition ($Method = empty or ($Method = Ordering.PaymentMethod.CARD and $TestCard = empty)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_RetryPayment",
+      "documentId": "dcb3ab25-c0ec-49bb-85f7-7b5d9bc4e4eb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_RetryPayment' is captioned with its whole condition ($Order/Status != Ordering.OrderStatus.PAYMENT_FAILED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_RetryPayment",
+      "documentId": "dcb3ab25-c0ec-49bb-85f7-7b5d9bc4e4eb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_RetryPayment' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.PAYMENT_PENDING). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1821,6 +1921,62 @@
       "documentId": "fa1bfce4-56bc-4862-9db3-a013314eb8ed",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_UnitPrice' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvancePayment",
+      "documentId": "dfd66b36-e292-4f8a-971e-793e5882f1d6",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvancePayment' is captioned with its whole condition ($Order = empty or $Order/Status != $Expected). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AnswerPayment",
+      "documentId": "617e3e31-e333-4058-914e-eee5b4937a93",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AnswerPayment' is captioned with its whole condition ($Attempt = empty or $Attempt/Status != Ordering.AttemptStatus.PROCESSING). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_CourierSeconds",
+      "documentId": "63ca18af-92cb-4b6a-89cc-ca553cadc5f4",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_CourierSeconds' is captioned with its whole condition ($Courier/Status != Ordering.CourierStatus.TO_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_EtaSeconds",
+      "documentId": "d53136d0-856b-453d-8ed9-33897ad7c5b9",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_EtaSeconds' is captioned with its whole condition ($Order/OrderType = Ordering.OrderType.PICKUP). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_EtaSeconds",
+      "documentId": "d53136d0-856b-453d-8ed9-33897ad7c5b9",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_EtaSeconds' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_OvenWait",
+      "documentId": "9829a124-8480-432a-bdec-7e3866b60300",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_OvenWait' is captioned with its whole condition ($Busy = 0 or $Busy \u003c $Slots). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_PaymentFailed",
+      "documentId": "f7946dc6-d481-460c-8391-cf2e0d4e3145",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_PaymentFailed' is captioned with its whole condition ($Attempt/AttemptNumber \u003e= $Store/MaxPaymentAttempts). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_ReadySeconds",
+      "documentId": "f53259d7-fd80-4122-a878-36156f66fa85",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_ReadySeconds' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.QUEUED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1880,6 +2036,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.DS_OrderByToken",
+      "documentId": "47592d04-073b-470c-b130-14e5ef4937a3",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.DS_OrderByToken' is captioned with its whole condition ($Token = empty or length($Token) != 32). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_ChooseSize",
       "documentId": "c2b43878-1455-4b9f-866f-0cf1043b9006",
       "documentType": "microflow",
@@ -1908,6 +2071,20 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshPayment",
+      "documentId": "6b369456-7cb8-4360-aca0-f8b5165f249e",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshPayment' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.PAYMENT_FAILED and $View/ChoiceFor != $Attempt/AttemptNumber). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshPayment",
+      "documentId": "6b369456-7cb8-4360-aca0-f8b5165f249e",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshPayment' is captioned with its whole condition ($View/AttemptNumber != $Attempt/AttemptNumber). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_RefreshSheet",
       "documentId": "e6e674e6-113a-44a7-8ff7-300635d6d01f",
       "documentType": "microflow",
@@ -1929,6 +2106,13 @@
     },
     {
       "rule": "CONV013",
+      "document": "Ordering.SUB_CancelByGuest",
+      "documentId": "53945b31-4ac4-44aa-9ad8-013fde2af1be",
+      "documentType": "microflow",
+      "message": "Java action call in 'Ordering.SUB_CancelByGuest' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
       "document": "Ordering.SUB_CreateOrder",
       "documentId": "c2fc846d-a49b-4a0d-82c1-c898f3960288",
       "documentType": "microflow",
@@ -1940,6 +2124,41 @@
       "documentId": "c2fc846d-a49b-4a0d-82c1-c898f3960288",
       "documentType": "microflow",
       "message": "Java action call in 'Ordering.SUB_CreateOrder' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Ordering.SUB_Refund",
+      "documentId": "5f1f9ce0-db48-437d-85af-d8ed363b9d59",
+      "documentType": "microflow",
+      "message": "Java action call in 'Ordering.SUB_Refund' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Ordering.SUB_RetryPayment",
+      "documentId": "dcb3ab25-c0ec-49bb-85f7-7b5d9bc4e4eb",
+      "documentType": "microflow",
+      "message": "Java action call in 'Ordering.SUB_RetryPayment' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.ASU_Start",
+      "documentId": "39a03b51-7d19-4b77-96d1-ae620b834ae2",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.ASU_Start' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_AdvancePayment",
+      "documentId": "dfd66b36-e292-4f8a-971e-793e5882f1d6",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_AdvancePayment' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_PaymentSucceeded",
+      "documentId": "8fb08a9d-e40d-4d40-8552-ac4d3f536fbf",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_PaymentSucceeded' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -1968,6 +2187,20 @@
       "documentId": "576f559f-cb30-4912-bb95-0801fa20e83e",
       "documentType": "microflow",
       "message": "Java action call in 'Storefront.SUB_GetCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.SUB_RefreshEta",
+      "documentId": "37e4bd37-11d5-42db-a21e-86a6924ddf22",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_RefreshEta' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.SUB_RefreshOrderView",
+      "documentId": "0d66bc1d-0598-4227-b5e1-ac2ed2291aa7",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_RefreshOrderView' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -2013,6 +2246,13 @@
     },
     {
       "rule": "CONV021",
+      "document": "Simulation.SUB_AddEvent",
+      "documentId": "119c6a38-bd6a-4c51-baab-9383b0cbceea",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_AddEvent' creates $Event and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
       "document": "Simulation.SUB_GetSettings",
       "documentId": "037db303-20d2-4c2a-83c5-f7af92aeb794",
       "documentType": "microflow",
@@ -2050,6 +2290,18 @@
       "document": "Storefront.NAV_ApplyCoupon",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_ApplyCoupon' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_AskCancel",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_AskCancel' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_BackToCart",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_BackToCart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -2101,6 +2353,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ChoosePayment",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ChoosePayment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_ClearCart",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_ClearCart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2116,6 +2374,24 @@
       "document": "Storefront.NAV_Configure",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Configure' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ConfirmationOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ConfirmationOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Copy",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Copy' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CopyLink",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CopyLink' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -2161,6 +2437,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_LeaveSheet",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_LeaveSheet' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Menu",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Menu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2203,6 +2485,24 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PollSheetPayment",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PollSheetPayment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PollTracking",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PollTracking' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Receipt",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Receipt' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_RemoveCoupon",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_RemoveCoupon' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2215,9 +2515,21 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_RetryPayment",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_RetryPayment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_SearchMenu",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_SearchMenu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_SheetOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_SheetOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -2248,6 +2560,12 @@
       "document": "Storefront.NAV_UpdateCheckout",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_UpdateCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Yes",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Yes' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "DESIGN001",
@@ -2347,9 +2665,21 @@
     },
     {
       "rule": "DESIGN001",
+      "document": "Storefront.OrderView",
+      "documentType": "Entity",
+      "message": "Entity 'OrderView' has 38 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
       "document": "Storefront.SheetLine",
       "documentType": "Entity",
       "message": "Entity 'SheetLine' has 19 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN002",
+      "document": "Storefront.OrderConfirmation",
+      "documentType": "page",
+      "message": "Widget div1 on Storefront.OrderConfirmation has a literal colour in its style: background: rgba(0,0,0,.4)"
     },
     {
       "rule": "MDL-FLOW01",
@@ -2434,6 +2764,13 @@
       "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
       "documentType": "page",
       "message": "CONTAINER 'div274' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.OrderConfirmation",
+      "documentId": "8705cd14-3256-4b58-89a4-75c3b60861aa",
+      "documentType": "page",
+      "message": "CONTAINER 'div1' in Storefront.OrderConfirmation is empty — valid and it renders, but probably unintended"
     },
     {
       "rule": "MPR006",
@@ -2630,9 +2967,27 @@
     },
     {
       "rule": "MPR019",
+      "document": "Ordering.OrderLogEntry",
+      "documentType": "entity",
+      "message": "'Ordering.OrderLogEntry.IsCustomerVisible' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_LogHtml) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.OrderLogEntry",
+      "documentType": "entity",
+      "message": "'Ordering.OrderLogEntry.Tag' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_QueuedAtPosition) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
       "document": "Ordering.Oven",
       "documentType": "entity",
-      "message": "'Ordering.Oven.Status' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+      "message": "'Ordering.Oven.Status' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_KitchenText) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.PaymentAttempt",
+      "documentType": "entity",
+      "message": "'Ordering.PaymentAttempt.Status' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_Refund) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "PERF002",
@@ -2643,10 +2998,24 @@
     },
     {
       "rule": "PERF003",
+      "document": "Ordering.SUB_QueuePosition",
+      "documentId": "0bb248d0-d8f2-4926-8dcf-cb957bfb101b",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_QueuePosition' loads every Ordering.Order of $Queue from the database only to add up $Number in a loop."
+    },
+    {
+      "rule": "PERF003",
       "document": "Storefront.DS_MenuTabs",
       "documentId": "02b08433-5e26-43e2-b1ca-f33cc50ac6e7",
       "documentType": "microflow",
       "message": "Microflow 'Storefront.DS_MenuTabs' retrieves $Products (Catalog.Product) from the database and aggregates it inside the loop over $Categories: one query per item."
+    },
+    {
+      "rule": "PERF003",
+      "document": "Storefront.SUB_BarsHtml",
+      "documentId": "38ea3ecc-60e0-4ff0-a754-32574df4990c",
+      "documentType": "microflow",
+      "message": "Microflow 'Storefront.SUB_BarsHtml' loads every Ordering.PaymentAttempt of $Attempts from the database only to add up $Number in a loop."
     },
     {
       "rule": "QUAL002",
@@ -2956,9 +3325,21 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.ConfirmCancel",
+      "documentType": "Page",
+      "message": "Page 'ConfirmCancel' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.ConfirmClear",
       "documentType": "Page",
       "message": "Page 'ConfirmClear' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.CopyText",
+      "documentType": "JavaScriptAction",
+      "message": "JavaScript action 'CopyText' has no documentation."
     },
     {
       "rule": "QUAL002",
@@ -3019,6 +3400,12 @@
       "document": "Storefront.NotFound",
       "documentType": "Page",
       "message": "Page 'NotFound' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.OrderConfirmation",
+      "documentType": "Page",
+      "message": "Page 'OrderConfirmation' has no documentation."
     },
     {
       "rule": "QUAL002",
@@ -3121,12 +3508,6 @@
       "document": "Storefront.SUB_RefreshCheckout",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshCheckout' has 28 activities (max: 25). Consider splitting into smaller microflows."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Ordering.LockOrder",
-      "documentType": "Java action",
-      "message": "Java action 'LockOrder' is not called from anywhere in the model."
     },
     {
       "rule": "SEC001",
