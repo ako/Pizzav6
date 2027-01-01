@@ -262,3 +262,15 @@
 }
 
 @media print { .skip-link { display: none !important; } }
+
+// EP-15: lost connection, waiting for the server. The dialogs of Mendix never show: guard.js replaces them.
+.mx-dialog-error, .mx-dialog-info { display: none !important; }
+.hidden { display: none !important; }
+.connection:not(:empty) { position: sticky; top: var(--banner-h); z-index: 105; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 6px var(--margin); background: var(--surface-high); border-bottom: 1px solid var(--error); color: var(--error-text); font-size: 12px; }
+.app-root:has(.connection:not(:empty)) .app-header { top: calc(var(--banner-h) + 32px); }
+// The form summary leads to its fields (BR-ERR-05); it looks like the plain text of the prototype.
+.notice .to-field { color: inherit; }
+.notice .to-field + .to-field::before { content: " · "; }
+.net-busy { position: fixed; z-index: 520; left: 50%; bottom: 72px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--surface-high); border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text-secondary); font-size: 12px; }
+.net-busy .spin { width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: gp-spin 0.8s linear infinite; }
+@keyframes gp-spin { to { transform: rotate(360deg); } }

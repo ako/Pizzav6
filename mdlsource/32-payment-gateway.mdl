@@ -46,6 +46,7 @@ begin
   retrieve $Cart from $Order/Ordering.Order_Cart;
   if $Cart != empty then
     call microflow Ordering.SUB_ClearCart("Cart" = $Cart);
+    call microflow Ordering.SUB_ForgetDetails("Cart" = $Cart);
   end if;
 end;
 

@@ -27,24 +27,6 @@ export async function MarkCurrentPage(navKey) {
 	};
 	window.gitPizzaNav = navKey;
 	if (!window.gitPizzaNavObserver) {
-	    // Mendix focuses the first link of a new page. Start at the top instead, so that the skip link shows only after Tab.
-	    let tab = 0;
-	    document.body.tabIndex = -1;
-	    document.addEventListener("keydown", e => { if (e.key === "Tab") tab = Date.now(); }, true);
-	    const skip = () => {
-	        const focused = document.activeElement;
-	        if (focused && focused.classList.contains("skip-link") && Date.now() - tab > 500) document.body.focus({ preventScroll: true });
-	    };
-	    document.addEventListener("focusin", skip);
-	    skip();
-	    // Mendix puts the application title before every page title; the pages carry their full title themselves.
-	    const title = document.querySelector("title");
-	    const clean = () => {
-	        const full = document.title.replace(/^Git Pizza MxDev - /, "");
-	        if (full !== document.title) document.title = full;
-	    };
-	    new MutationObserver(clean).observe(title, { childList: true });
-	    clean();
 	    window.gitPizzaNavObserver = new MutationObserver(mark);
 	    window.gitPizzaNavObserver.observe(document.body, { childList: true, subtree: true });
 	}

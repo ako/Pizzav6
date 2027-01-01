@@ -28,7 +28,7 @@ test('US-041 main: opens with the pizza as listed on the menu', async ({ page })
 
 test('US-041 error: a link to an unknown product shows the 404 screen', async ({ page }) => {
   await open(page, '/p/configure/PZ-99/new');
-  await expect(page.getByRole('heading', { name: '404: Slice Not Found' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /ERROR 404/ })).toBeVisible();
 });
 
 test('US-042 main: size changes the price of the pizza and its extras', async ({ page }) => {

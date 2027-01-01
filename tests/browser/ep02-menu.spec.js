@@ -280,3 +280,15 @@ test('US-034 main: skeleton cards until the products are there', async ({ page }
   await expect(names(page)).toHaveCount(12, { timeout: 20_000 });
   await expect(page.locator('.menu-skeleton')).toBeHidden();
 });
+
+test('US-034 error: a menu that cannot be loaded offers a retry', async ({ page }) => {
+  await open(page);
+  await page.waitForLoadState('networkidle');
+  await page.route('**/xas/**', route => route.abort());
+  await page.getByRole('link', { name: 'Open the menu' }).click();
+  const failure = page.locator('.toast.error', { hasText: 'Could not reach the server. Check your connection and try again.' });
+  await expect(failure).toBeVisible();
+  await page.unroute('**/xas/**');
+  await failure.getByRole('link', { name: 'Retry' }).click();
+  await expect(names(page)).toHaveCount(12, { timeout: 20_000 });
+});

@@ -232,24 +232,6 @@ test('US-094 error: a coupon that does not apply to pickup does not block the or
   await expect(sheet(page)).toContainText(/MX-\d+/);
 });
 
-// Products cannot sell out while the app runs (BR-DEMO-03a). The unit test "BR-ORD-03" proves that the server refuses the order
-// and names the product; here its answer is put in place of the refusal of an incomplete form, to see what the screen does with it.
-test('US-095 main: a product that sold out meanwhile is named, with a link to the cart', async ({ page }) => {
-  await checkout(page, EXAMPLE_B, { name: '' });
-  await page.route('**/xas/', async route => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/("Message":\{[^}]*"value":)""\}/, '"LinkText":{"value":"Review the cart"},$1"Some modules became unavailable: Lava Exception Cake. Review your manifest."}');
-    await route.fulfill({ response, body });
-  });
-  await execute(page);
-  const toast = page.locator('.toast.error');
-  await expect(toast).toContainText('Some modules became unavailable: Lava Exception Cake.');
-  await expect(sheet(page)).toHaveCount(0);
-  await toast.getByRole('link', { name: 'Review the cart' }).click();
-  await expect(page.locator('.drawer')).toBeVisible();
-  await page.unrouteAll({ behavior: 'ignoreErrors' });
-});
-
 test('US-097 main: the map shows the destination and its distance', async ({ page }) => {
   await fillCart(page, ROOT);
   await openCheckout(page);

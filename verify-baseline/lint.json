@@ -893,6 +893,12 @@
       "message": "Page 'Receipt' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
+      "rule": "CONV003",
+      "document": "Storefront.UnexpectedError",
+      "documentType": "Page",
+      "message": "Page 'UnexpectedError' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
       "rule": "CONV004",
       "document": "Catalog.OptionGroup",
       "documentType": "Enumeration",
@@ -1839,6 +1845,36 @@
       "document": "Storefront.ACT_RemoveLine",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ReportIncident' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ReportIncident' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ReportIncident' contains 'JavaActionCallAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ReportIncident' contains 'JavaActionCallAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ReportIncident' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -2822,6 +2858,20 @@
     },
     {
       "rule": "CONV013",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentId": "1048671f-3fdc-4a95-9579-5c318b7f301b",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.ACT_ReportIncident' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.ACT_ReportIncident",
+      "documentId": "1048671f-3fdc-4a95-9579-5c318b7f301b",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.ACT_ReportIncident' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
       "document": "Storefront.ACT_RetryPayment",
       "documentId": "3fa87977-bb45-40d8-9cfd-b25fabec2712",
       "documentType": "microflow",
@@ -3123,6 +3173,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ErrorOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ErrorOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_ExecuteOrder",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_ExecuteOrder' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -3273,6 +3329,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Retry",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Retry' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_RetryPayment",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_RetryPayment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -3303,9 +3365,21 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ToField",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ToField' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Track",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Track' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_TrackFromError",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_TrackFromError' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -3431,7 +3505,7 @@
       "rule": "DESIGN001",
       "document": "Storefront.GuestSession",
       "documentType": "Entity",
-      "message": "Entity 'GuestSession' has 14 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'GuestSession' has 15 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -4192,6 +4266,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.Bare",
+      "documentType": "Layout",
+      "message": "Layout 'Bare' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.Cart",
       "documentType": "Page",
       "message": "Page 'Cart' has no documentation."
@@ -4372,6 +4452,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.UnexpectedError",
+      "documentType": "Page",
+      "message": "Page 'UnexpectedError' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.Wait",
       "documentType": "JavaScriptAction",
       "message": "JavaScript action 'Wait' has no documentation."
@@ -4411,6 +4497,12 @@
       "document": "Simulation.NextResetAt",
       "documentType": "Java action",
       "message": "Java action 'NextResetAt' is not called from anywhere in the model."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Storefront.UnexpectedError",
+      "documentType": "Page",
+      "message": "Page 'UnexpectedError' is not shown from any microflow."
     },
     {
       "rule": "SEC001",

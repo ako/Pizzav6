@@ -5,7 +5,7 @@ CREATE OR MODIFY PAGE Storefront.Checkout FOLDER 'Checkout' (
   Url: 'checkout',
   Class: 'scr-06'
 ) {
-  CONTAINER div732 (Class: 'page') {
+  CONTAINER div778 (Class: 'page') {
     DATAVIEW dvForm (DataSource: microflow Storefront.DS_Checkout, Class: 'dc') {
       CONTAINER div16 (Class: 'panel panel-pad', Style: 'max-width:560px;margin:40px auto;text-align:center', Visible: $currentObject/IsEmpty) {
         HTMLELEMENT span4 (tagName: 'span', tagContentMode: 'container', Class: 'ms xl c-warn') {
@@ -30,1006 +30,1070 @@ CREATE OR MODIFY PAGE Storefront.Checkout FOLDER 'Checkout' (
           }
         }
       }
-      CONTAINER div731 (Class: 'dc', Visible: not($currentObject/IsEmpty)) {
+      CONTAINER div777 (Class: 'dc', Visible: not($currentObject/IsEmpty)) {
         CONTAINER div18 (Class: 't-micro c-muted') {
           DYNAMICTEXT txt17 (Content: 'src/pizza-mxdev/checkout_config.json')
         }
         DYNAMICTEXT txt19 (Content: '{1}', ContentParams: ({1} = 'checkout_config.json'), RenderMode: H1, Class: 't-display c-primary mt-8', Style: 'font-size:clamp(28px,5vw,48px)')
         DYNAMICTEXT txt20 (Content: 'Configure your deployment parameters, then execute the order. Payment, kitchen and delivery are simulated.', RenderMode: Paragraph, Class: 't-body-long', Style: 'max-width:720px;margin:12px 0 0')
-        HTMLELEMENT div32 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/ShowErrors and $currentObject/ErrorCount > 1) {
+        HTMLELEMENT div77 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/ShowErrors and $currentObject/ErrorCount > 1) {
           attribute at21 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
-          tagcontentcontainer c31 {
+          tagcontentcontainer c76 {
             HTMLELEMENT span25 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
               attribute at22 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
               tagcontentcontainer c24 {
                 DYNAMICTEXT txt23 (Content: 'error')
               }
             }
-            CONTAINER div30 {
+            CONTAINER div75 {
               HTMLELEMENT strong28 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
                 tagcontentcontainer c27 {
                   DYNAMICTEXT txt26 (Content: 'Lint failed: {1} env variables need attention.', ContentParams: ({1} = ErrorCount))
                 }
               }
-              DYNAMICTEXT txt29 (Content: ' {1}', ContentParams: ({1} = AllMessages))
+              DYNAMICTEXT txt29 (Content: ' ')
+              HTMLELEMENT a34 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrLine1 != '') {
+                attribute at30 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-line1''')
+                event ev31 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-line1'))
+                tagcontentcontainer c33 {
+                  DYNAMICTEXT txt32 (Content: '{1}', ContentParams: ({1} = ErrLine1))
+                }
+              }
+              HTMLELEMENT a39 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrCity != '') {
+                attribute at35 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-city''')
+                event ev36 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-city'))
+                tagcontentcontainer c38 {
+                  DYNAMICTEXT txt37 (Content: '{1}', ContentParams: ({1} = ErrCity))
+                }
+              }
+              HTMLELEMENT a44 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrState != '') {
+                attribute at40 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-state''')
+                event ev41 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-state'))
+                tagcontentcontainer c43 {
+                  DYNAMICTEXT txt42 (Content: '{1}', ContentParams: ({1} = ErrState))
+                }
+              }
+              HTMLELEMENT a49 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrZip != '') {
+                attribute at45 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-zip''')
+                event ev46 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-zip'))
+                tagcontentcontainer c48 {
+                  DYNAMICTEXT txt47 (Content: '{1}', ContentParams: ({1} = ErrZip))
+                }
+              }
+              HTMLELEMENT a54 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrZone != '') {
+                attribute at50 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-zip''')
+                event ev51 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-zip'))
+                tagcontentcontainer c53 {
+                  DYNAMICTEXT txt52 (Content: '{1}', ContentParams: ({1} = ErrZone))
+                }
+              }
+              HTMLELEMENT a59 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrName != '') {
+                attribute at55 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-name''')
+                event ev56 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-name'))
+                tagcontentcontainer c58 {
+                  DYNAMICTEXT txt57 (Content: '{1}', ContentParams: ({1} = ErrName))
+                }
+              }
+              HTMLELEMENT a64 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrEmail != '') {
+                attribute at60 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-email''')
+                event ev61 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-email'))
+                tagcontentcontainer c63 {
+                  DYNAMICTEXT txt62 (Content: '{1}', ContentParams: ({1} = ErrEmail))
+                }
+              }
+              HTMLELEMENT a69 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrPhone != '') {
+                attribute at65 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#f-phone''')
+                event ev66 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'f-phone'))
+                tagcontentcontainer c68 {
+                  DYNAMICTEXT txt67 (Content: '{1}', ContentParams: ({1} = ErrPhone))
+                }
+              }
+              HTMLELEMENT a74 (tagName: 'a', tagContentMode: 'container', Class: 'to-field', Visible: $currentObject/ErrPayment != '') {
+                attribute at70 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#payment''')
+                event ev71 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ToField(FieldId = 'payment'))
+                tagcontentcontainer c73 {
+                  DYNAMICTEXT txt72 (Content: '{1}', ContentParams: ({1} = ErrPayment))
+                }
+              }
             }
           }
         }
-        CONTAINER div45 (Class: 'notice error mt-16', Visible: $currentObject/HasUnavailable) {
-          HTMLELEMENT span36 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-            attribute at33 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-            tagcontentcontainer c35 {
-              DYNAMICTEXT txt34 (Content: 'block')
+        CONTAINER div90 (Class: 'notice error mt-16', Visible: $currentObject/HasUnavailable) {
+          HTMLELEMENT span81 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+            attribute at78 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c80 {
+              DYNAMICTEXT txt79 (Content: 'block')
             }
           }
-          CONTAINER div44 {
-            DYNAMICTEXT txt37 (Content: 'Some items in your manifest are no longer available. ')
-            HTMLELEMENT a42 (tagName: 'a', tagContentMode: 'container') {
-              attribute at38 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
-              event ev39 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
-              tagcontentcontainer c41 {
-                DYNAMICTEXT txt40 (Content: 'Review the cart')
+          CONTAINER div89 {
+            DYNAMICTEXT txt82 (Content: 'Some items in your manifest are no longer available. ')
+            HTMLELEMENT a87 (tagName: 'a', tagContentMode: 'container') {
+              attribute at83 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+              event ev84 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
+              tagcontentcontainer c86 {
+                DYNAMICTEXT txt85 (Content: 'Review the cart')
               }
             }
-            DYNAMICTEXT txt43 (Content: ' to continue.')
+            DYNAMICTEXT txt88 (Content: ' to continue.')
           }
         }
-        CONTAINER div709 (Class: 'co') {
-          CONTAINER div603 (Class: 'stack-lg') {
-            CONTAINER section83 (Class: 'panel panel-pad', RenderMode: Section) {
-              HTMLELEMENT h252 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'text-transform:none;font-size:14px') {
-                tagcontentcontainer c51 {
-                  DYNAMICTEXT txt46 (Content: 'const', Class: 'k')
-                  DYNAMICTEXT txt47 (Content: ' method ')
-                  DYNAMICTEXT txt48 (Content: '=', Class: 'p')
-                  DYNAMICTEXT txt49 (Content: '''{1}''', ContentParams: ({1} = MethodName), Class: 's')
-                  DYNAMICTEXT txt50 (Content: ';', Class: 'p')
+        CONTAINER div755 (Class: 'co') {
+          CONTAINER div649 (Class: 'stack-lg') {
+            CONTAINER section128 (Class: 'panel panel-pad', RenderMode: Section) {
+              HTMLELEMENT h297 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'text-transform:none;font-size:14px') {
+                tagcontentcontainer c96 {
+                  DYNAMICTEXT txt91 (Content: 'const', Class: 'k')
+                  DYNAMICTEXT txt92 (Content: ' method ')
+                  DYNAMICTEXT txt93 (Content: '=', Class: 'p')
+                  DYNAMICTEXT txt94 (Content: '''{1}''', ContentParams: ({1} = MethodName), Class: 's')
+                  DYNAMICTEXT txt95 (Content: ';', Class: 'p')
                 }
               }
-              HTMLELEMENT div82 (tagName: 'div', tagContentMode: 'container', Class: 'method') {
-                attribute at53 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
-                attribute at54 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order type''')
-                tagcontentcontainer c81 {
-                  HTMLELEMENT button67 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at55 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at56 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at57 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/IsDelivery then ''true'' else ''false''')
-                    attribute at58 (attributeName: 'data-type', attributeValueType: 'expression', attributeValueExpression: '''DELIVERY''')
-                    event ev59 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'DELIVERY'))
-                    tagcontentcontainer c66 {
-                      HTMLELEMENT span63 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                        attribute at60 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c62 {
-                          DYNAMICTEXT txt61 (Content: 'local_shipping')
+              HTMLELEMENT div127 (tagName: 'div', tagContentMode: 'container', Class: 'method') {
+                attribute at98 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
+                attribute at99 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order type''')
+                tagcontentcontainer c126 {
+                  HTMLELEMENT button112 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at100 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at101 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at102 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/IsDelivery then ''true'' else ''false''')
+                    attribute at103 (attributeName: 'data-type', attributeValueType: 'expression', attributeValueExpression: '''DELIVERY''')
+                    event ev104 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'DELIVERY'))
+                    tagcontentcontainer c111 {
+                      HTMLELEMENT span108 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                        attribute at105 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c107 {
+                          DYNAMICTEXT txt106 (Content: 'local_shipping')
                         }
                       }
-                      DYNAMICTEXT txt64 (Content: 'DELIVERY', Class: 'o-title')
-                      DYNAMICTEXT txt65 (Content: 'to an address in San Francisco · {1}, free from {2}', ContentParams: ({1} = FeeText, {2} = ThresholdText), Class: 'o-sub')
+                      DYNAMICTEXT txt109 (Content: 'DELIVERY', Class: 'o-title')
+                      DYNAMICTEXT txt110 (Content: 'to an address in San Francisco · {1}, free from {2}', ContentParams: ({1} = FeeText, {2} = ThresholdText), Class: 'o-sub')
                     }
                   }
-                  HTMLELEMENT button80 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at68 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at69 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at70 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if not($currentObject/IsDelivery) then ''true'' else ''false''')
-                    attribute at71 (attributeName: 'data-type', attributeValueType: 'expression', attributeValueExpression: '''PICKUP''')
-                    event ev72 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'PICKUP'))
-                    tagcontentcontainer c79 {
-                      HTMLELEMENT span76 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                        attribute at73 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c75 {
-                          DYNAMICTEXT txt74 (Content: 'storefront')
+                  HTMLELEMENT button125 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at113 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at114 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at115 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if not($currentObject/IsDelivery) then ''true'' else ''false''')
+                    attribute at116 (attributeName: 'data-type', attributeValueType: 'expression', attributeValueExpression: '''PICKUP''')
+                    event ev117 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'PICKUP'))
+                    tagcontentcontainer c124 {
+                      HTMLELEMENT span121 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                        attribute at118 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c120 {
+                          DYNAMICTEXT txt119 (Content: 'storefront')
                         }
                       }
-                      DYNAMICTEXT txt77 (Content: 'PICKUP', Class: 'o-title')
-                      DYNAMICTEXT txt78 (Content: 'at Mission Kitchen · no fee, no minimum', Class: 'o-sub')
+                      DYNAMICTEXT txt122 (Content: 'PICKUP', Class: 'o-title')
+                      DYNAMICTEXT txt123 (Content: 'at Mission Kitchen · no fee, no minimum', Class: 'o-sub')
                     }
                   }
-                }
-              }
-            }
-            CONTAINER section282 (Class: 'panel panel-pad', Visible: $currentObject/IsDelivery, RenderMode: Section) {
-              HTMLELEMENT h290 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
-                tagcontentcontainer c89 {
-                  HTMLELEMENT span87 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                    attribute at84 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c86 {
-                      DYNAMICTEXT txt85 (Content: 'terminal')
-                    }
-                  }
-                  DYNAMICTEXT txt88 (Content: 'Environment variables (destination)')
-                }
-              }
-              CONTAINER div246 (Class: 'fgrid') {
-                CONTAINER div123 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrLine1 != '' then 'field s6 invalid' else 'field s6') {
-                  HTMLELEMENT label98 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at91 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-line1''')
-                    tagcontentcontainer c97 {
-                      DYNAMICTEXT txt92 (Content: 'ADDRESS_LINE_1 ')
-                      HTMLELEMENT span96 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at93 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c95 {
-                          DYNAMICTEXT txt94 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div112 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input111 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at99 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-line1''')
-                      attribute at100 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''line1''')
-                      attribute at101 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Line1))
-                      attribute at102 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
-                      attribute at103 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Street and number''')
-                      attribute at104 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''Street and number''')
-                      attribute at105 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-line1''')
-                      attribute at106 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at107 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrLine1 != '''' then ''true'' else ''false''')
-                      attribute at108 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-line1''')
-                      event ev109 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-line1'), eventPreventDefault: false)
-                      event ev110 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  CONTAINER div114 (Class: 'hint') {
-                    DYNAMICTEXT txt113 (Content: 'Street and number')
-                  }
-                  HTMLELEMENT div122 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrLine1 != '') {
-                    attribute at115 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-line1''')
-                    tagcontentcontainer c121 {
-                      HTMLELEMENT span119 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at116 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c118 {
-                          DYNAMICTEXT txt117 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt120 (Content: '{1}', ContentParams: ({1} = ErrLine1))
-                    }
-                  }
-                }
-                CONTAINER div139 (Class: 'field s6') {
-                  HTMLELEMENT label127 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at124 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-line2''')
-                    tagcontentcontainer c126 {
-                      DYNAMICTEXT txt125 (Content: 'ADDRESS_LINE_2')
-                    }
-                  }
-                  CONTAINER div138 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input137 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at128 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-line2''')
-                      attribute at129 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''line2''')
-                      attribute at130 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Line2))
-                      attribute at131 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
-                      attribute at132 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Apartment, floor, suite''')
-                      attribute at133 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''Apartment, floor, suite (optional)''')
-                      attribute at134 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-line2''')
-                      event ev135 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-line2'), eventPreventDefault: false)
-                      event ev136 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                }
-                CONTAINER div169 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrCity != '' then 'field s3 invalid' else 'field s3') {
-                  HTMLELEMENT label147 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at140 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-city''')
-                    tagcontentcontainer c146 {
-                      DYNAMICTEXT txt141 (Content: 'CITY ')
-                      HTMLELEMENT span145 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at142 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c144 {
-                          DYNAMICTEXT txt143 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div160 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input159 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at148 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-city''')
-                      attribute at149 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''city''')
-                      attribute at150 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = City))
-                      attribute at151 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''40''')
-                      attribute at152 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''City''')
-                      attribute at153 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-level2''')
-                      attribute at154 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at155 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrCity != '''' then ''true'' else ''false''')
-                      attribute at156 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-city''')
-                      event ev157 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-city'), eventPreventDefault: false)
-                      event ev158 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div168 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrCity != '') {
-                    attribute at161 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-city''')
-                    tagcontentcontainer c167 {
-                      HTMLELEMENT span165 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at162 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c164 {
-                          DYNAMICTEXT txt163 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt166 (Content: '{1}', ContentParams: ({1} = ErrCity))
-                    }
-                  }
-                }
-                CONTAINER div199 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrState != '' then 'field s1 invalid' else 'field s1') {
-                  HTMLELEMENT label177 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at170 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-state''')
-                    tagcontentcontainer c176 {
-                      DYNAMICTEXT txt171 (Content: 'STATE ')
-                      HTMLELEMENT span175 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at172 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c174 {
-                          DYNAMICTEXT txt173 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div190 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input189 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at178 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-state''')
-                      attribute at179 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''state''')
-                      attribute at180 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = State))
-                      attribute at181 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''2''')
-                      attribute at182 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''State''')
-                      attribute at183 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-level1''')
-                      attribute at184 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at185 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrState != '''' then ''true'' else ''false''')
-                      attribute at186 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-state''')
-                      event ev187 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-state'), eventPreventDefault: false)
-                      event ev188 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div198 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrState != '') {
-                    attribute at191 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-state''')
-                    tagcontentcontainer c197 {
-                      HTMLELEMENT span195 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at192 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c194 {
-                          DYNAMICTEXT txt193 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt196 (Content: '{1}', ContentParams: ({1} = ErrState))
-                    }
-                  }
-                }
-                CONTAINER div230 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrZip != '' then 'field s2 invalid' else 'field s2') {
-                  HTMLELEMENT label207 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at200 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-zip''')
-                    tagcontentcontainer c206 {
-                      DYNAMICTEXT txt201 (Content: 'ZIP_CODE ')
-                      HTMLELEMENT span205 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at202 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c204 {
-                          DYNAMICTEXT txt203 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div221 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input220 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at208 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-zip''')
-                      attribute at209 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''zip''')
-                      attribute at210 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Zip))
-                      attribute at211 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''5''')
-                      attribute at212 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''ZIP code''')
-                      attribute at213 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''94110''')
-                      attribute at214 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''postal-code''')
-                      attribute at215 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at216 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrZip != '''' then ''true'' else ''false''')
-                      attribute at217 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-zip''')
-                      event ev218 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-zip'), eventPreventDefault: false)
-                      event ev219 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div229 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrZip != '') {
-                    attribute at222 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-zip''')
-                    tagcontentcontainer c228 {
-                      HTMLELEMENT span226 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at223 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c225 {
-                          DYNAMICTEXT txt224 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt227 (Content: '{1}', ContentParams: ({1} = ErrZip))
-                    }
-                  }
-                }
-                CONTAINER div245 (Class: 'field s6') {
-                  HTMLELEMENT label234 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at231 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-notes''')
-                    tagcontentcontainer c233 {
-                      DYNAMICTEXT txt232 (Content: 'DELIVERY_NOTES')
-                    }
-                  }
-                  CONTAINER div244 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input243 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at235 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-notes''')
-                      attribute at236 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''notes''')
-                      attribute at237 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Notes))
-                      attribute at238 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''140''')
-                      attribute at239 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Notes for the courier''')
-                      attribute at240 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''--msg ''''Gate code, floor, where to leave it'''' (optional)''')
-                      event ev241 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-notes'), eventPreventDefault: false)
-                      event ev242 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                }
-              }
-              HTMLELEMENT div256 (tagName: 'div', tagContentMode: 'container', Class: 'field-ok mt-16', Visible: $currentObject/ZoneState = 'OK') {
-                attribute at247 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
-                tagcontentcontainer c255 {
-                  HTMLELEMENT span251 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                    attribute at248 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c250 {
-                      DYNAMICTEXT txt249 (Content: 'check_circle')
-                    }
-                  }
-                  DYNAMICTEXT txt252 (Content: ' ')
-                  DYNAMICTEXT txt253 (Content: 'ZONE_OK', Class: 'story-only')
-                  DYNAMICTEXT txt254 (Content: '{1}', ContentParams: ({1} = ZoneText))
-                }
-              }
-              HTMLELEMENT div274 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/ZoneState = 'OUTSIDE') {
-                attribute at257 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
-                tagcontentcontainer c273 {
-                  HTMLELEMENT span261 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                    attribute at258 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c260 {
-                      DYNAMICTEXT txt259 (Content: 'wrong_location')
-                    }
-                  }
-                  CONTAINER div272 {
-                    HTMLELEMENT strong264 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
-                      tagcontentcontainer c263 {
-                        DYNAMICTEXT txt262 (Content: 'ZIP {1} is outside our delivery zone.', ContentParams: ({1} = Zip))
-                      }
-                    }
-                    DYNAMICTEXT txt265 (Content: ' We deliver to {1}. Choose another address or switch to pickup.', ContentParams: ({1} = ServedZips))
-                    CONTAINER div271 (Class: 'story-only') {
-                      HTMLELEMENT button270 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm mt-8') {
-                        attribute at266 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                        event ev267 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'PICKUP'))
-                        tagcontentcontainer c269 {
-                          DYNAMICTEXT txt268 (Content: 'Switch to pickup')
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-              CONTAINER div281 (Class: 'notice warn mt-16', Visible: $currentObject/MissingForMinimum != '') {
-                HTMLELEMENT span278 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                  attribute at275 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                  tagcontentcontainer c277 {
-                    DYNAMICTEXT txt276 (Content: 'warning')
-                  }
-                }
-                CONTAINER div280 {
-                  DYNAMICTEXT txt279 (Content: 'Delivery requires a subtotal of {1}. Add {2} more or choose pickup.', ContentParams: ({1} = MinimumText, {2} = MissingForMinimum))
                 }
               }
             }
-            CONTAINER section292 (Class: 'panel panel-pad', Visible: not($currentObject/IsDelivery), RenderMode: Section) {
-              HTMLELEMENT h2289 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
-                tagcontentcontainer c288 {
-                  HTMLELEMENT span286 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                    attribute at283 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c285 {
-                      DYNAMICTEXT txt284 (Content: 'storefront')
+            CONTAINER section327 (Class: 'panel panel-pad', Visible: $currentObject/IsDelivery, RenderMode: Section) {
+              HTMLELEMENT h2135 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c134 {
+                  HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at129 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c131 {
+                      DYNAMICTEXT txt130 (Content: 'terminal')
                     }
                   }
-                  DYNAMICTEXT txt287 (Content: 'Pickup location')
+                  DYNAMICTEXT txt133 (Content: 'Environment variables (destination)')
                 }
               }
-              HTMLELEMENT div290 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<span class=''k''>const</span> store <span class=''p''>= {{</span>&#10;  name: <span class=''s''>''{1}''</span><span class=''p''>,</span>&#10;  address: <span class=''s''>''{2}''</span><span class=''p''>,</span>&#10;  phone: <span class=''s''>''{3}''</span>&#10;<span class=''p''>};</span>', tagContentHTMLParams: ({1} = StoreName, {2} = StoreAddress, {3} = StorePhone), Class: 'code')
-              DYNAMICTEXT txt291 (Content: '{1} (compressed demo time). We show the exact time on the tracking page.', ContentParams: ({1} = ReadyText), RenderMode: Paragraph, Class: 't-small c-muted', Style: 'margin-bottom:0')
-            }
-            CONTAINER section396 (Class: 'panel panel-pad', RenderMode: Section) {
-              HTMLELEMENT h2299 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
-                tagcontentcontainer c298 {
-                  HTMLELEMENT span296 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              CONTAINER div291 (Class: 'fgrid') {
+                CONTAINER div168 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrLine1 != '' then 'field s6 invalid' else 'field s6') {
+                  HTMLELEMENT label143 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at136 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-line1''')
+                    tagcontentcontainer c142 {
+                      DYNAMICTEXT txt137 (Content: 'ADDRESS_LINE_1 ')
+                      HTMLELEMENT span141 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at138 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c140 {
+                          DYNAMICTEXT txt139 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div157 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input156 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at144 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-line1''')
+                      attribute at145 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''line1''')
+                      attribute at146 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Line1))
+                      attribute at147 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
+                      attribute at148 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Street and number''')
+                      attribute at149 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''Street and number''')
+                      attribute at150 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-line1''')
+                      attribute at151 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at152 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrLine1 != '''' then ''true'' else ''false''')
+                      attribute at153 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-line1''')
+                      event ev154 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-line1'), eventPreventDefault: false)
+                      event ev155 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  CONTAINER div159 (Class: 'hint') {
+                    DYNAMICTEXT txt158 (Content: 'Street and number')
+                  }
+                  HTMLELEMENT div167 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrLine1 != '') {
+                    attribute at160 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-line1''')
+                    tagcontentcontainer c166 {
+                      HTMLELEMENT span164 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at161 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c163 {
+                          DYNAMICTEXT txt162 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt165 (Content: '{1}', ContentParams: ({1} = ErrLine1))
+                    }
+                  }
+                }
+                CONTAINER div184 (Class: 'field s6') {
+                  HTMLELEMENT label172 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at169 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-line2''')
+                    tagcontentcontainer c171 {
+                      DYNAMICTEXT txt170 (Content: 'ADDRESS_LINE_2')
+                    }
+                  }
+                  CONTAINER div183 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input182 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at173 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-line2''')
+                      attribute at174 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''line2''')
+                      attribute at175 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Line2))
+                      attribute at176 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
+                      attribute at177 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Apartment, floor, suite''')
+                      attribute at178 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''Apartment, floor, suite (optional)''')
+                      attribute at179 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-line2''')
+                      event ev180 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-line2'), eventPreventDefault: false)
+                      event ev181 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                }
+                CONTAINER div214 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrCity != '' then 'field s3 invalid' else 'field s3') {
+                  HTMLELEMENT label192 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at185 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-city''')
+                    tagcontentcontainer c191 {
+                      DYNAMICTEXT txt186 (Content: 'CITY ')
+                      HTMLELEMENT span190 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at187 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c189 {
+                          DYNAMICTEXT txt188 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div205 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input204 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at193 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-city''')
+                      attribute at194 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''city''')
+                      attribute at195 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = City))
+                      attribute at196 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''40''')
+                      attribute at197 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''City''')
+                      attribute at198 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-level2''')
+                      attribute at199 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at200 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrCity != '''' then ''true'' else ''false''')
+                      attribute at201 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-city''')
+                      event ev202 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-city'), eventPreventDefault: false)
+                      event ev203 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  HTMLELEMENT div213 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrCity != '') {
+                    attribute at206 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-city''')
+                    tagcontentcontainer c212 {
+                      HTMLELEMENT span210 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at207 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c209 {
+                          DYNAMICTEXT txt208 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt211 (Content: '{1}', ContentParams: ({1} = ErrCity))
+                    }
+                  }
+                }
+                CONTAINER div244 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrState != '' then 'field s1 invalid' else 'field s1') {
+                  HTMLELEMENT label222 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at215 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-state''')
+                    tagcontentcontainer c221 {
+                      DYNAMICTEXT txt216 (Content: 'STATE ')
+                      HTMLELEMENT span220 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at217 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c219 {
+                          DYNAMICTEXT txt218 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div235 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input234 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at223 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-state''')
+                      attribute at224 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''state''')
+                      attribute at225 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = State))
+                      attribute at226 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''2''')
+                      attribute at227 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''State''')
+                      attribute at228 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''address-level1''')
+                      attribute at229 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at230 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrState != '''' then ''true'' else ''false''')
+                      attribute at231 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-state''')
+                      event ev232 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-state'), eventPreventDefault: false)
+                      event ev233 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  HTMLELEMENT div243 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrState != '') {
+                    attribute at236 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-state''')
+                    tagcontentcontainer c242 {
+                      HTMLELEMENT span240 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at237 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c239 {
+                          DYNAMICTEXT txt238 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt241 (Content: '{1}', ContentParams: ({1} = ErrState))
+                    }
+                  }
+                }
+                CONTAINER div275 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrZip != '' then 'field s2 invalid' else 'field s2') {
+                  HTMLELEMENT label252 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at245 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-zip''')
+                    tagcontentcontainer c251 {
+                      DYNAMICTEXT txt246 (Content: 'ZIP_CODE ')
+                      HTMLELEMENT span250 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at247 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c249 {
+                          DYNAMICTEXT txt248 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div266 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input265 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at253 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-zip''')
+                      attribute at254 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''zip''')
+                      attribute at255 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Zip))
+                      attribute at256 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''5''')
+                      attribute at257 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''ZIP code''')
+                      attribute at258 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''94110''')
+                      attribute at259 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''postal-code''')
+                      attribute at260 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at261 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrZip != '''' then ''true'' else ''false''')
+                      attribute at262 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-zip''')
+                      event ev263 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-zip'), eventPreventDefault: false)
+                      event ev264 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  HTMLELEMENT div274 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrZip != '') {
+                    attribute at267 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-zip''')
+                    tagcontentcontainer c273 {
+                      HTMLELEMENT span271 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at268 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c270 {
+                          DYNAMICTEXT txt269 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt272 (Content: '{1}', ContentParams: ({1} = ErrZip))
+                    }
+                  }
+                }
+                CONTAINER div290 (Class: 'field s6') {
+                  HTMLELEMENT label279 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at276 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-notes''')
+                    tagcontentcontainer c278 {
+                      DYNAMICTEXT txt277 (Content: 'DELIVERY_NOTES')
+                    }
+                  }
+                  CONTAINER div289 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input288 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at280 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-notes''')
+                      attribute at281 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''notes''')
+                      attribute at282 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Notes))
+                      attribute at283 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''140''')
+                      attribute at284 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Notes for the courier''')
+                      attribute at285 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''--msg ''''Gate code, floor, where to leave it'''' (optional)''')
+                      event ev286 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-notes'), eventPreventDefault: false)
+                      event ev287 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                }
+              }
+              HTMLELEMENT div301 (tagName: 'div', tagContentMode: 'container', Class: 'field-ok mt-16', Visible: $currentObject/ZoneState = 'OK') {
+                attribute at292 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+                tagcontentcontainer c300 {
+                  HTMLELEMENT span296 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
                     attribute at293 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
                     tagcontentcontainer c295 {
-                      DYNAMICTEXT txt294 (Content: 'badge')
+                      DYNAMICTEXT txt294 (Content: 'check_circle')
                     }
                   }
-                  DYNAMICTEXT txt297 (Content: 'Contact')
+                  DYNAMICTEXT txt297 (Content: ' ')
+                  DYNAMICTEXT txt298 (Content: 'ZONE_OK', Class: 'story-only')
+                  DYNAMICTEXT txt299 (Content: '{1}', ContentParams: ({1} = ZoneText))
                 }
               }
-              CONTAINER div394 (Class: 'fgrid') {
-                CONTAINER div329 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrName != '' then 'field s6 invalid' else 'field s6') {
-                  HTMLELEMENT label307 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at300 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-name''')
-                    tagcontentcontainer c306 {
-                      DYNAMICTEXT txt301 (Content: 'CONTACT_NAME ')
-                      HTMLELEMENT span305 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at302 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c304 {
-                          DYNAMICTEXT txt303 (Content: '*')
-                        }
+              HTMLELEMENT div319 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/ZoneState = 'OUTSIDE') {
+                attribute at302 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+                tagcontentcontainer c318 {
+                  HTMLELEMENT span306 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at303 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c305 {
+                      DYNAMICTEXT txt304 (Content: 'wrong_location')
+                    }
+                  }
+                  CONTAINER div317 {
+                    HTMLELEMENT strong309 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                      tagcontentcontainer c308 {
+                        DYNAMICTEXT txt307 (Content: 'ZIP {1} is outside our delivery zone.', ContentParams: ({1} = Zip))
                       }
                     }
-                  }
-                  CONTAINER div320 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input319 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at308 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-name''')
-                      attribute at309 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''name''')
-                      attribute at310 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactName))
-                      attribute at311 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
-                      attribute at312 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Full name''')
-                      attribute at313 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''name''')
-                      attribute at314 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at315 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrName != '''' then ''true'' else ''false''')
-                      attribute at316 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-name''')
-                      event ev317 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-name'), eventPreventDefault: false)
-                      event ev318 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div328 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrName != '') {
-                    attribute at321 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-name''')
-                    tagcontentcontainer c327 {
-                      HTMLELEMENT span325 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at322 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c324 {
-                          DYNAMICTEXT txt323 (Content: 'error')
+                    DYNAMICTEXT txt310 (Content: ' We deliver to {1}. Choose another address or switch to pickup.', ContentParams: ({1} = ServedZips))
+                    CONTAINER div316 (Class: 'story-only') {
+                      HTMLELEMENT button315 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm mt-8') {
+                        attribute at311 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                        event ev312 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TYPE', Value = 'PICKUP'))
+                        tagcontentcontainer c314 {
+                          DYNAMICTEXT txt313 (Content: 'Switch to pickup')
                         }
                       }
-                      DYNAMICTEXT txt326 (Content: '{1}', ContentParams: ({1} = ErrName))
-                    }
-                  }
-                }
-                CONTAINER div361 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrEmail != '' then 'field s3 invalid' else 'field s3') {
-                  HTMLELEMENT label337 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at330 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-email''')
-                    tagcontentcontainer c336 {
-                      DYNAMICTEXT txt331 (Content: 'CONTACT_EMAIL ')
-                      HTMLELEMENT span335 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at332 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c334 {
-                          DYNAMICTEXT txt333 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div352 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input351 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at338 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-email''')
-                      attribute at339 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''email''')
-                      attribute at340 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactEmail))
-                      attribute at341 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''254''')
-                      attribute at342 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''For your receipt and order lookup''')
-                      attribute at343 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''you@example.com''')
-                      attribute at344 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''email''')
-                      attribute at345 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''email''')
-                      attribute at346 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at347 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrEmail != '''' then ''true'' else ''false''')
-                      attribute at348 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-email''')
-                      event ev349 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-email'), eventPreventDefault: false)
-                      event ev350 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div360 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrEmail != '') {
-                    attribute at353 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-email''')
-                    tagcontentcontainer c359 {
-                      HTMLELEMENT span357 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at354 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c356 {
-                          DYNAMICTEXT txt355 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt358 (Content: '{1}', ContentParams: ({1} = ErrEmail))
-                    }
-                  }
-                }
-                CONTAINER div393 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrPhone != '' then 'field s3 invalid' else 'field s3') {
-                  HTMLELEMENT label369 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
-                    attribute at362 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-phone''')
-                    tagcontentcontainer c368 {
-                      DYNAMICTEXT txt363 (Content: 'CONTACT_PHONE ')
-                      HTMLELEMENT span367 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
-                        attribute at364 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c366 {
-                          DYNAMICTEXT txt365 (Content: '*')
-                        }
-                      }
-                    }
-                  }
-                  CONTAINER div384 (Class: 'prompt-wrap') {
-                    HTMLELEMENT input383 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
-                      attribute at370 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-phone''')
-                      attribute at371 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''phone''')
-                      attribute at372 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactPhone))
-                      attribute at373 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''20''')
-                      attribute at374 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''For the courier''')
-                      attribute at375 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''(415) 555-0128''')
-                      attribute at376 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''tel''')
-                      attribute at377 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''tel''')
-                      attribute at378 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      attribute at379 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrPhone != '''' then ''true'' else ''false''')
-                      attribute at380 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-phone''')
-                      event ev381 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-phone'), eventPreventDefault: false)
-                      event ev382 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
-                    }
-                  }
-                  HTMLELEMENT div392 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrPhone != '') {
-                    attribute at385 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-phone''')
-                    tagcontentcontainer c391 {
-                      HTMLELEMENT span389 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                        attribute at386 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c388 {
-                          DYNAMICTEXT txt387 (Content: 'error')
-                        }
-                      }
-                      DYNAMICTEXT txt390 (Content: '{1}', ContentParams: ({1} = ErrPhone))
                     }
                   }
                 }
               }
-              DYNAMICTEXT txt395 (Content: 'You can find this order later with the order number and this email.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+              CONTAINER div326 (Class: 'notice warn mt-16', Visible: $currentObject/MissingForMinimum != '') {
+                HTMLELEMENT span323 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at320 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c322 {
+                    DYNAMICTEXT txt321 (Content: 'warning')
+                  }
+                }
+                CONTAINER div325 {
+                  DYNAMICTEXT txt324 (Content: 'Delivery requires a subtotal of {1}. Add {2} more or choose pickup.', ContentParams: ({1} = MinimumText, {2} = MissingForMinimum))
+                }
+              }
             }
-            CONTAINER section549 (Class: 'panel panel-pad', RenderMode: Section) {
-              CONTAINER div405 (Class: 'between') {
-                HTMLELEMENT h2403 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'margin:0') {
-                  tagcontentcontainer c402 {
-                    HTMLELEMENT span400 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                      attribute at397 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      tagcontentcontainer c399 {
-                        DYNAMICTEXT txt398 (Content: 'lock')
-                      }
-                    }
-                    DYNAMICTEXT txt401 (Content: 'PAYMENT_PROTOCOL')
-                  }
-                }
-                DYNAMICTEXT txt404 (Content: 'SIMULATED', Class: 'chip tag-badge')
-              }
-              HTMLELEMENT div457 (tagName: 'div', tagContentMode: 'container', Class: 'pay-list mt-16') {
-                attribute at406 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
-                attribute at407 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Payment method''')
-                tagcontentcontainer c456 {
-                  HTMLELEMENT button423 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at408 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at409 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at410 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''CARD'' then ''true'' else ''false''')
-                    attribute at411 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''CARD''')
-                    event ev412 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'CARD'))
-                    tagcontentcontainer c422 {
-                      HTMLELEMENT span416 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                        attribute at413 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c415 {
-                          DYNAMICTEXT txt414 (Content: 'credit_card')
-                        }
-                      }
-                      HTMLELEMENT span421 (tagName: 'span', tagContentMode: 'container') {
-                        tagcontentcontainer c420 {
-                          DYNAMICTEXT txt417 (Content: 'Card', Class: 'o-title')
-                          HTMLELEMENT br418 (tagName: '__customTag__', tagNameCustom: 'br')
-                          DYNAMICTEXT txt419 (Content: 'choose a demo test card', Class: 'o-sub')
-                        }
-                      }
+            CONTAINER section337 (Class: 'panel panel-pad', Visible: not($currentObject/IsDelivery), RenderMode: Section) {
+              HTMLELEMENT h2334 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c333 {
+                  HTMLELEMENT span331 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at328 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c330 {
+                      DYNAMICTEXT txt329 (Content: 'storefront')
                     }
                   }
-                  HTMLELEMENT button439 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at424 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at425 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at426 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''APPLE_PAY'' then ''true'' else ''false''')
-                    attribute at427 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''APPLE_PAY''')
-                    event ev428 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'APPLE_PAY'))
-                    tagcontentcontainer c438 {
-                      HTMLELEMENT span432 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                        attribute at429 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c431 {
-                          DYNAMICTEXT txt430 (Content: 'phone_iphone')
-                        }
-                      }
-                      HTMLELEMENT span437 (tagName: 'span', tagContentMode: 'container') {
-                        tagcontentcontainer c436 {
-                          DYNAMICTEXT txt433 (Content: 'Apple Pay', Class: 'o-title')
-                          HTMLELEMENT br434 (tagName: '__customTag__', tagNameCustom: 'br')
-                          DYNAMICTEXT txt435 (Content: 'simulated wallet — always approves', Class: 'o-sub')
-                        }
-                      }
-                    }
-                  }
-                  HTMLELEMENT button455 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at440 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at441 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at442 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''GOOGLE_PAY'' then ''true'' else ''false''')
-                    attribute at443 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''GOOGLE_PAY''')
-                    event ev444 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'GOOGLE_PAY'))
-                    tagcontentcontainer c454 {
-                      HTMLELEMENT span448 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                        attribute at445 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c447 {
-                          DYNAMICTEXT txt446 (Content: 'account_balance_wallet')
-                        }
-                      }
-                      HTMLELEMENT span453 (tagName: 'span', tagContentMode: 'container') {
-                        tagcontentcontainer c452 {
-                          DYNAMICTEXT txt449 (Content: 'Google Pay', Class: 'o-title')
-                          HTMLELEMENT br450 (tagName: '__customTag__', tagNameCustom: 'br')
-                          DYNAMICTEXT txt451 (Content: 'simulated wallet — always approves', Class: 'o-sub')
-                        }
-                      }
-                    }
-                  }
+                  DYNAMICTEXT txt332 (Content: 'Pickup location')
                 }
               }
-              CONTAINER div541 (Class: 'dc', Visible: $currentObject/Payment = 'CARD') {
-                HTMLELEMENT div461 (tagName: 'div', tagContentMode: 'container', Class: 'field-label mt-16') {
-                  attribute at458 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''tc-l''')
-                  tagcontentcontainer c460 {
-                    DYNAMICTEXT txt459 (Content: 'Demo test card')
-                  }
-                }
-                HTMLELEMENT div540 (tagName: 'div', tagContentMode: 'container', DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrPayment != '' then 'pay-list mt-8 invalid' else 'pay-list mt-8') {
-                  attribute at462 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
-                  attribute at463 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''tc-l''')
-                  tagcontentcontainer c539 {
-                    HTMLELEMENT button478 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                      attribute at464 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                      attribute at465 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                      attribute at466 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_4242'' then ''true'' else ''false''')
-                      attribute at467 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_4242''')
-                      event ev468 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_4242'))
-                      tagcontentcontainer c477 {
-                        HTMLELEMENT span472 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                          attribute at469 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c471 {
-                            DYNAMICTEXT txt470 (Content: 'credit_card')
-                          }
-                        }
-                        HTMLELEMENT span475 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
-                          tagcontentcontainer c474 {
-                            DYNAMICTEXT txt473 (Content: 'Visa •••• 4242', Class: 'o-title')
-                          }
-                        }
-                        DYNAMICTEXT txt476 (Content: 'Approves', Class: 'badge st-deployed')
-                      }
-                    }
-                    HTMLELEMENT button493 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                      attribute at479 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                      attribute at480 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                      attribute at481 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''MASTERCARD_4444'' then ''true'' else ''false''')
-                      attribute at482 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''MASTERCARD_4444''')
-                      event ev483 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'MASTERCARD_4444'))
-                      tagcontentcontainer c492 {
-                        HTMLELEMENT span487 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                          attribute at484 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c486 {
-                            DYNAMICTEXT txt485 (Content: 'credit_card')
-                          }
-                        }
-                        HTMLELEMENT span490 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
-                          tagcontentcontainer c489 {
-                            DYNAMICTEXT txt488 (Content: 'Mastercard •••• 4444', Class: 'o-title')
-                          }
-                        }
-                        DYNAMICTEXT txt491 (Content: 'Approves', Class: 'badge st-deployed')
-                      }
-                    }
-                    HTMLELEMENT button508 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                      attribute at494 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                      attribute at495 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                      attribute at496 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_0002'' then ''true'' else ''false''')
-                      attribute at497 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_0002''')
-                      event ev498 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_0002'))
-                      tagcontentcontainer c507 {
-                        HTMLELEMENT span502 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                          attribute at499 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c501 {
-                            DYNAMICTEXT txt500 (Content: 'credit_card')
-                          }
-                        }
-                        HTMLELEMENT span505 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
-                          tagcontentcontainer c504 {
-                            DYNAMICTEXT txt503 (Content: 'Visa •••• 0002', Class: 'o-title')
-                          }
-                        }
-                        DYNAMICTEXT txt506 (Content: 'Declined', Class: 'badge st-failed')
-                      }
-                    }
-                    HTMLELEMENT button523 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                      attribute at509 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                      attribute at510 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                      attribute at511 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_9995'' then ''true'' else ''false''')
-                      attribute at512 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_9995''')
-                      event ev513 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_9995'))
-                      tagcontentcontainer c522 {
-                        HTMLELEMENT span517 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                          attribute at514 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c516 {
-                            DYNAMICTEXT txt515 (Content: 'credit_card')
-                          }
-                        }
-                        HTMLELEMENT span520 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
-                          tagcontentcontainer c519 {
-                            DYNAMICTEXT txt518 (Content: 'Visa •••• 9995', Class: 'o-title')
-                          }
-                        }
-                        DYNAMICTEXT txt521 (Content: 'Insufficient funds', Class: 'badge st-failed')
-                      }
-                    }
-                    HTMLELEMENT button538 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                      attribute at524 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                      attribute at525 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                      attribute at526 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''AMEX_0005'' then ''true'' else ''false''')
-                      attribute at527 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''AMEX_0005''')
-                      event ev528 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'AMEX_0005'))
-                      tagcontentcontainer c537 {
-                        HTMLELEMENT span532 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                          attribute at529 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c531 {
-                            DYNAMICTEXT txt530 (Content: 'credit_card')
-                          }
-                        }
-                        HTMLELEMENT span535 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
-                          tagcontentcontainer c534 {
-                            DYNAMICTEXT txt533 (Content: 'Amex •••• 0005', Class: 'o-title')
-                          }
-                        }
-                        DYNAMICTEXT txt536 (Content: 'Gateway timeout', Class: 'badge st-failed')
-                      }
-                    }
-                  }
-                }
-              }
-              CONTAINER div547 (Class: 'field-error mt-8', Visible: $currentObject/ShowErrors and $currentObject/ErrPayment != '') {
-                HTMLELEMENT span545 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                  attribute at542 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                  tagcontentcontainer c544 {
-                    DYNAMICTEXT txt543 (Content: 'error')
-                  }
-                }
-                DYNAMICTEXT txt546 (Content: '{1}', ContentParams: ({1} = ErrPayment))
-              }
-              DYNAMICTEXT txt548 (Content: 'No card number is ever entered. The chosen test card decides the simulated outcome, so failed payments can be demonstrated.', RenderMode: Paragraph, Class: 't-micro c-muted mt-16', Style: 'margin-bottom:0')
+              HTMLELEMENT div335 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<span class=''k''>const</span> store <span class=''p''>= {{</span>&#10;  name: <span class=''s''>''{1}''</span><span class=''p''>,</span>&#10;  address: <span class=''s''>''{2}''</span><span class=''p''>,</span>&#10;  phone: <span class=''s''>''{3}''</span>&#10;<span class=''p''>};</span>', tagContentHTMLParams: ({1} = StoreName, {2} = StoreAddress, {3} = StorePhone), Class: 'code')
+              DYNAMICTEXT txt336 (Content: '{1} (compressed demo time). We show the exact time on the tracking page.', ContentParams: ({1} = ReadyText), RenderMode: Paragraph, Class: 't-small c-muted', Style: 'margin-bottom:0')
             }
-            CONTAINER section602 (Class: 'panel panel-pad', Visible: $currentObject/IsDelivery, RenderMode: Section) {
-              HTMLELEMENT h2556 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
-                tagcontentcontainer c555 {
-                  HTMLELEMENT span553 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                    attribute at550 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c552 {
-                      DYNAMICTEXT txt551 (Content: 'volunteer_activism')
+            CONTAINER section441 (Class: 'panel panel-pad', RenderMode: Section) {
+              HTMLELEMENT h2344 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c343 {
+                  HTMLELEMENT span341 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at338 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c340 {
+                      DYNAMICTEXT txt339 (Content: 'badge')
                     }
                   }
-                  DYNAMICTEXT txt554 (Content: 'Courier tip')
+                  DYNAMICTEXT txt342 (Content: 'Contact')
                 }
               }
-              HTMLELEMENT div600 (tagName: 'div', tagContentMode: 'container', Class: 'tips') {
-                attribute at557 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
-                attribute at558 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Courier tip''')
-                tagcontentcontainer c599 {
-                  HTMLELEMENT button568 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at559 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at560 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at561 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''NONE'' then ''true'' else ''false''')
-                    attribute at562 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''NONE''')
-                    attribute at563 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 0 percent, {1}', attributeValueTemplateParams: ({1} = Tip0))
-                    event ev564 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'NONE'))
-                    tagcontentcontainer c567 {
-                      DYNAMICTEXT txt565 (Content: '0 %', Class: 'o-title')
-                      DYNAMICTEXT txt566 (Content: '{1}', ContentParams: ({1} = Tip0), Class: 'o-sub')
+              CONTAINER div439 (Class: 'fgrid') {
+                CONTAINER div374 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrName != '' then 'field s6 invalid' else 'field s6') {
+                  HTMLELEMENT label352 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at345 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-name''')
+                    tagcontentcontainer c351 {
+                      DYNAMICTEXT txt346 (Content: 'CONTACT_NAME ')
+                      HTMLELEMENT span350 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at347 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c349 {
+                          DYNAMICTEXT txt348 (Content: '*')
+                        }
+                      }
                     }
                   }
-                  HTMLELEMENT button578 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at569 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at570 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at571 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''TEN'' then ''true'' else ''false''')
-                    attribute at572 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''TEN''')
-                    attribute at573 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 10 percent, {1}', attributeValueTemplateParams: ({1} = Tip10))
-                    event ev574 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'TEN'))
-                    tagcontentcontainer c577 {
-                      DYNAMICTEXT txt575 (Content: '10 %', Class: 'o-title')
-                      DYNAMICTEXT txt576 (Content: '{1}', ContentParams: ({1} = Tip10), Class: 'o-sub')
+                  CONTAINER div365 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input364 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at353 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-name''')
+                      attribute at354 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''name''')
+                      attribute at355 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactName))
+                      attribute at356 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''80''')
+                      attribute at357 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Full name''')
+                      attribute at358 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''name''')
+                      attribute at359 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at360 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrName != '''' then ''true'' else ''false''')
+                      attribute at361 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-name''')
+                      event ev362 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-name'), eventPreventDefault: false)
+                      event ev363 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
                     }
                   }
-                  HTMLELEMENT button588 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at579 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at580 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at581 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''FIFTEEN'' then ''true'' else ''false''')
-                    attribute at582 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''FIFTEEN''')
-                    attribute at583 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 15 percent, {1}', attributeValueTemplateParams: ({1} = Tip15))
-                    event ev584 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'FIFTEEN'))
-                    tagcontentcontainer c587 {
-                      DYNAMICTEXT txt585 (Content: '15 %', Class: 'o-title')
-                      DYNAMICTEXT txt586 (Content: '{1}', ContentParams: ({1} = Tip15), Class: 'o-sub')
-                    }
-                  }
-                  HTMLELEMENT button598 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
-                    attribute at589 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                    attribute at590 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
-                    attribute at591 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''TWENTY'' then ''true'' else ''false''')
-                    attribute at592 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''TWENTY''')
-                    attribute at593 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 20 percent, {1}', attributeValueTemplateParams: ({1} = Tip20))
-                    event ev594 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'TWENTY'))
-                    tagcontentcontainer c597 {
-                      DYNAMICTEXT txt595 (Content: '20 %', Class: 'o-title')
-                      DYNAMICTEXT txt596 (Content: '{1}', ContentParams: ({1} = Tip20), Class: 'o-sub')
+                  HTMLELEMENT div373 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrName != '') {
+                    attribute at366 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-name''')
+                    tagcontentcontainer c372 {
+                      HTMLELEMENT span370 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at367 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c369 {
+                          DYNAMICTEXT txt368 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt371 (Content: '{1}', ContentParams: ({1} = ErrName))
                     }
                   }
                 }
+                CONTAINER div406 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrEmail != '' then 'field s3 invalid' else 'field s3') {
+                  HTMLELEMENT label382 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at375 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-email''')
+                    tagcontentcontainer c381 {
+                      DYNAMICTEXT txt376 (Content: 'CONTACT_EMAIL ')
+                      HTMLELEMENT span380 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at377 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c379 {
+                          DYNAMICTEXT txt378 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div397 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input396 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at383 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-email''')
+                      attribute at384 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''email''')
+                      attribute at385 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactEmail))
+                      attribute at386 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''254''')
+                      attribute at387 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''For your receipt and order lookup''')
+                      attribute at388 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''you@example.com''')
+                      attribute at389 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''email''')
+                      attribute at390 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''email''')
+                      attribute at391 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at392 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrEmail != '''' then ''true'' else ''false''')
+                      attribute at393 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-email''')
+                      event ev394 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-email'), eventPreventDefault: false)
+                      event ev395 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  HTMLELEMENT div405 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrEmail != '') {
+                    attribute at398 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-email''')
+                    tagcontentcontainer c404 {
+                      HTMLELEMENT span402 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at399 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c401 {
+                          DYNAMICTEXT txt400 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt403 (Content: '{1}', ContentParams: ({1} = ErrEmail))
+                    }
+                  }
+                }
+                CONTAINER div438 (DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrPhone != '' then 'field s3 invalid' else 'field s3') {
+                  HTMLELEMENT label414 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                    attribute at407 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''f-phone''')
+                    tagcontentcontainer c413 {
+                      DYNAMICTEXT txt408 (Content: 'CONTACT_PHONE ')
+                      HTMLELEMENT span412 (tagName: 'span', tagContentMode: 'container', Class: 'c-error') {
+                        attribute at409 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c411 {
+                          DYNAMICTEXT txt410 (Content: '*')
+                        }
+                      }
+                    }
+                  }
+                  CONTAINER div429 (Class: 'prompt-wrap') {
+                    HTMLELEMENT input428 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                      attribute at415 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f-phone''')
+                      attribute at416 (attributeName: 'data-f', attributeValueType: 'expression', attributeValueExpression: '''phone''')
+                      attribute at417 (attributeName: 'defaultValue', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ContactPhone))
+                      attribute at418 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''20''')
+                      attribute at419 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''For the courier''')
+                      attribute at420 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''(415) 555-0128''')
+                      attribute at421 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''tel''')
+                      attribute at422 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''tel''')
+                      attribute at423 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      attribute at424 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/ShowErrors and $currentObject/ErrPhone != '''' then ''true'' else ''false''')
+                      attribute at425 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-phone''')
+                      event ev426 (eventName: 'onChange', eventAction: call nanoflow Storefront.NAV_TypedCheckout(Form = $currentObject, FieldId = 'f-phone'), eventPreventDefault: false)
+                      event ev427 (eventName: 'onBlur', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = '', Value = ''))
+                    }
+                  }
+                  HTMLELEMENT div437 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/ShowErrors and $currentObject/ErrPhone != '') {
+                    attribute at430 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-phone''')
+                    tagcontentcontainer c436 {
+                      HTMLELEMENT span434 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at431 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c433 {
+                          DYNAMICTEXT txt432 (Content: 'error')
+                        }
+                      }
+                      DYNAMICTEXT txt435 (Content: '{1}', ContentParams: ({1} = ErrPhone))
+                    }
+                  }
+                }
               }
-              DYNAMICTEXT txt601 (Content: 'Percent of subtotal after discount. Tips go to the courier (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+              DYNAMICTEXT txt440 (Content: 'You can find this order later with the order number and this email.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+            }
+            CONTAINER section595 (Class: 'panel panel-pad', RenderMode: Section) {
+              CONTAINER div450 (Class: 'between') {
+                HTMLELEMENT h2448 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'margin:0') {
+                  tagcontentcontainer c447 {
+                    HTMLELEMENT span445 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                      attribute at442 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c444 {
+                        DYNAMICTEXT txt443 (Content: 'lock')
+                      }
+                    }
+                    DYNAMICTEXT txt446 (Content: 'PAYMENT_PROTOCOL')
+                  }
+                }
+                DYNAMICTEXT txt449 (Content: 'SIMULATED', Class: 'chip tag-badge')
+              }
+              HTMLELEMENT div503 (tagName: 'div', tagContentMode: 'container', Class: 'pay-list mt-16') {
+                attribute at451 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''payment''')
+                attribute at452 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
+                attribute at453 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Payment method''')
+                tagcontentcontainer c502 {
+                  HTMLELEMENT button469 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at454 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at455 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at456 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''CARD'' then ''true'' else ''false''')
+                    attribute at457 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''CARD''')
+                    event ev458 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'CARD'))
+                    tagcontentcontainer c468 {
+                      HTMLELEMENT span462 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                        attribute at459 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c461 {
+                          DYNAMICTEXT txt460 (Content: 'credit_card')
+                        }
+                      }
+                      HTMLELEMENT span467 (tagName: 'span', tagContentMode: 'container') {
+                        tagcontentcontainer c466 {
+                          DYNAMICTEXT txt463 (Content: 'Card', Class: 'o-title')
+                          HTMLELEMENT br464 (tagName: '__customTag__', tagNameCustom: 'br')
+                          DYNAMICTEXT txt465 (Content: 'choose a demo test card', Class: 'o-sub')
+                        }
+                      }
+                    }
+                  }
+                  HTMLELEMENT button485 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at470 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at471 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at472 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''APPLE_PAY'' then ''true'' else ''false''')
+                    attribute at473 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''APPLE_PAY''')
+                    event ev474 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'APPLE_PAY'))
+                    tagcontentcontainer c484 {
+                      HTMLELEMENT span478 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                        attribute at475 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c477 {
+                          DYNAMICTEXT txt476 (Content: 'phone_iphone')
+                        }
+                      }
+                      HTMLELEMENT span483 (tagName: 'span', tagContentMode: 'container') {
+                        tagcontentcontainer c482 {
+                          DYNAMICTEXT txt479 (Content: 'Apple Pay', Class: 'o-title')
+                          HTMLELEMENT br480 (tagName: '__customTag__', tagNameCustom: 'br')
+                          DYNAMICTEXT txt481 (Content: 'simulated wallet — always approves', Class: 'o-sub')
+                        }
+                      }
+                    }
+                  }
+                  HTMLELEMENT button501 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at486 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at487 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at488 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Payment = ''GOOGLE_PAY'' then ''true'' else ''false''')
+                    attribute at489 (attributeName: 'data-method', attributeValueType: 'expression', attributeValueExpression: '''GOOGLE_PAY''')
+                    event ev490 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'METHOD', Value = 'GOOGLE_PAY'))
+                    tagcontentcontainer c500 {
+                      HTMLELEMENT span494 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                        attribute at491 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c493 {
+                          DYNAMICTEXT txt492 (Content: 'account_balance_wallet')
+                        }
+                      }
+                      HTMLELEMENT span499 (tagName: 'span', tagContentMode: 'container') {
+                        tagcontentcontainer c498 {
+                          DYNAMICTEXT txt495 (Content: 'Google Pay', Class: 'o-title')
+                          HTMLELEMENT br496 (tagName: '__customTag__', tagNameCustom: 'br')
+                          DYNAMICTEXT txt497 (Content: 'simulated wallet — always approves', Class: 'o-sub')
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              CONTAINER div587 (Class: 'dc', Visible: $currentObject/Payment = 'CARD') {
+                HTMLELEMENT div507 (tagName: 'div', tagContentMode: 'container', Class: 'field-label mt-16') {
+                  attribute at504 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''tc-l''')
+                  tagcontentcontainer c506 {
+                    DYNAMICTEXT txt505 (Content: 'Demo test card')
+                  }
+                }
+                HTMLELEMENT div586 (tagName: 'div', tagContentMode: 'container', DynamicClasses: if $currentObject/ShowErrors and $currentObject/ErrPayment != '' then 'pay-list mt-8 invalid' else 'pay-list mt-8') {
+                  attribute at508 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
+                  attribute at509 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''tc-l''')
+                  tagcontentcontainer c585 {
+                    HTMLELEMENT button524 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                      attribute at510 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                      attribute at511 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                      attribute at512 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_4242'' then ''true'' else ''false''')
+                      attribute at513 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_4242''')
+                      event ev514 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_4242'))
+                      tagcontentcontainer c523 {
+                        HTMLELEMENT span518 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                          attribute at515 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c517 {
+                            DYNAMICTEXT txt516 (Content: 'credit_card')
+                          }
+                        }
+                        HTMLELEMENT span521 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
+                          tagcontentcontainer c520 {
+                            DYNAMICTEXT txt519 (Content: 'Visa •••• 4242', Class: 'o-title')
+                          }
+                        }
+                        DYNAMICTEXT txt522 (Content: 'Approves', Class: 'badge st-deployed')
+                      }
+                    }
+                    HTMLELEMENT button539 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                      attribute at525 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                      attribute at526 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                      attribute at527 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''MASTERCARD_4444'' then ''true'' else ''false''')
+                      attribute at528 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''MASTERCARD_4444''')
+                      event ev529 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'MASTERCARD_4444'))
+                      tagcontentcontainer c538 {
+                        HTMLELEMENT span533 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                          attribute at530 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c532 {
+                            DYNAMICTEXT txt531 (Content: 'credit_card')
+                          }
+                        }
+                        HTMLELEMENT span536 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
+                          tagcontentcontainer c535 {
+                            DYNAMICTEXT txt534 (Content: 'Mastercard •••• 4444', Class: 'o-title')
+                          }
+                        }
+                        DYNAMICTEXT txt537 (Content: 'Approves', Class: 'badge st-deployed')
+                      }
+                    }
+                    HTMLELEMENT button554 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                      attribute at540 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                      attribute at541 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                      attribute at542 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_0002'' then ''true'' else ''false''')
+                      attribute at543 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_0002''')
+                      event ev544 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_0002'))
+                      tagcontentcontainer c553 {
+                        HTMLELEMENT span548 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                          attribute at545 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c547 {
+                            DYNAMICTEXT txt546 (Content: 'credit_card')
+                          }
+                        }
+                        HTMLELEMENT span551 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
+                          tagcontentcontainer c550 {
+                            DYNAMICTEXT txt549 (Content: 'Visa •••• 0002', Class: 'o-title')
+                          }
+                        }
+                        DYNAMICTEXT txt552 (Content: 'Declined', Class: 'badge st-failed')
+                      }
+                    }
+                    HTMLELEMENT button569 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                      attribute at555 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                      attribute at556 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                      attribute at557 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''VISA_9995'' then ''true'' else ''false''')
+                      attribute at558 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''VISA_9995''')
+                      event ev559 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'VISA_9995'))
+                      tagcontentcontainer c568 {
+                        HTMLELEMENT span563 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                          attribute at560 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c562 {
+                            DYNAMICTEXT txt561 (Content: 'credit_card')
+                          }
+                        }
+                        HTMLELEMENT span566 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
+                          tagcontentcontainer c565 {
+                            DYNAMICTEXT txt564 (Content: 'Visa •••• 9995', Class: 'o-title')
+                          }
+                        }
+                        DYNAMICTEXT txt567 (Content: 'Insufficient funds', Class: 'badge st-failed')
+                      }
+                    }
+                    HTMLELEMENT button584 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                      attribute at570 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                      attribute at571 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                      attribute at572 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/TestCard = ''AMEX_0005'' then ''true'' else ''false''')
+                      attribute at573 (attributeName: 'data-card', attributeValueType: 'expression', attributeValueExpression: '''AMEX_0005''')
+                      event ev574 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'CARD', Value = 'AMEX_0005'))
+                      tagcontentcontainer c583 {
+                        HTMLELEMENT span578 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                          attribute at575 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c577 {
+                            DYNAMICTEXT txt576 (Content: 'credit_card')
+                          }
+                        }
+                        HTMLELEMENT span581 (tagName: 'span', tagContentMode: 'container', Style: 'flex:1') {
+                          tagcontentcontainer c580 {
+                            DYNAMICTEXT txt579 (Content: 'Amex •••• 0005', Class: 'o-title')
+                          }
+                        }
+                        DYNAMICTEXT txt582 (Content: 'Gateway timeout', Class: 'badge st-failed')
+                      }
+                    }
+                  }
+                }
+              }
+              CONTAINER div593 (Class: 'field-error mt-8', Visible: $currentObject/ShowErrors and $currentObject/ErrPayment != '') {
+                HTMLELEMENT span591 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                  attribute at588 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c590 {
+                    DYNAMICTEXT txt589 (Content: 'error')
+                  }
+                }
+                DYNAMICTEXT txt592 (Content: '{1}', ContentParams: ({1} = ErrPayment))
+              }
+              DYNAMICTEXT txt594 (Content: 'No card number is ever entered. The chosen test card decides the simulated outcome, so failed payments can be demonstrated.', RenderMode: Paragraph, Class: 't-micro c-muted mt-16', Style: 'margin-bottom:0')
+            }
+            CONTAINER section648 (Class: 'panel panel-pad', Visible: $currentObject/IsDelivery, RenderMode: Section) {
+              HTMLELEMENT h2602 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label') {
+                tagcontentcontainer c601 {
+                  HTMLELEMENT span599 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at596 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c598 {
+                      DYNAMICTEXT txt597 (Content: 'volunteer_activism')
+                    }
+                  }
+                  DYNAMICTEXT txt600 (Content: 'Courier tip')
+                }
+              }
+              HTMLELEMENT div646 (tagName: 'div', tagContentMode: 'container', Class: 'tips') {
+                attribute at603 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radiogroup''')
+                attribute at604 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Courier tip''')
+                tagcontentcontainer c645 {
+                  HTMLELEMENT button614 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at605 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at606 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at607 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''NONE'' then ''true'' else ''false''')
+                    attribute at608 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''NONE''')
+                    attribute at609 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 0 percent, {1}', attributeValueTemplateParams: ({1} = Tip0))
+                    event ev610 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'NONE'))
+                    tagcontentcontainer c613 {
+                      DYNAMICTEXT txt611 (Content: '0 %', Class: 'o-title')
+                      DYNAMICTEXT txt612 (Content: '{1}', ContentParams: ({1} = Tip0), Class: 'o-sub')
+                    }
+                  }
+                  HTMLELEMENT button624 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at615 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at616 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at617 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''TEN'' then ''true'' else ''false''')
+                    attribute at618 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''TEN''')
+                    attribute at619 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 10 percent, {1}', attributeValueTemplateParams: ({1} = Tip10))
+                    event ev620 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'TEN'))
+                    tagcontentcontainer c623 {
+                      DYNAMICTEXT txt621 (Content: '10 %', Class: 'o-title')
+                      DYNAMICTEXT txt622 (Content: '{1}', ContentParams: ({1} = Tip10), Class: 'o-sub')
+                    }
+                  }
+                  HTMLELEMENT button634 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at625 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at626 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at627 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''FIFTEEN'' then ''true'' else ''false''')
+                    attribute at628 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''FIFTEEN''')
+                    attribute at629 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 15 percent, {1}', attributeValueTemplateParams: ({1} = Tip15))
+                    event ev630 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'FIFTEEN'))
+                    tagcontentcontainer c633 {
+                      DYNAMICTEXT txt631 (Content: '15 %', Class: 'o-title')
+                      DYNAMICTEXT txt632 (Content: '{1}', ContentParams: ({1} = Tip15), Class: 'o-sub')
+                    }
+                  }
+                  HTMLELEMENT button644 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'opt') {
+                    attribute at635 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at636 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''radio''')
+                    attribute at637 (attributeName: 'aria-checked', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Tip = ''TWENTY'' then ''true'' else ''false''')
+                    attribute at638 (attributeName: 'data-tip', attributeValueType: 'expression', attributeValueExpression: '''TWENTY''')
+                    attribute at639 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Tip 20 percent, {1}', attributeValueTemplateParams: ({1} = Tip20))
+                    event ev640 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_UpdateCheckout(Form = $currentObject, Choice = 'TIP', Value = 'TWENTY'))
+                    tagcontentcontainer c643 {
+                      DYNAMICTEXT txt641 (Content: '20 %', Class: 'o-title')
+                      DYNAMICTEXT txt642 (Content: '{1}', ContentParams: ({1} = Tip20), Class: 'o-sub')
+                    }
+                  }
+                }
+              }
+              DYNAMICTEXT txt647 (Content: 'Percent of subtotal after discount. Tips go to the courier (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
             }
           }
-          CONTAINER div708 (Class: 'co-right') {
-            CONTAINER div628 (Class: 'term', Visible: $currentObject/IsDelivery) {
-              CONTAINER div611 (Class: 'term-bar') {
-                HTMLELEMENT span609 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
-                  attribute at604 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                  tagcontentcontainer c608 {
-                    HTMLELEMENT i605 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
-                    HTMLELEMENT i606 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
-                    HTMLELEMENT i607 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+          CONTAINER div754 (Class: 'co-right') {
+            CONTAINER div674 (Class: 'term', Visible: $currentObject/IsDelivery) {
+              CONTAINER div657 (Class: 'term-bar') {
+                HTMLELEMENT span655 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+                  attribute at650 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c654 {
+                    HTMLELEMENT i651 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i652 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                    HTMLELEMENT i653 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
                   }
                 }
-                DYNAMICTEXT txt610 (Content: 'live_route_preview')
+                DYNAMICTEXT txt656 (Content: 'live_route_preview')
               }
-              CONTAINER div624 (Class: 'map-well') {
-                HTMLELEMENT img614 (tagName: 'img', Class: 'map-base') {
-                  attribute at612 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/map-sf-dark.jpg''')
-                  attribute at613 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+              CONTAINER div670 (Class: 'map-well') {
+                HTMLELEMENT img660 (tagName: 'img', Class: 'map-base') {
+                  attribute at658 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/map-sf-dark.jpg''')
+                  attribute at659 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
                 }
-                CONTAINER div622 (Class: 'map-pin store', Style: 'left:30%;top:62%') {
-                  HTMLELEMENT span620 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
-                    tagcontentcontainer c619 {
-                      HTMLELEMENT span618 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                        attribute at615 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                        tagcontentcontainer c617 {
-                          DYNAMICTEXT txt616 (Content: 'local_pizza')
+                CONTAINER div668 (Class: 'map-pin store', Style: 'left:30%;top:62%') {
+                  HTMLELEMENT span666 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                    tagcontentcontainer c665 {
+                      HTMLELEMENT span664 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                        attribute at661 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c663 {
+                          DYNAMICTEXT txt662 (Content: 'local_pizza')
                         }
                       }
                     }
                   }
-                  DYNAMICTEXT txt621 (Content: 'MISSION_KITCHEN', Class: 'nm')
+                  DYNAMICTEXT txt667 (Content: 'MISSION_KITCHEN', Class: 'nm')
                 }
-                HTMLELEMENT div623 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PinHtml), Class: 'dc', Visible: $currentObject/PinHtml != '')
+                HTMLELEMENT div669 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PinHtml), Class: 'dc', Visible: $currentObject/PinHtml != '')
               }
-              CONTAINER div627 (Class: 'between', Style: 'padding:12px 16px') {
-                DYNAMICTEXT txt625 (Content: 'ESTIMATED_ETA', Class: 't-label c-secondary')
-                DYNAMICTEXT txt626 (Content: '{1}', ContentParams: ({1} = EtaText), Class: 'c-green', Style: 'font-weight:700')
+              CONTAINER div673 (Class: 'between', Style: 'padding:12px 16px') {
+                DYNAMICTEXT txt671 (Content: 'ESTIMATED_ETA', Class: 't-label c-secondary')
+                DYNAMICTEXT txt672 (Content: '{1}', ContentParams: ({1} = EtaText), Class: 'c-green', Style: 'font-weight:700')
               }
             }
-            CONTAINER section707 (Class: 'panel panel-pad', RenderMode: Section) {
-              CONTAINER div642 (Class: 'between') {
-                HTMLELEMENT h2635 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'margin:0') {
-                  tagcontentcontainer c634 {
-                    HTMLELEMENT span632 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                      attribute at629 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                      tagcontentcontainer c631 {
-                        DYNAMICTEXT txt630 (Content: 'inventory_2')
+            CONTAINER section753 (Class: 'panel panel-pad', RenderMode: Section) {
+              CONTAINER div688 (Class: 'between') {
+                HTMLELEMENT h2681 (tagName: 'h2', tagContentMode: 'container', Class: 'section-label', Style: 'margin:0') {
+                  tagcontentcontainer c680 {
+                    HTMLELEMENT span678 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                      attribute at675 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c677 {
+                        DYNAMICTEXT txt676 (Content: 'inventory_2')
                       }
                     }
-                    DYNAMICTEXT txt633 (Content: 'PACKAGE_MANIFEST')
+                    DYNAMICTEXT txt679 (Content: 'PACKAGE_MANIFEST')
                   }
                 }
-                HTMLELEMENT a641 (tagName: 'a', tagContentMode: 'container', Class: 't-small') {
-                  attribute at636 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
-                  attribute at637 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Edit manifest''')
-                  event ev638 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
-                  tagcontentcontainer c640 {
-                    DYNAMICTEXT txt639 (Content: 'edit')
+                HTMLELEMENT a687 (tagName: 'a', tagContentMode: 'container', Class: 't-small') {
+                  attribute at682 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+                  attribute at683 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Edit manifest''')
+                  event ev684 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
+                  tagcontentcontainer c686 {
+                    DYNAMICTEXT txt685 (Content: 'edit')
                   }
                 }
               }
-              CONTAINER div653 (Class: 'mt-8') {
-                HTMLELEMENT div652 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_CheckoutLines(Form = $dvForm), tagContentMode: 'container', Class: 'dc') {
-                  tagcontentrepeatcontainer c651 {
-                    CONTAINER div650 (Class: 'sum-line') {
-                      DYNAMICTEXT txt643 (Content: '{1}×', ContentParams: ({1} = Quantity), Class: 'q')
-                      CONTAINER div648 (Style: 'flex:1;min-width:0') {
-                        CONTAINER div645 {
-                          DYNAMICTEXT txt644 (Content: '{1}', ContentParams: ({1} = Name))
+              CONTAINER div699 (Class: 'mt-8') {
+                HTMLELEMENT div698 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_CheckoutLines(Form = $dvForm), tagContentMode: 'container', Class: 'dc') {
+                  tagcontentrepeatcontainer c697 {
+                    CONTAINER div696 (Class: 'sum-line') {
+                      DYNAMICTEXT txt689 (Content: '{1}×', ContentParams: ({1} = Quantity), Class: 'q')
+                      CONTAINER div694 (Style: 'flex:1;min-width:0') {
+                        CONTAINER div691 {
+                          DYNAMICTEXT txt690 (Content: '{1}', ContentParams: ({1} = Name))
                         }
-                        CONTAINER div647 (Class: 't-micro c-muted') {
-                          DYNAMICTEXT txt646 (Content: '{1}', ContentParams: ({1} = ShortSummary))
+                        CONTAINER div693 (Class: 't-micro c-muted') {
+                          DYNAMICTEXT txt692 (Content: '{1}', ContentParams: ({1} = ShortSummary))
                         }
                       }
-                      DYNAMICTEXT txt649 (Content: '{1}', ContentParams: ({1} = LineTotal))
+                      DYNAMICTEXT txt695 (Content: '{1}', ContentParams: ({1} = LineTotal))
                     }
                   }
                 }
               }
-              HTMLELEMENT div657 (tagName: 'div', tagContentMode: 'container', DynamicClasses: if $currentObject/IsCouponApplied then 't-small mt-8 c-green' else 't-small mt-8 c-warn', Visible: $currentObject/CouponLine != '') {
-                attribute at654 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
-                tagcontentcontainer c656 {
-                  DYNAMICTEXT txt655 (Content: '{1}', ContentParams: ({1} = CouponLine))
+              HTMLELEMENT div703 (tagName: 'div', tagContentMode: 'container', DynamicClasses: if $currentObject/IsCouponApplied then 't-small mt-8 c-green' else 't-small mt-8 c-warn', Visible: $currentObject/CouponLine != '') {
+                attribute at700 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+                tagcontentcontainer c702 {
+                  DYNAMICTEXT txt701 (Content: '{1}', ContentParams: ({1} = CouponLine))
                 }
               }
-              CONTAINER div682 (Class: 'mt-16') {
-                CONTAINER div660 (Class: 'sum-row') {
-                  DYNAMICTEXT txt658 (Content: 'SUBTOTAL_PAYLOAD', Class: 'lbl')
-                  DYNAMICTEXT txt659 (Content: '{1}', ContentParams: ({1} = Subtotal))
+              CONTAINER div728 (Class: 'mt-16') {
+                CONTAINER div706 (Class: 'sum-row') {
+                  DYNAMICTEXT txt704 (Content: 'SUBTOTAL_PAYLOAD', Class: 'lbl')
+                  DYNAMICTEXT txt705 (Content: '{1}', ContentParams: ({1} = Subtotal))
                 }
-                CONTAINER div663 (Class: 'sum-row discount', Visible: $currentObject/Discount != '') {
-                  DYNAMICTEXT txt661 (Content: '{1}', ContentParams: ({1} = DiscountLabel), Class: 'lbl')
-                  DYNAMICTEXT txt662 (Content: '{1}', ContentParams: ({1} = Discount))
+                CONTAINER div709 (Class: 'sum-row discount', Visible: $currentObject/Discount != '') {
+                  DYNAMICTEXT txt707 (Content: '{1}', ContentParams: ({1} = DiscountLabel), Class: 'lbl')
+                  DYNAMICTEXT txt708 (Content: '{1}', ContentParams: ({1} = Discount))
                 }
-                CONTAINER div669 (Class: 'sum-row', Visible: $currentObject/IsDelivery) {
-                  DYNAMICTEXT txt664 (Content: 'PIPELINE_TRANSIT_FEE', Class: 'lbl')
-                  HTMLELEMENT span668 (tagName: 'span', tagContentMode: 'container') {
-                    tagcontentcontainer c667 {
-                      DYNAMICTEXT txt665 (Content: '{1}', ContentParams: ({1} = DeliveryFee))
-                      HTMLELEMENT span666 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: ' <span class=''t-micro c-green'' title=''Delivery is free from {1}''>FREE_DISPATCH</span>', tagContentHTMLParams: ({1} = ThresholdText), Class: 'dc', Visible: $currentObject/IsFeeWaived)
+                CONTAINER div715 (Class: 'sum-row', Visible: $currentObject/IsDelivery) {
+                  DYNAMICTEXT txt710 (Content: 'PIPELINE_TRANSIT_FEE', Class: 'lbl')
+                  HTMLELEMENT span714 (tagName: 'span', tagContentMode: 'container') {
+                    tagcontentcontainer c713 {
+                      DYNAMICTEXT txt711 (Content: '{1}', ContentParams: ({1} = DeliveryFee))
+                      HTMLELEMENT span712 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: ' <span class=''t-micro c-green'' title=''Delivery is free from {1}''>FREE_DISPATCH</span>', tagContentHTMLParams: ({1} = ThresholdText), Class: 'dc', Visible: $currentObject/IsFeeWaived)
                     }
                   }
                 }
-                CONTAINER div672 (Class: 'sum-row') {
-                  DYNAMICTEXT txt670 (Content: '{1}', ContentParams: ({1} = TaxLabel), Class: 'lbl')
-                  DYNAMICTEXT txt671 (Content: '{1}', ContentParams: ({1} = Tax))
+                CONTAINER div718 (Class: 'sum-row') {
+                  DYNAMICTEXT txt716 (Content: '{1}', ContentParams: ({1} = TaxLabel), Class: 'lbl')
+                  DYNAMICTEXT txt717 (Content: '{1}', ContentParams: ({1} = Tax))
                 }
-                CONTAINER div675 (Class: 'sum-row', Visible: $currentObject/IsDelivery) {
-                  DYNAMICTEXT txt673 (Content: '{1}', ContentParams: ({1} = TipLabel), Class: 'lbl')
-                  DYNAMICTEXT txt674 (Content: '{1}', ContentParams: ({1} = TipAmount))
+                CONTAINER div721 (Class: 'sum-row', Visible: $currentObject/IsDelivery) {
+                  DYNAMICTEXT txt719 (Content: '{1}', ContentParams: ({1} = TipLabel), Class: 'lbl')
+                  DYNAMICTEXT txt720 (Content: '{1}', ContentParams: ({1} = TipAmount))
                 }
-                CONTAINER div681 (Class: 'sum-total') {
-                  DYNAMICTEXT txt676 (Content: 'EXEC_TOTAL', Class: 't-label')
-                  HTMLELEMENT span680 (tagName: 'span', tagContentMode: 'container', Class: 't-price-lg c-primary') {
-                    attribute at677 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''total''')
-                    tagcontentcontainer c679 {
-                      DYNAMICTEXT txt678 (Content: '{1}', ContentParams: ({1} = Total))
+                CONTAINER div727 (Class: 'sum-total') {
+                  DYNAMICTEXT txt722 (Content: 'EXEC_TOTAL', Class: 't-label')
+                  HTMLELEMENT span726 (tagName: 'span', tagContentMode: 'container', Class: 't-price-lg c-primary') {
+                    attribute at723 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''total''')
+                    tagcontentcontainer c725 {
+                      DYNAMICTEXT txt724 (Content: '{1}', ContentParams: ({1} = Total))
                     }
                   }
                 }
               }
-              HTMLELEMENT button697 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-lg btn-block mt-16 hide-phone') {
-                attribute at683 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                attribute at684 (attributeName: 'data-exec', attributeValueType: 'expression', attributeValueExpression: '''''')
-                attribute at685 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/HasUnavailable or $currentObject/IsBusy then ''disabled'' else ''''')
-                attribute at686 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Problem != '''' then ''true'' else ''false''')
-                attribute at687 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Problem))
-                attribute at688 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Place order and pay {1}', attributeValueTemplateParams: ({1} = Total))
-                event ev689 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ExecuteOrder(Form = $currentObject))
-                tagcontentcontainer c696 {
-                  HTMLELEMENT span693 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                    attribute at690 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c692 {
-                      DYNAMICTEXT txt691 (Content: 'bolt')
+              HTMLELEMENT button743 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-lg btn-block mt-16 hide-phone') {
+                attribute at729 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at730 (attributeName: 'data-exec', attributeValueType: 'expression', attributeValueExpression: '''''')
+                attribute at731 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/HasUnavailable or $currentObject/IsBusy then ''disabled'' else ''''')
+                attribute at732 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Problem != '''' then ''true'' else ''false''')
+                attribute at733 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Problem))
+                attribute at734 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Place order and pay {1}', attributeValueTemplateParams: ({1} = Total))
+                event ev735 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ExecuteOrder(Form = $currentObject))
+                tagcontentcontainer c742 {
+                  HTMLELEMENT span739 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at736 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c738 {
+                      DYNAMICTEXT txt737 (Content: 'bolt')
                     }
                   }
-                  DYNAMICTEXT txt694 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsBusy then 'executing…' else 'Execute Order --force'))
-                  DYNAMICTEXT txt695 (Content: '· {1}', ContentParams: ({1} = Total), Class: 'story-only')
+                  DYNAMICTEXT txt740 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsBusy then 'executing…' else 'Execute Order --force'))
+                  DYNAMICTEXT txt741 (Content: '· {1}', ContentParams: ({1} = Total), Class: 'story-only')
                 }
               }
-              HTMLELEMENT div705 (tagName: 'div', tagContentMode: 'container', Class: 'field-error mt-8 story-only', Visible: $currentObject/Problem != '') {
-                attribute at698 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
-                tagcontentcontainer c704 {
-                  HTMLELEMENT span702 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
-                    attribute at699 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c701 {
-                      DYNAMICTEXT txt700 (Content: 'error')
+              HTMLELEMENT div751 (tagName: 'div', tagContentMode: 'container', Class: 'field-error mt-8 story-only', Visible: $currentObject/Problem != '') {
+                attribute at744 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+                tagcontentcontainer c750 {
+                  HTMLELEMENT span748 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                    attribute at745 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c747 {
+                      DYNAMICTEXT txt746 (Content: 'error')
                     }
                   }
-                  DYNAMICTEXT txt703 (Content: '{1}', ContentParams: ({1} = Problem))
+                  DYNAMICTEXT txt749 (Content: '{1}', ContentParams: ({1} = Problem))
                 }
               }
-              DYNAMICTEXT txt706 (Content: 'Executing creates the order and starts the simulated payment. No real charge is made.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+              DYNAMICTEXT txt752 (Content: 'Executing creates the order and starts the simulated payment. No real charge is made.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
             }
           }
         }
-        CONTAINER div730 (Class: 'phone-exec') {
-          CONTAINER div714 {
-            CONTAINER div711 (Class: 't-micro c-muted') {
-              DYNAMICTEXT txt710 (Content: 'EXEC_TOTAL')
+        CONTAINER div776 (Class: 'phone-exec') {
+          CONTAINER div760 {
+            CONTAINER div757 (Class: 't-micro c-muted') {
+              DYNAMICTEXT txt756 (Content: 'EXEC_TOTAL')
             }
-            CONTAINER div713 (Class: 'price') {
-              DYNAMICTEXT txt712 (Content: '{1}', ContentParams: ({1} = Total))
+            CONTAINER div759 (Class: 'price') {
+              DYNAMICTEXT txt758 (Content: '{1}', ContentParams: ({1} = Total))
             }
           }
-          HTMLELEMENT button729 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-lg') {
-            attribute at715 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-            attribute at716 (attributeName: 'data-exec', attributeValueType: 'expression', attributeValueExpression: '''''')
-            attribute at717 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/HasUnavailable or $currentObject/IsBusy then ''disabled'' else ''''')
-            attribute at718 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Problem != '''' then ''true'' else ''false''')
-            attribute at719 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Problem))
-            attribute at720 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Place order and pay {1}', attributeValueTemplateParams: ({1} = Total))
-            event ev721 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ExecuteOrder(Form = $currentObject))
-            tagcontentcontainer c728 {
-              HTMLELEMENT span725 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-                attribute at722 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                tagcontentcontainer c724 {
-                  DYNAMICTEXT txt723 (Content: 'bolt')
+          HTMLELEMENT button775 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-lg') {
+            attribute at761 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at762 (attributeName: 'data-exec', attributeValueType: 'expression', attributeValueExpression: '''''')
+            attribute at763 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/HasUnavailable or $currentObject/IsBusy then ''disabled'' else ''''')
+            attribute at764 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Problem != '''' then ''true'' else ''false''')
+            attribute at765 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Problem))
+            attribute at766 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Place order and pay {1}', attributeValueTemplateParams: ({1} = Total))
+            event ev767 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ExecuteOrder(Form = $currentObject))
+            tagcontentcontainer c774 {
+              HTMLELEMENT span771 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at768 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c770 {
+                  DYNAMICTEXT txt769 (Content: 'bolt')
                 }
               }
-              DYNAMICTEXT txt726 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsBusy then 'executing…' else 'Execute Order --force'))
-              DYNAMICTEXT txt727 (Content: '· {1}', ContentParams: ({1} = Total), Class: 'story-only')
+              DYNAMICTEXT txt772 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsBusy then 'executing…' else 'Execute Order --force'))
+              DYNAMICTEXT txt773 (Content: '· {1}', ContentParams: ({1} = Total), Class: 'story-only')
             }
           }
         }

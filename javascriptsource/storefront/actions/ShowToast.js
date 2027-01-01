@@ -20,51 +20,6 @@ import { Big } from "big.js";
  */
 export async function ShowToast(message, kind, linkText, linkSelector) {
 	// BEGIN USER CODE
-	const box = document.querySelector(".toasts");
-	if (!box || !message) return false;
-	return new Promise(done => {
-	    const resolve = used => {
-	        if (used && linkSelector) document.querySelector(linkSelector)?.click();
-	        done(used);
-	    };
-	    if (!linkText || linkSelector) done(false);
-	    const el = (tag, cls, text) => {
-	        const e = document.createElement(tag);
-	        if (cls) e.className = cls;
-	        if (text) e.textContent = text;
-	        return e;
-	    };
-	    const icon = (name, size) => {
-	        const i = el("span", "ms " + size, name);
-	        i.setAttribute("aria-hidden", "true");
-	        return i;
-	    };
-	    const toast = el("div", "toast " + (kind === "ok" ? "" : kind));
-	    toast.setAttribute("role", kind === "error" ? "alert" : "status");
-	    toast.append(icon({ error: "error", warn: "warning", info: "info" }[kind] || "check_circle", "md"), el("span", "", message));
-	    const close = used => {
-	        toast.remove();
-	        resolve(used);
-	    };
-	    if (linkText) {
-	        const link = el("a", "", linkText);
-	        link.href = "#";
-	        link.onclick = e => {
-	            e.preventDefault();
-	            close(true);
-	        };
-	        toast.append(link);
-	    }
-	    const x = el("button", "toast-x");
-	    x.type = "button";
-	    x.setAttribute("aria-label", "Close notification");
-	    x.append(icon("close", "sm"));
-	    x.onclick = () => close(false);
-	    toast.append(x);
-	    toast.closeToast = close;
-	    box.append(toast);
-	    while (box.children.length > 3) box.firstElementChild.closeToast(false);
-	    if (kind !== "error") setTimeout(() => toast.isConnected && close(false), kind === "warn" || (linkText && !linkSelector) ? 6000 : 4000);
-	});
+	return window.gitPizza.toast(message, kind, linkText, linkSelector);
 	// END USER CODE
 }

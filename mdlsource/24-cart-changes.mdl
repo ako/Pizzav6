@@ -107,6 +107,14 @@ begin
   change $Cart ("ItemCount" = 0, Ordering.Cart_Coupon = empty, "UpdatedAt" = [%CurrentDateTime%]) commit;
 end;
 
+/** After the payment the checkout starts empty again, with its defaults (BR-CHK-21). */
+create or modify microflow Ordering.SUB_ForgetDetails("Cart": Ordering.Cart)
+folder 'Cart'
+begin
+  change $Cart ("OrderType" = Ordering.OrderType.DELIVERY, "TipOption" = Ordering.TipOption.FIFTEEN, "PaymentMethod" = Ordering.PaymentMethod.CARD, "TestCard" = Ordering.TestCard.VISA_4242,
+    "ContactName" = empty, "ContactEmail" = empty, "ContactPhone" = empty, "AddressLine1" = empty, "AddressLine2" = empty, "City" = 'San Francisco', "State" = 'CA', "Zip" = empty, "DeliveryNotes" = empty) commit;
+end;
+
 /** Checks a code and attaches the coupon unless it is invalid; then the current coupon stays (BR-CART-14, BR-CART-15). */
 create or modify microflow Ordering.SUB_ApplyCoupon("Cart": Ordering.Cart, "Code": String) returns Ordering.CouponCheck as $Check
 folder 'Cart'

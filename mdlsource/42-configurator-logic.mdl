@@ -496,7 +496,11 @@ $$;
 create or modify nanoflow Storefront.NAV_Choose("Build": Storefront.Build, "GroupCode": String, "Code": String) folder 'Configurator'
 begin
   call javascript action Storefront.TakeTurn("Queue" = 'build');
-  call microflow Storefront.ACT_Choose("Build" = $Build, "GroupCode" = $GroupCode, "Code" = $Code);
+  call microflow Storefront.ACT_Choose("Build" = $Build, "GroupCode" = $GroupCode, "Code" = $Code) on error without rollback begin
+    call javascript action Storefront.EndTurn("Queue" = 'build');
+    call nanoflow Storefront.SUB_TellFailure();
+    return;
+  end error;
   call javascript action Storefront.EndTurn("Queue" = 'build');
 end;
 
@@ -504,7 +508,11 @@ end;
 create or modify nanoflow Storefront.NAV_Deploy("Build": Storefront.Build) folder 'Configurator'
 begin
   call javascript action Storefront.TakeTurn("Queue" = 'build');
-  $Notices = call microflow Storefront.ACT_Deploy("Build" = $Build);
+  $Notices = call microflow Storefront.ACT_Deploy("Build" = $Build) on error without rollback begin
+    call javascript action Storefront.EndTurn("Queue" = 'build');
+    call nanoflow Storefront.SUB_TellFailure();
+    return;
+  end error;
   call javascript action Storefront.EndTurn("Queue" = 'build');
   if $Build/State = 'DONE' then
     $WentBack = call javascript action Storefront.GoBack();

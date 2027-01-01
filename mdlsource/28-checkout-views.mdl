@@ -12,10 +12,9 @@ create or modify non-persistent entity Storefront.CheckoutForm (
   "IsBusy": Boolean default false,
   "Line1": String(80), "Line2": String(80), "City": String(40), "State": String(2), "Zip": String(5), "Notes": String(140),
   "ContactName": String(80), "ContactEmail": String(254), "ContactPhone": String(20),
-  "ErrLine1": String(100), "ErrCity": String(100), "ErrState": String(100), "ErrZip": String(100), "ErrName": String(100), "ErrEmail": String(100), "ErrPhone": String(100), "ErrPayment": String(100),
+  "ErrLine1": String(100), "ErrCity": String(100), "ErrState": String(100), "ErrZip": String(100), "ErrZone": String(100), "ErrName": String(100), "ErrEmail": String(100), "ErrPhone": String(100), "ErrPayment": String(100),
   /** How many details are wrong; more than one also gives a summary (BR-ERR-05). */
   "ErrorCount": Integer default 0,
-  "AllMessages": String(1000),
   /** OK, OUTSIDE or empty while the ZIP code is not complete. */
   "ZoneState": String(10),
   "ZoneText": String(200),

@@ -46,7 +46,7 @@ test('US-122 error: no stage is reached while the payment failed', async ({ page
   await status(page, 'PAYMENT_FAILED');
   await expect(page.locator('.pipe-step')).toHaveCount(5);
   await expect(page.locator('.pipe-step.done, .pipe-step.current')).toHaveCount(0);
-  await expect(page.getByRole('alert')).toContainText(/PAYMENT_FAILED \/\/.*This order will be rolled back automatically at \d\d:\d\d if not paid\./);
+  await expect(page.locator('.page').getByRole('alert')).toContainText(/PAYMENT_FAILED \/\/.*This order will be rolled back automatically at \d\d:\d\d if not paid\./);
 });
 
 test('US-123 main: the log is written like a build log and follows its newest line', async ({ page }) => {
@@ -71,7 +71,7 @@ test('US-123 main: the log is written like a build log and follows its newest li
   await expect(more).toBeHidden();
 });
 
-test('US-123 US-131 error: an order that the store cancelled says so, without internal lines', async ({ page }) => {
+test('US-123 error, US-131 main: an order that the store cancelled says so, without internal lines', async ({ page }) => {
   await find(page, 'MX-1025', 'kevin.nguyen@example.net');
   await expect(log(page)).toContainText('[ROLLBACK]Order cancelled by the store. Refund issued.');
   await expect(log(page)).toContainText('[OVEN]Entered OVEN_01 at 850°F. Bake timer 01:30.');
@@ -155,12 +155,12 @@ test('US-133 error: the same answer for a wrong number and a wrong email; empty 
   await expect(page.locator('.field-error')).toHaveText(['ORDER_NUMBER is required', 'CONTACT_EMAIL is required']);
   await expect(page.getByLabel('ORDER_NUMBER')).toBeFocused();
   await lookup(page, 'MX-1001', 'someone.else@example.com');
-  await expect(page.getByRole('alert')).toContainText('No order matches MX-1001 and this email. Check both values and try again.');
+  await expect(page.locator('.page').getByRole('alert')).toContainText('No order matches MX-1001 and this email. Check both values and try again.');
   await lookup(page, 'MX-9999', 'jordan.lee@example.com');
-  await expect(page.getByRole('alert')).toContainText('No order matches MX-9999 and this email. Check both values and try again.');
+  await expect(page.locator('.page').getByRole('alert')).toContainText('No order matches MX-9999 and this email. Check both values and try again.');
 });
 
-test('US-134 error: an altered link shows no order and two ways on', async ({ page }) => {
+test('US-134 main: an altered link shows no order and two ways on', async ({ page }) => {
   const path = await track(page, DRINK_AND_SIDE);
   const altered = path.slice(0, -1) + (path.endsWith('a') ? 'b' : 'a');
   await open(page, altered);
@@ -193,14 +193,14 @@ test('US-135 error: without an order ./track.log opens the lookup', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('git log --grep');
 });
 
-test('US-136 error: the sixth wrong lookup is refused, also with the right email', async ({ page }) => {
+test('US-136 main: the sixth wrong lookup is refused, also with the right email', async ({ page }) => {
   await open(page, SCREENS.track);
   for (let n = 1; n <= 5; n++) {
     await lookup(page, `MX-900${n}`);
-    await expect(page.getByRole('alert')).toContainText(`No order matches MX-900${n}`);
+    await expect(page.locator('.page').getByRole('alert')).toContainText(`No order matches MX-900${n}`);
   }
   await lookup(page, 'MX-1001');
-  await expect(page.getByRole('alert')).toContainText('Too many attempts. Try again in 10 minutes.');
+  await expect(page.locator('.page').getByRole('alert')).toContainText('Too many attempts. Try again in 10 minutes.');
   await expect(page).toHaveURL(/p\/track$/);
 });
 

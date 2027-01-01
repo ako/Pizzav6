@@ -1,0 +1,61 @@
+mdl 1;
+
+/** An unexpected error as the visitor sees it: a code to mention, and the screen to try again. */
+create or modify non-persistent entity Storefront.Incident ("Code": String(30), "Path": String(60));
+grant create, read *, write ("Path") on entity Storefront.Incident to Storefront.Guest;
+
+/** Gives an unexpected error its code and writes that to the log, near the technical details that the runtime wrote itself (BR-ERR-02). */
+create or modify microflow Storefront.ACT_ReportIncident("Path": String(60)) returns Storefront.Incident as $Incident
+folder 'Errors'
+begin
+  $Time = call java action Ordering.FormatStoreTime("Moment" = [%CurrentDateTime%], "Pattern" = 'yyyyMMdd-HHmmss');
+  $Mark = call java action Ordering.RandomText("Length" = 4, "Characters" = '0123456789ABCDEF');
+  declare $Screen String = if $Path = empty or $Path = '' then 'unknown' else replaceAll($Path, '[^A-Za-z0-9/_.-]', '?');
+  $Incident = create Storefront.Incident ("Code" = 'ERR-' + $Time + '-' + $Mark, "Path" = $Path);
+  -- A tracking link gives access to an order, so the log gets only the name of the screen.
+  log error node 'Incident' '{1} screen={2} user=guest' with ({1} = $Incident/Code, {2} = replaceAll($Screen, '(?<=^/p/[a-z0-9-]{1,40})/.*$', ''));
+  return $Incident;
+end;
+grant execute on microflow Storefront.ACT_ReportIncident to Storefront.Guest;
+
+create or modify nanoflow Storefront.DS_Incident() returns Storefront.Incident as $Incident
+folder 'Errors'
+begin
+  $Path = call javascript action Storefront.ErrorPath("IsFailure" = true);
+  $Incident = call microflow Storefront.ACT_ReportIncident("Path" = $Path);
+  return $Incident;
+end;
+
+/** The address that does not exist, for the decorative trace. */
+create or modify nanoflow Storefront.DS_MissingPath() returns Storefront.Incident as $Incident
+folder 'Errors'
+begin
+  $Path = call javascript action Storefront.ErrorPath("IsFailure" = false);
+  $Incident = create Storefront.Incident ("Path" = $Path);
+  return $Incident;
+end;
+
+create or modify nanoflow Storefront.NAV_ErrorOpened() folder 'Errors'
+begin
+  call javascript action Storefront.DressErrorPage();
+end;
+
+/** RETRY_DEPLOYMENT: loads the screen that failed again. */
+create or modify nanoflow Storefront.NAV_Retry() folder 'Errors'
+begin
+  $Path = call javascript action Storefront.ErrorPath("IsFailure" = true);
+  call javascript action Storefront.LoadAgain("Path" = $Path);
+end;
+
+/** ./track.log on the error page: the order opened last, or the lookup. */
+create or modify nanoflow Storefront.NAV_TrackFromError() folder 'Errors'
+begin
+  $Session = call microflow Storefront.DS_GuestSession();
+  call nanoflow Storefront.NAV_Track("Session" = $Session);
+end;
+grant execute on nanoflow Storefront.NAV_TrackFromError to Storefront.Guest;
+
+grant execute on nanoflow Storefront.DS_Incident to Storefront.Guest;
+grant execute on nanoflow Storefront.DS_MissingPath to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ErrorOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Retry to Storefront.Guest;

@@ -47,6 +47,7 @@ public class EnsureGuestSession extends UserAction<java.lang.Boolean>
 		        IMendixObject session = Core.instantiate(ctx, "Storefront.GuestSession");
 		        session.setValue(ctx, "Storefront.GuestSession_User", user.getId());
 		        session.setValue(ctx, "SeenResetAt", new java.util.Date());
+		        session.setValue(ctx, "Key", java.util.UUID.randomUUID().toString());
 		        session.setValue(ctx, "CartLabel", "Cart, empty");
 		        Core.commit(ctx, java.util.Arrays.asList(cart, session));
 		        ctx.endTransaction();

@@ -5,4 +5,5 @@ alter app security (SecurityLevel: PRODUCTION, EnableDemoUsers: false, EnableGue
 create or modify navigation Responsive
   app title 'Git Pizza MxDev'
   app icon Atlas_Core.Content.Mendix
-  home page Storefront.Home;
+  home page Storefront.Home
+  not found page Storefront.NotFound;

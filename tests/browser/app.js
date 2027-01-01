@@ -7,14 +7,14 @@ const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 900, height: 1000 };
 const SCREENS = { home: '/p/home', menu: '/p/menu/PIZZAS', cart: '/p/cart', checkout: '/p/checkout', track: '/p/track' };
 
-/** Opens a path and waits until the shell has its data. */
+/** Opens a path and waits until the shell has its data, or an error page, which has no shell. */
 async function open(page, path = '/') {
-  await page.goto(path);
-  const full = page.getByText('The current license does not allow more users'), header = page.locator('.app-header');
-  await base.expect(header.or(full).first()).toBeVisible({ timeout: 30_000 });
+  const isFull = () => page.url().endsWith('/login.html');
+  const go = async () => { await page.goto(path); await base.expect(page.locator('.app-header, .err-page').first()).toBeVisible({ timeout: 30_000 }); };
+  await go();
   // The trial licence has six sessions. When they are taken, for instance by someone who looks at the app, wait for one.
-  for (let n = 0; n < 5 && await full.isVisible(); n++) { await page.waitForTimeout(5000); await page.goto(path); await base.expect(header.or(full).first()).toBeVisible({ timeout: 30_000 }); }
-  await base.expect(header).toBeVisible();
+  for (let n = 0; n < 5 && isFull(); n++) { await page.waitForTimeout(5000); await go(); }
+  base.expect(isFull(), 'the server gives no session').toBe(false);
 }
 
 /** Presses Escape once the pop-up has the focus. */
@@ -67,10 +67,10 @@ const endSession = page => leave(page.context());
 
 // Every test starts with an empty session of its own and ends it.
 const test = base.test.extend({
-  context: async ({ context }, use) => {
+  context: async ({ context, browser }, use) => {
     watch(context);
     await use(context);
-    await leave(context);
+    for (const c of browser.contexts()) await leave(c); // also of a second browser that a test opened
   },
 });
 

@@ -59,7 +59,7 @@ begin
   end if;
   $Errors = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
   change $Form ("ErrLine1" = $Errors/Line1, "ErrCity" = $Errors/City, "ErrState" = $Errors/State, "ErrZip" = $Errors/Zip, "ErrName" = $Errors/ContactName, "ErrEmail" = $Errors/ContactEmail,
-    "ErrPhone" = $Errors/ContactPhone, "ErrPayment" = $Errors/Payment, "ErrorCount" = $Errors/ErrorCount, "AllMessages" = $Errors/AllMessages);
+    "ErrPhone" = $Errors/ContactPhone, "ErrPayment" = $Errors/Payment, "ErrorCount" = $Errors/ErrorCount, "ErrZone" = $Errors/Zone);
 end;
 
 /** Fills the checkout screen from the cart as it is now. */
@@ -242,6 +242,22 @@ target.focus({ preventScroll: true });
 target.scrollIntoView({ block: "center" });
 return true;
 $$;
+
+/** Puts the focus on a field, or on the first button of a group. */
+create or modify javascript action Storefront.FocusField("FieldId": String not null) returns Boolean platform Web as $$
+const field = document.getElementById(fieldId);
+const target = field?.matches("input, textarea") ? field : field?.querySelector("button");
+target?.focus({ preventScroll: true });
+target?.scrollIntoView({ block: "center" });
+return !!target;
+$$;
+
+/** From the summary of the errors to one of them. */
+create or modify nanoflow Storefront.NAV_ToField("FieldId": String) folder 'Checkout'
+begin
+  call javascript action Storefront.FocusField("FieldId" = $FieldId);
+end;
+grant execute on nanoflow Storefront.NAV_ToField to Storefront.Guest;
 
 create or modify javascript action Storefront.Wait("Milliseconds": Integer not null) returns Boolean platform Web as $$
 return new Promise(done => setTimeout(() => done(true), Number(milliseconds)));

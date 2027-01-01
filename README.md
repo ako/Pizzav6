@@ -19,6 +19,11 @@ The app is for guests only. Payments, kitchen and delivery are simulated; the se
 
 The demo data is also restored every day at 04:00 of the store (America/Los_Angeles).
 
+A guest session ends 10 minutes after the last tab was closed (the default of Mendix).
+
+To see the error page for an unexpected error, put something in the cart, take the product from the line in the database and reload:
+`update ordering$cartline set ordering$cartline_product = null;` The code on the page is in the log, next to the details.
+
 ## Verify
 
 Start the app first, with fresh demo data, a simulation that runs twice as fast and a runtime that writes its sessions every four minutes (see `FINDINGS.md`):
@@ -32,6 +37,11 @@ Start the app first, with fresh demo data, a simulation that runs twice as fast 
 `verify` runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the build, the browser tests in
 `tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`.
 
+Speed with 10,000 orders, on a database that may be thrown away:
+
+    psql -h localhost -U mendix -d gitpizza -f tests/performance/orders.sql
+    NODE_PATH=$(npm root -g) node tests/performance/steps.js
+
 ## Where things are
 
 | Folder | Content |
@@ -41,7 +51,7 @@ Start the app first, with fresh demo data, a simulation that runs twice as fast 
 | `widgetsource/livetimer` | source of the one widget of this project: a timer that calls an action |
 | `resources/seed/` | the demo data |
 | `tests/` | unit tests and browser tests |
-| `docs/brain/` | decisions |
+| `docs/brain/` | decisions, once promoted; until then they are at the end of `FINDINGS.md` |
 | `FINDINGS.md` | what was surprising |
 
 ## Third-party material

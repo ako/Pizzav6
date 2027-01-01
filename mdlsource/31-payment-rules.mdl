@@ -74,6 +74,7 @@ begin
     else if $Status = Ordering.OrderStatus.BAKING or $Status = Ordering.OrderStatus.QA_CHECK then 'ROLLBACK REJECTED — your order is already in the oven.'
     else if $Status = Ordering.OrderStatus.READY_FOR_DISPATCH or $Status = Ordering.OrderStatus.READY_FOR_PICKUP then 'ROLLBACK REJECTED — your order is already packed.'
     else if $Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then 'ROLLBACK REJECTED — your order is already on its way.'
+    else if $Status = Ordering.OrderStatus.CANCELLED then 'This order is already ROLLED_BACK.'
     else 'ROLLBACK REJECTED — this order can no longer be cancelled.';
 end;
 

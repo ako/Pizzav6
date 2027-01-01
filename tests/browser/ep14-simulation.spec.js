@@ -31,7 +31,7 @@ test('US-265 error: a guest cannot find or open a simulated order', async ({ pag
   const [email] = sql('select contactemail from ordering$order where ordernumber = 1028;');
   await open(page, SCREENS.track);
   await lookup(page, 'MX-1028', email);
-  await expect(page.getByRole('alert')).toContainText('No order matches MX-1028 and this email.');
+  await expect(page.locator('.page').getByRole('alert')).toContainText('No order matches MX-1028 and this email.');
 });
 
 test('US-270 main: the app starts with the demo data of the seed and says so in the log', async ({ page }) => {

@@ -344,7 +344,7 @@ retrieve $Now from Ordering.Order where OrderNumber = 99001 first;
 
 /**
  * @test BR-ORD-08 a guest cannot cancel an order that is CANCELLED
- * @expect $R = 'ROLLBACK REJECTED — this order can no longer be cancelled.'
+ * @expect $R = 'This order is already ROLLED_BACK.'
  * @expect $Now/Status = Ordering.OrderStatus.CANCELLED
  */
 $Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.CANCELLED, "Total" = 20, "PlacedAt" = [%CurrentDateTime%], "TimerAnchorAt" = [%CurrentDateTime%]);
@@ -574,4 +574,44 @@ $Order = create Ordering.Order ("OrderNumber" = 99001, "Source" = Ordering.Order
 commit $Order;
 $Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1);
 $Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+/
+
+/**
+ * @test US-285 a second rollback is told that the order is already rolled back, and refunds nothing
+ * @expect $First = ''
+ * @expect $Second = 'This order is already ROLLED_BACK.'
+ * @expect $ChangeCount = 1
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.REFUNDED
+ * @expect $After/RefundId = $RefundId
+ */
+$New = create Ordering.Order ("OrderNumber" = 99285, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.QUEUED, "PaymentStatus" = Ordering.PaymentStatus.PAID);
+commit $New;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Status" = Ordering.AttemptStatus.SUCCEEDED, "Amount" = 10, Ordering.PaymentAttempt_Order = $New);
+commit $Attempt;
+$First = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99285);
+retrieve $Before from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $New first;
+declare $RefundId String = $Before/RefundId;
+$Second = call microflow Ordering.SUB_CancelByGuest("OrderNumber" = 99285);
+retrieve $After from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $New first;
+retrieve $Changes from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $New;
+$ChangeCount = count $Changes;
+retrieve $Order from Ordering.Order where OrderNumber = 99285 first;
+/
+
+/**
+ * @test BR-CHK-21 after the payment the cart and the details of the checkout are empty again
+ * @expect $After/ItemCount = 0
+ * @expect $After/ContactEmail = empty
+ * @expect $After/Zip = empty
+ * @expect $After/TipOption = Ordering.TipOption.FIFTEEN
+ * @expect $After/OrderType = Ordering.OrderType.DELIVERY
+ */
+$Cart = create Ordering.Cart ("ItemCount" = 2, "ContactEmail" = 'bea@example.com', "Zip" = '94110', "OrderType" = Ordering.OrderType.PICKUP, "TipOption" = Ordering.TipOption.NONE);
+commit $Cart;
+$Order = create Ordering.Order ("OrderNumber" = 99221, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, Ordering.Order_Cart = $Cart);
+commit $Order;
+$Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = 1, "Status" = Ordering.AttemptStatus.PROCESSING, Ordering.PaymentAttempt_Order = $Order);
+commit $Attempt;
+call microflow Simulation.SUB_PaymentSucceeded("Order" = $Order, "Attempt" = $Attempt);
+retrieve $After from $Order/Ordering.Order_Cart;
 /

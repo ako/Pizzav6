@@ -5,6 +5,8 @@ create or modify module role Storefront.Guest;
 
 /** What the shell shows of a visitor: cart count and latest order. One object per guest session, owned by the anonymous user. */
 create or modify persistent entity Storefront.GuestSession (
+  /** Random text by which the browser sees that its session is a new one. */
+  "Key": String(36),
   "CartCount": Integer default 0,
   "CartBubble": String(3),
   "CartLabel": String(40),
@@ -45,6 +47,7 @@ synchronized (LOCK) {
         IMendixObject session = Core.instantiate(ctx, "Storefront.GuestSession");
         session.setValue(ctx, "Storefront.GuestSession_User", user.getId());
         session.setValue(ctx, "SeenResetAt", new java.util.Date());
+        session.setValue(ctx, "Key", java.util.UUID.randomUUID().toString());
         session.setValue(ctx, "CartLabel", "Cart, empty");
         Core.commit(ctx, java.util.Arrays.asList(cart, session));
         ctx.endTransaction();

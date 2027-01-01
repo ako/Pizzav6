@@ -21,7 +21,7 @@ for (const width of WIDTHS) {
   });
   screen('SCR-10 lookup not found', {
     ...LOOKUP, proto: proto('not-found'),
-    app: async p => { await ready(p); await lookup(p, 'MX-1999', 'taylor.brooks@example.com'); await expect(p.getByRole('alert')).toBeVisible(); },
+    app: async p => { await ready(p); await lookup(p, 'MX-1999', 'taylor.brooks@example.com'); await expect(p.locator('.page').getByRole('alert')).toBeVisible(); },
   });
 }
 

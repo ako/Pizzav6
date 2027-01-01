@@ -111,3 +111,24 @@ The courier group (EP-13) is commit eeb5a11: it was pushed without a title by mi
 - `mxcli test` runs every test in one transaction at a time but the simulation clock keeps running in the test app. Two writers on the same order end in "serialization failure", so a test that needs a fixed order number takes the next one instead.
 - The housekeeping removes simulated orders 24 hours after they ended, and checks every 5 minutes (the story allows 15).
 - No screen and no address starts a reset. The browser tests that need one use the database, or the restart of the app.
+
+## EP-15 Errors
+
+- The runtime answers `/p/menu` with a redirect to `/#/menu`, and the client turns that into `/p/menu` again. While the app starts, `location.pathname` is therefore `/`.
+- An address under `/p/` that no page has shows the "not found" page of the navigation profile. An address outside `/p/`, such as `/foo`, is answered by the web server of the runtime with an empty 404; the model has no place to change that.
+- Mendix shows its own dialog for every failed request, also for a timer that refreshes in the background. `theme/web/guard.js` runs before the client, replaces the dialog by a toast, a banner or the error page, and tells from the last click whether somebody waits for the answer.
+- When the client cannot start a session it goes to `login.html`. Without care for that, an error page that redirects there would load for ever.
+- A nanoflow that stops on a failed request does not run what follows it. The cart and the configurator kept their queue closed after a lost connection; both now release it in the error handler.
+- `replaceAll` in a microflow expression does not know groups: `$1` is written as such.
+
+## Decisions
+
+Captured with `mxcli brain capture` but not promoted: that step is for a person, and the queue is not in git. Hence the same list here.
+
+- The app has guests only: no accounts, no staff screens. Everything a visitor owns hangs on the anonymous Mendix user of the browser session; another browser reaches an order only with its tracking link or with number plus email.
+- Domain logic lives in Ordering, Catalog and Simulation; Storefront holds only screens and what a screen needs. Prices and status steps are never calculated in Storefront.
+- Payments, kitchen, couriers, pickups and simulated customers are driven by one Java clock that ticks every second, not by scheduled events (those start at most once a minute) and not by workflows (no step is done by a person).
+- Screens refresh by asking the server every few seconds: the shell for cart and session, tracking for the order. No websockets.
+- An order keeps a copy of names and prices. A change of the menu never changes an order.
+- Pages are written as templates in mdlsource/templates with the HTML classes of the prototype, and turned into the .mdl next to them, because every screen has to match the prototype to the pixel.
+- theme/web/guard.js replaces every error dialog of Mendix: toast, banner or error page. Do not add another way to show failures.

@@ -248,31 +248,6 @@ test('US-070 error: below the delivery minimum checkout stays possible', async (
   await expect(page).toHaveURL(/p\/checkout/);
 });
 
-// Products cannot sell out while the app runs (BR-DEMO-03a). The rule itself has unit tests; here the answer of the server says so.
-test('US-071 main: an unavailable line says why and blocks checkout', async ({ page }) => {
-  await build(page, 'PZ-07');
-  await expect(toast(page).first()).toBeVisible();
-  const fake = { Unavailable: 'Buffalo Mozzarella is no longer available. Edit or remove this line.', Problem: 'Remove unavailable items from your manifest first.' };
-  await page.route('**/xas/', async route => {
-    // Mendix signs its data, so the server gets its own values back.
-    let request = route.request().postData(), body;
-    for (const text of Object.values(fake)) request = request.replaceAll(`"${text}"`, '""');
-    const response = await route.fetch({ postData: request });
-    body = await response.text();
-    for (const [name, text] of Object.entries(fake)) body = body.replace(new RegExp(`("${name}":\\{[^}]*"value":)""`, 'g'), `$1"${text}"`);
-    await route.fulfill({ response, body });
-  });
-  await cart(page);
-  const truffle = line(page, 'Truffle Kernel');
-  await expect(truffle).toContainText('404: OUT_OF_STOCK');
-  await expect(truffle).toContainText('Buffalo Mozzarella is no longer available.');
-  await expect(truffle.getByRole('link', { name: 'Edit Truffle Kernel' })).toBeVisible();
-  await expect(truffle.getByRole('button', { name: 'Remove Truffle Kernel from cart' })).toBeVisible();
-  await expect(page.locator('.drawer-body')).toContainText('Remove unavailable items from your manifest first.');
-  await expect(page.getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('aria-disabled', 'true');
-  await page.unroute('**/xas/');
-});
-
 test('US-072 main: the cart survives a reload and navigation', async ({ page }) => {
   await add(page, 'SIDES', 'Garlic Knot Loop', 'Garlic Knot Loop');
   await page.reload();

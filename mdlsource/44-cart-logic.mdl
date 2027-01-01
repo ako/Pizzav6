@@ -326,7 +326,11 @@ end;
 create or modify nanoflow Storefront.NAV_StepLine("Sheet": Storefront.CartSheet, "Line": Storefront.SheetLine, "Step": Integer) folder 'Cart'
 begin
   call javascript action Storefront.TakeTurn("Queue" = 'cart');
-  call microflow Storefront.ACT_StepLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber, "Step" = $Step);
+  call microflow Storefront.ACT_StepLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber, "Step" = $Step) on error without rollback begin
+    call javascript action Storefront.EndTurn("Queue" = 'cart');
+    call nanoflow Storefront.SUB_TellFailure();
+    return;
+  end error;
   call javascript action Storefront.EndTurn("Queue" = 'cart');
 end;
 
@@ -334,7 +338,11 @@ end;
 create or modify nanoflow Storefront.NAV_RemoveLine("Sheet": Storefront.CartSheet, "Line": Storefront.SheetLine) folder 'Cart'
 begin
   call javascript action Storefront.TakeTurn("Queue" = 'cart');
-  $Removed = call microflow Storefront.ACT_RemoveLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber);
+  $Removed = call microflow Storefront.ACT_RemoveLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber) on error without rollback begin
+    call javascript action Storefront.EndTurn("Queue" = 'cart');
+    call nanoflow Storefront.SUB_TellFailure();
+    return;
+  end error;
   call javascript action Storefront.EndTurn("Queue" = 'cart');
   if $Removed != empty then
     $Undo = call javascript action Storefront.ShowToast("Message" = 'Removed ' + $Removed/ProductName + ' from MANIFEST.LOCK.', "Kind" = 'info', "LinkText" = 'Undo', "LinkSelector" = '');

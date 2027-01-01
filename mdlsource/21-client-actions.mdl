@@ -9,52 +9,49 @@ create or modify javascript action Storefront.ShowToast(
   /** Element the link clicks. With it the action does not wait for the visitor. */
   "LinkSelector": String
 ) returns Boolean platform Web as $$
-const box = document.querySelector(".toasts");
-if (!box || !message) return false;
-return new Promise(done => {
-    const resolve = used => {
-        if (used && linkSelector) document.querySelector(linkSelector)?.click();
-        done(used);
-    };
-    if (!linkText || linkSelector) done(false);
-    const el = (tag, cls, text) => {
-        const e = document.createElement(tag);
-        if (cls) e.className = cls;
-        if (text) e.textContent = text;
-        return e;
-    };
-    const icon = (name, size) => {
-        const i = el("span", "ms " + size, name);
-        i.setAttribute("aria-hidden", "true");
-        return i;
-    };
-    const toast = el("div", "toast " + (kind === "ok" ? "" : kind));
-    toast.setAttribute("role", kind === "error" ? "alert" : "status");
-    toast.append(icon({ error: "error", warn: "warning", info: "info" }[kind] || "check_circle", "md"), el("span", "", message));
-    const close = used => {
-        toast.remove();
-        resolve(used);
-    };
-    if (linkText) {
-        const link = el("a", "", linkText);
-        link.href = "#";
-        link.onclick = e => {
-            e.preventDefault();
-            close(true);
-        };
-        toast.append(link);
-    }
-    const x = el("button", "toast-x");
-    x.type = "button";
-    x.setAttribute("aria-label", "Close notification");
-    x.append(icon("close", "sm"));
-    x.onclick = () => close(false);
-    toast.append(x);
-    toast.closeToast = close;
-    box.append(toast);
-    while (box.children.length > 3) box.firstElementChild.closeToast(false);
-    if (kind !== "error") setTimeout(() => toast.isConnected && close(false), kind === "warn" || (linkText && !linkSelector) ? 6000 : 4000);
-});
+return window.gitPizza.toast(message, kind, linkText, linkSelector);
+$$;
+
+/** Tells the visitor that an action did not reach the server, or opens the error page when the server failed. */
+create or modify javascript action Storefront.TellFailure() returns Boolean platform Web as $$
+window.gitPizza.failed();
+return true;
+$$;
+
+/** The address that the error page is about: the one that does not exist, or the screen that failed. */
+create or modify javascript action Storefront.ErrorPath("IsFailure": Boolean) returns String platform Web as $$
+const path = isFailure ? window.gitPizza.failedPath() : window.gitPizza.cameFrom;
+return decodeURI(path || location.pathname).slice(0, 60);
+$$;
+
+/** Fills the status line of an error page and starts the rain of code, which is decoration: none for a visitor who prefers less motion. */
+create or modify javascript action Storefront.DressErrorPage() returns Boolean platform Web as $$
+const two = n => String(n).padStart(2, "0");
+// The demo starts anew at 04:00 of the store.
+const [hours, minutes, seconds] = new Date().toLocaleTimeString("en-GB", { timeZone: "America/Los_Angeles" }).split(":").map(Number);
+const load = performance.getEntriesByType("navigation")[0];
+const line = document.querySelector(".err-page .status-line");
+if (line) line.textContent = `LATENCY ${Math.round((load?.responseEnd ?? 0) - (load?.requestStart ?? 0))} ms · STATUS ${line.dataset.status} · UPTIME ${two((hours + 20) % 24)}:${two(minutes)}:${two(seconds)}`;
+const rain = document.querySelector(".code-rain");
+if (!rain || rain.dataset.runs || matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+rain.dataset.runs = "";
+const snippets = ["git checkout menu", "oven.bake({ temp: 850 })", "const dough = await ferment(48)", "npm install toppings", "git pull origin crust", "while (hungry) { order(); }", "SELECT * FROM pizzas", "404: CRUST_NOT_FOUND", "git revert MX-1025"];
+const timer = setInterval(() => {
+    if (!rain.isConnected) return clearInterval(timer);
+    const drop = document.createElement("span"), time = 6 + Math.random() * 8;
+    drop.textContent = snippets[Math.floor(Math.random() * snippets.length)];
+    drop.style.left = Math.random() * 100 + "%";
+    drop.style.animationDuration = time + "s";
+    rain.append(drop);
+    setTimeout(() => drop.remove(), time * 1000);
+}, 900);
+return true;
+$$;
+
+/** Loads a screen again from the server. */
+create or modify javascript action Storefront.LoadAgain("Path": String) returns Boolean platform Web as $$
+location.assign(path && path.startsWith("/p/") ? path : "/");
+return true;
 $$;
 
 /** Marks the navigation items of the open screen as the current page: home, menu, cart, checkout or track. */
@@ -69,24 +66,6 @@ const mark = () => {
 };
 window.gitPizzaNav = navKey;
 if (!window.gitPizzaNavObserver) {
-    // Mendix focuses the first link of a new page. Start at the top instead, so that the skip link shows only after Tab.
-    let tab = 0;
-    document.body.tabIndex = -1;
-    document.addEventListener("keydown", e => { if (e.key === "Tab") tab = Date.now(); }, true);
-    const skip = () => {
-        const focused = document.activeElement;
-        if (focused && focused.classList.contains("skip-link") && Date.now() - tab > 500) document.body.focus({ preventScroll: true });
-    };
-    document.addEventListener("focusin", skip);
-    skip();
-    // Mendix puts the application title before every page title; the pages carry their full title themselves.
-    const title = document.querySelector("title");
-    const clean = () => {
-        const full = document.title.replace(/^Git Pizza MxDev - /, "");
-        if (full !== document.title) document.title = full;
-    };
-    new MutationObserver(clean).observe(title, { childList: true });
-    clean();
     window.gitPizzaNavObserver = new MutationObserver(mark);
     window.gitPizzaNavObserver.observe(document.body, { childList: true, subtree: true });
 }
@@ -112,6 +91,13 @@ begin
     call javascript action Storefront.ShowToast("Message" = $Notice/Message, "Kind" = $Notice/Kind, "LinkText" = $Notice/LinkText, "LinkSelector" = '[data-cart]');
   end loop;
 end;
+
+/** After a request that failed: says so in the way that fits. */
+create or modify nanoflow Storefront.SUB_TellFailure() folder 'Navigation'
+begin
+  call javascript action Storefront.TellFailure();
+end;
+grant execute on nanoflow Storefront.SUB_TellFailure to Storefront.Guest;
 
 create or modify nanoflow Storefront.NAV_Home() folder 'Navigation' begin show page Storefront.Home; end;
 /** Opens the menu. Show is a category code (PIZZAS) or a search text. */
