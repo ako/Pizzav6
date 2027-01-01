@@ -1,6 +1,6 @@
 mdl 1;
-create or modify user role Anonymous (ModuleRoles: (Storefront.Guest, System.User));
-create or modify user role Administrator (ModuleRoles: (Storefront.Guest, System.Administrator));
+create or modify user role Anonymous (ModuleRoles: (Storefront.Guest, Catalog.Visitor, System.User));
+create or modify user role Administrator (ModuleRoles: (Storefront.Guest, Catalog.Visitor, System.Administrator));
 alter app security (SecurityLevel: PRODUCTION, EnableDemoUsers: false, EnableGuestAccess: true, GuestUserRole: Anonymous, StrictMode: true);
 create or modify navigation Responsive
   app title 'Git Pizza MxDev'

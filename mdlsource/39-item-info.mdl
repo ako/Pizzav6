@@ -1,0 +1,253 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.ItemInfo FOLDER 'Menu' (
+  Params: ($Product: Catalog.Product),
+  Title: 'Item info — Git Pizza MxDev',
+  Layout: Storefront.Popup,
+  Class: 'scr-04'
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  DATAVIEW dvProduct (DataSource: $Product, Class: 'dc') {
+    DATAVIEW dvInfo (DataSource: microflow Storefront.DS_ItemInfo(Product = $currentObject), Class: 'dc') {
+      CONTAINER div159 (Class: 'modal sheet') {
+        CONTAINER div20 (Class: 'modal-head') {
+          HTMLELEMENT span6 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+            attribute at3 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c5 {
+              DYNAMICTEXT txt4 (Content: 'info')
+            }
+          }
+          CONTAINER div13 (Style: 'flex:1;min-width:0') {
+            CONTAINER div8 (Class: 't-micro c-muted') {
+              DYNAMICTEXT txt7 (Content: '{1}', ContentParams: ({1} = 'module.info'))
+            }
+            HTMLELEMENT h212 (tagName: 'h2', tagContentMode: 'container', Class: 't-h3') {
+              attribute at9 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = $dvProduct/ModulePath))
+              tagcontentcontainer c11 {
+                DYNAMICTEXT txt10 (Content: '{1}', ContentParams: ({1} = $dvProduct/FileName))
+              }
+            }
+          }
+          HTMLELEMENT button19 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn') {
+            attribute at14 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at15 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close item details''')
+            event ev16 (eventName: 'onClick', eventAction: close page)
+            tagcontentcontainer c18 {
+              DYNAMICTEXT txt17 (Content: 'close', Class: 'ms')
+            }
+          }
+        }
+        CONTAINER div94 (Class: 'modal-body') {
+          CONTAINER div82 (Class: 'info-grid') {
+            CONTAINER div25 {
+              CONTAINER div24 (Class: 'img-frame') {
+                HTMLELEMENT img23 (tagName: 'img') {
+                  attribute at21 (attributeName: 'src', attributeValueType: 'template', attributeValueTemplate: '/{1}', attributeValueTemplateParams: ({1} = $dvProduct/ImageFile))
+                  attribute at22 (attributeName: 'alt', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = $dvProduct/ImageAlt))
+                }
+              }
+            }
+            CONTAINER div81 {
+              CONTAINER div35 (Class: 'notice error', Style: 'margin-bottom:12px', Visible: not($currentObject/IsOrderable)) {
+                HTMLELEMENT span29 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at26 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c28 {
+                    DYNAMICTEXT txt27 (Content: 'block')
+                  }
+                }
+                CONTAINER div34 {
+                  HTMLELEMENT strong32 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                    tagcontentcontainer c31 {
+                      DYNAMICTEXT txt30 (Content: '404: OUT_OF_STOCK.')
+                    }
+                  }
+                  DYNAMICTEXT txt33 (Content: ' Sold out today.')
+                }
+              }
+              DYNAMICTEXT txt36 (Content: '{1}', ContentParams: ({1} = $dvProduct/Name), RenderMode: H3, Class: 't-h2 c-primary')
+              CONTAINER div38 (Class: 'c-secondary t-small') {
+                DYNAMICTEXT txt37 (Content: '{1}', ContentParams: ({1} = $dvProduct/RealWorldName))
+              }
+              HTMLELEMENT div39 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = $dvProduct/BadgesHtml), Class: 'row mt-8', Style: 'gap:6px')
+              DYNAMICTEXT txt40 (Content: '{1}', ContentParams: ({1} = $dvProduct/Description), RenderMode: Paragraph, Class: 't-body-long', Style: 'margin:12px 0 0')
+              HTMLELEMENT dl78 (tagName: '__customTag__', tagNameCustom: 'dl', tagContentMode: 'container', Class: 'facts') {
+                tagcontentcontainer c77 {
+                  HTMLELEMENT dt43 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container') {
+                    tagcontentcontainer c42 {
+                      DYNAMICTEXT txt41 (Content: 'Serving')
+                    }
+                  }
+                  HTMLELEMENT dd46 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container') {
+                    tagcontentcontainer c45 {
+                      DYNAMICTEXT txt44 (Content: '{1}', ContentParams: ({1} = Serving))
+                    }
+                  }
+                  HTMLELEMENT dt49 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container') {
+                    tagcontentcontainer c48 {
+                      DYNAMICTEXT txt47 (Content: 'Price')
+                    }
+                  }
+                  HTMLELEMENT dd52 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container', Class: 'price') {
+                    tagcontentcontainer c51 {
+                      DYNAMICTEXT txt50 (Content: '{1}', ContentParams: ({1} = Price))
+                    }
+                  }
+                  HTMLELEMENT dt55 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container') {
+                    tagcontentcontainer c54 {
+                      DYNAMICTEXT txt53 (Content: 'Calories')
+                    }
+                  }
+                  HTMLELEMENT dd58 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container') {
+                    tagcontentcontainer c57 {
+                      DYNAMICTEXT txt56 (Content: '{1}', ContentParams: ({1} = Calories))
+                    }
+                  }
+                  HTMLELEMENT dt61 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container', Visible: $currentObject/Caffeine != empty) {
+                    tagcontentcontainer c60 {
+                      DYNAMICTEXT txt59 (Content: 'Caffeine')
+                    }
+                  }
+                  HTMLELEMENT dd64 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container', Visible: $currentObject/Caffeine != empty) {
+                    tagcontentcontainer c63 {
+                      DYNAMICTEXT txt62 (Content: '{1}', ContentParams: ({1} = Caffeine))
+                    }
+                  }
+                  HTMLELEMENT dt67 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container') {
+                    tagcontentcontainer c66 {
+                      DYNAMICTEXT txt65 (Content: 'Diet')
+                    }
+                  }
+                  HTMLELEMENT dd70 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container') {
+                    tagcontentcontainer c69 {
+                      DYNAMICTEXT txt68 (Content: '{1}', ContentParams: ({1} = Diet))
+                    }
+                  }
+                  HTMLELEMENT dt73 (tagName: '__customTag__', tagNameCustom: 'dt', tagContentMode: 'container') {
+                    tagcontentcontainer c72 {
+                      DYNAMICTEXT txt71 (Content: 'Spice')
+                    }
+                  }
+                  HTMLELEMENT dd76 (tagName: '__customTag__', tagNameCustom: 'dd', tagContentMode: 'container') {
+                    tagcontentcontainer c75 {
+                      DYNAMICTEXT txt74 (Content: '{1}', ContentParams: ({1} = Spice))
+                    }
+                  }
+                }
+              }
+              HTMLELEMENT pre80 (tagName: '__customTag__', tagNameCustom: 'pre', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = $dvProduct/CodeHtml), Class: 'code mt-8', Visible: $currentObject/IsPizza) {
+                attribute at79 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Default recipe''')
+              }
+            }
+          }
+          CONTAINER div93 (Class: 'panel panel-pad mt-16') {
+            HTMLELEMENT h389 (tagName: 'h3', tagContentMode: 'container', Class: 'section-label') {
+              tagcontentcontainer c88 {
+                HTMLELEMENT span86 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at83 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c85 {
+                    DYNAMICTEXT txt84 (Content: 'health_and_safety')
+                  }
+                }
+                DYNAMICTEXT txt87 (Content: '{1}', ContentParams: ({1} = if $currentObject/IsPizza then 'Allergens (default configuration)' else 'Allergens'))
+              }
+            }
+            HTMLELEMENT div90 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = AllergensHtml), Class: 'row', Style: 'gap:6px')
+            DYNAMICTEXT txt91 (Content: 'Default build. Changes in the configurator update allergens.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Visible: $currentObject/IsPizza)
+            DYNAMICTEXT txt92 (Content: 'All items are prepared in a kitchen that handles gluten, milk, eggs, tree nuts, mustard, fish and other allergens. Cross-contact is possible. The Gluten-Free Fork crust is made without gluten ingredients but is not certified gluten-free.', RenderMode: Paragraph, Class: 't-small c-muted mt-8', Style: 'margin-bottom:0')
+          }
+        }
+        CONTAINER div158 (Class: 'modal-foot') {
+          HTMLELEMENT a103 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost', Visible: $currentObject/IsPizza) {
+            attribute at95 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/configure/{1}/new', attributeValueTemplateParams: ({1} = $dvProduct/Code))
+            event ev96 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Configure(Product = $dvProduct))
+            tagcontentcontainer c102 {
+              HTMLELEMENT span100 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at97 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c99 {
+                  DYNAMICTEXT txt98 (Content: 'tune')
+                }
+              }
+              DYNAMICTEXT txt101 (Content: 'Configure this module →')
+            }
+          }
+          HTMLELEMENT div137 (tagName: 'div', tagContentMode: 'container', Class: 'stepper', Visible: not($currentObject/IsPizza)) {
+            attribute at104 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+            attribute at105 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Quantity''')
+            tagcontentcontainer c136 {
+              DYNAMICTEXT txt106 (Content: 'instances:', Class: 'lbl')
+              HTMLELEMENT button112 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Visible: $currentObject/IsOrderable and $currentObject/Quantity > 1) {
+                attribute at107 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at108 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Decrease quantity''')
+                event ev109 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_StepItemQuantity(Info = $currentObject, Step = -1))
+                tagcontentcontainer c111 {
+                  DYNAMICTEXT txt110 (Content: '−')
+                }
+              }
+              HTMLELEMENT button118 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Visible: not($currentObject/IsOrderable and $currentObject/Quantity > 1)) {
+                attribute at113 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at114 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Decrease quantity''')
+                attribute at115 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+                tagcontentcontainer c117 {
+                  DYNAMICTEXT txt116 (Content: '−')
+                }
+              }
+              HTMLELEMENT span122 (tagName: 'span', tagContentMode: 'container', Class: 'val') {
+                attribute at119 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                tagcontentcontainer c121 {
+                  DYNAMICTEXT txt120 (Content: '{1}', ContentParams: ({1} = Quantity))
+                }
+              }
+              HTMLELEMENT button128 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Visible: $currentObject/IsOrderable and $currentObject/Quantity < 10) {
+                attribute at123 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at124 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Increase quantity''')
+                event ev125 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_StepItemQuantity(Info = $currentObject, Step = 1))
+                tagcontentcontainer c127 {
+                  DYNAMICTEXT txt126 (Content: '+')
+                }
+              }
+              HTMLELEMENT button135 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Visible: not($currentObject/IsOrderable and $currentObject/Quantity < 10)) {
+                attribute at129 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at130 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Increase quantity''')
+                attribute at131 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+                attribute at132 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Max 10 instances per line.''')
+                tagcontentcontainer c134 {
+                  DYNAMICTEXT txt133 (Content: '+')
+                }
+              }
+            }
+          }
+          HTMLELEMENT button147 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: $currentObject/IsOrderable) {
+            attribute at138 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at139 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Add to cart''')
+            event ev140 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ImportAndClose(Product = $dvProduct, Info = $currentObject))
+            tagcontentcontainer c146 {
+              HTMLELEMENT span144 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at141 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c143 {
+                  DYNAMICTEXT txt142 (Content: 'add_box')
+                }
+              }
+              DYNAMICTEXT txt145 (Content: '+ import')
+            }
+          }
+          HTMLELEMENT button157 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: not($currentObject/IsOrderable)) {
+            attribute at148 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at149 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+            attribute at150 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Add to cart''')
+            tagcontentcontainer c156 {
+              HTMLELEMENT span154 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                attribute at151 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c153 {
+                  DYNAMICTEXT txt152 (Content: 'add_box')
+                }
+              }
+              DYNAMICTEXT txt155 (Content: 'SOLD_OUT')
+            }
+          }
+        }
+      }
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.ItemInfo TO Storefront.Guest;

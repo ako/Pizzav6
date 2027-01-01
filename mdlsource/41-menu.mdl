@@ -1,0 +1,433 @@
+mdl 1;
+/** A click on a card: a pizza opens the configurator, anything else its details. */
+create or modify nanoflow Storefront.NAV_OpenProduct("Product": Catalog.Product) folder 'Navigation'
+begin
+  if $Product/Kind = Catalog.ProductKind.PIZZA then
+    show page Storefront.Configurator("ProductCode" = $Product/Code, "Line" = 'new');
+  else
+    show page Storefront.ItemInfo("Product" = $Product);
+  end if;
+end;
+grant execute on nanoflow Storefront.NAV_OpenProduct to Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.Menu FOLDER 'Menu' (
+  Params: ($Show: String),
+  Title: 'Menu — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'menu/{Show}',
+  Class: 'scr-02'
+) {
+  DATAVIEW dvMenu (DataSource: microflow Storefront.DS_Menu(Show = $Show), Class: 'dc') {
+    CONTAINER div263 (Class: 'menu-wrap') {
+      CONTAINER div179 (Class: 'menu-main') {
+        HTMLELEMENT div18 (tagName: 'div', tagContentMode: 'container', Class: 'file-tabs') {
+          attribute at1 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''tablist''')
+          attribute at2 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Menu categories''')
+          tagcontentcontainer c17 {
+            HTMLELEMENT button16 (tagName: '__customTag__', tagNameCustom: 'button', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_MenuTabs(View = $currentObject), tagContentMode: 'container', Class: 'file-tab') {
+              attribute at3 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpressionRepeat: '''button''')
+              attribute at4 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpressionRepeat: '''tab''')
+              attribute at5 (attributeName: 'aria-selected', attributeValueType: 'expression', attributeValueExpressionRepeat: 'if $currentObject/IsActive then ''true'' else ''false''')
+              attribute at6 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplateRepeat: '{1}', attributeValueTemplateRepeatParams: ({1} = Title))
+              event ev7 (eventName: 'onClick', eventActionRepeat: call microflow Storefront.ACT_ShowCategory(View = $dvMenu, Category = $currentObject/Code))
+              tagcontentrepeatcontainer c15 {
+                HTMLELEMENT span11 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                  attribute at8 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c10 {
+                    DYNAMICTEXT txt9 (Content: '{1}', ContentParams: ({1} = Icon))
+                  }
+                }
+                DYNAMICTEXT txt12 (Content: '{1} ', ContentParams: ({1} = FileName))
+                DYNAMICTEXT txt13 (Content: '{1}', ContentParams: ({1} = ItemCount), Class: 'cnt')
+                DYNAMICTEXT txt14 (Content: ' — {1}', ContentParams: ({1} = Title), Class: 'sr-only')
+              }
+            }
+          }
+        }
+        CONTAINER div178 (Class: 'inner') {
+          DYNAMICTEXT txt19 (Content: 'Build Your Instance', RenderMode: H1, Class: 't-display')
+          HTMLELEMENT p31 (tagName: 'p', tagContentMode: 'container', Class: 't-small mt-8', Style: 'margin-bottom:0') {
+            tagcontentcontainer c30 {
+              DYNAMICTEXT txt20 (Content: 'const', Class: 'k')
+              DYNAMICTEXT txt21 (Content: ' menu ')
+              DYNAMICTEXT txt22 (Content: '=', Class: 'p')
+              DYNAMICTEXT txt23 (Content: ' ')
+              DYNAMICTEXT txt24 (Content: 'fetchInventory', Class: 'f')
+              DYNAMICTEXT txt25 (Content: '(', Class: 'p')
+              DYNAMICTEXT txt26 (Content: '''production''', Class: 's')
+              DYNAMICTEXT txt27 (Content: ');', Class: 'p')
+              DYNAMICTEXT txt28 (Content: ' ')
+              DYNAMICTEXT txt29 (Content: '// prices exclude 8.625 % sales tax', Class: 'cm')
+            }
+          }
+          CONTAINER div65 (Class: 'search-row') {
+            HTMLELEMENT div38 (tagName: 'div', tagContentMode: 'container', Class: 'grep') {
+              attribute at32 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''search''')
+              tagcontentcontainer c37 {
+                HTMLELEMENT span36 (tagName: 'span', tagContentMode: 'container', Class: 'ms md c-muted') {
+                  attribute at33 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c35 {
+                    DYNAMICTEXT txt34 (Content: 'search')
+                  }
+                }
+                TEXTBOX txtQuery (Label: 'Search the menu by name, dish or ingredient', Attribute: Query, Placeholder: 'grep -i --scope=menu ''...''', SubmitBehaviour: WhileEditing, SubmitOnInputDelay: 300, OnChange: call microflow Storefront.ACT_Search(View = $currentObject))
+              }
+            }
+            HTMLELEMENT span42 (tagName: 'span', tagContentMode: 'container', Class: 't-small c-muted') {
+              attribute at39 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+              tagcontentcontainer c41 {
+                DYNAMICTEXT txt40 (Content: '{1}', ContentParams: ({1} = ResultText))
+              }
+            }
+            CONTAINER div64 (Class: 'filters') {
+              HTMLELEMENT button49 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', DynamicClasses: if $currentObject/OnlyVegetarian then 'chip on' else 'chip') {
+                attribute at43 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at44 (attributeName: 'aria-pressed', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/OnlyVegetarian then ''true'' else ''false''')
+                attribute at45 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Show only vegetarian items''')
+                event ev46 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_ToggleFilter(View = $currentObject, Filter = 'vegetarian'))
+                tagcontentcontainer c48 {
+                  DYNAMICTEXT txt47 (Content: '--vegetarian')
+                }
+              }
+              HTMLELEMENT button56 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', DynamicClasses: if $currentObject/OnlyVegan then 'chip on' else 'chip') {
+                attribute at50 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at51 (attributeName: 'aria-pressed', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/OnlyVegan then ''true'' else ''false''')
+                attribute at52 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Show only vegan items''')
+                event ev53 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_ToggleFilter(View = $currentObject, Filter = 'vegan'))
+                tagcontentcontainer c55 {
+                  DYNAMICTEXT txt54 (Content: '--vegan')
+                }
+              }
+              HTMLELEMENT button63 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', DynamicClasses: if $currentObject/OnlySpicy then 'chip on' else 'chip') {
+                attribute at57 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at58 (attributeName: 'aria-pressed', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/OnlySpicy then ''true'' else ''false''')
+                attribute at59 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Show only spicy items''')
+                event ev60 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_ToggleFilter(View = $currentObject, Filter = 'spicy'))
+                tagcontentcontainer c62 {
+                  DYNAMICTEXT txt61 (Content: '--spicy')
+                }
+              }
+            }
+          }
+          HTMLELEMENT div137 (tagName: 'div', tagContentMode: 'container', Class: 'cards mt-16') {
+            attribute at66 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+            tagcontentcontainer c136 {
+              HTMLELEMENT div135 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_MenuProducts(View = $currentObject), tagContentMode: 'container', Class: 'dc') {
+                tagcontentrepeatcontainer c134 {
+                  HTMLELEMENT article133 (tagName: '__customTag__', tagNameCustom: 'article', tagContentMode: 'container', DynamicClasses: if $currentObject/IsOrderable then 'pcard' else 'pcard sold-out') {
+                    event ev67 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_OpenProduct(Product = $currentObject))
+                    tagcontentcontainer c132 {
+                      HTMLELEMENT div76 (tagName: 'div', tagContentMode: 'container', Class: 'pcard-head') {
+                        attribute at68 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ModulePath))
+                        tagcontentcontainer c75 {
+                          HTMLELEMENT span72 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm c-orange') {
+                            attribute at69 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                            tagcontentcontainer c71 {
+                              DYNAMICTEXT txt70 (Content: '{1}', ContentParams: ({1} = if $currentObject/Kind = Catalog.ProductKind.PIZZA then 'data_object' else 'description'))
+                            }
+                          }
+                          DYNAMICTEXT txt73 (Content: '{1}', ContentParams: ({1} = FileName), Class: 'fname')
+                          DYNAMICTEXT txt74 (Content: '{1}', ContentParams: ({1} = VersionTag), Class: 't-micro c-green', Visible: $currentObject/Kind = Catalog.ProductKind.PIZZA)
+                        }
+                      }
+                      CONTAINER div86 (Style: 'position:relative') {
+                        HTMLELEMENT span80 (tagName: 'span', tagContentMode: 'container', Class: 'chip tag-sold sold-ribbon', Visible: not($currentObject/IsOrderable)) {
+                          attribute at77 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Sold out today''')
+                          tagcontentcontainer c79 {
+                            DYNAMICTEXT txt78 (Content: '404: OUT_OF_STOCK')
+                          }
+                        }
+                        CONTAINER div85 (Class: 'img-frame') {
+                          HTMLELEMENT img84 (tagName: 'img') {
+                            attribute at81 (attributeName: 'src', attributeValueType: 'template', attributeValueTemplate: '/{1}', attributeValueTemplateParams: ({1} = ImageFile))
+                            attribute at82 (attributeName: 'alt', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ImageAlt))
+                            attribute at83 (attributeName: 'loading', attributeValueType: 'expression', attributeValueExpression: '''lazy''')
+                          }
+                        }
+                      }
+                      CONTAINER div99 (Class: 'pcard-body') {
+                        CONTAINER div89 (Class: 'pcard-title') {
+                          DYNAMICTEXT txt87 (Content: '{1}', ContentParams: ({1} = Name), RenderMode: H3, Class: 't-h3')
+                          DYNAMICTEXT txt88 (Content: '{1}', ContentParams: ({1} = PriceLabel), Class: 'price')
+                        }
+                        HTMLELEMENT div94 (tagName: 'div', tagContentMode: 'container', Class: 'real') {
+                          attribute at90 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ShortDescription))
+                          tagcontentcontainer c93 {
+                            DYNAMICTEXT txt91 (Content: '{1}', ContentParams: ({1} = RealWorldName))
+                            DYNAMICTEXT txt92 (Content: ' · {1}', ContentParams: ({1} = Serving), Visible: $currentObject/Kind != Catalog.ProductKind.PIZZA)
+                          }
+                        }
+                        DYNAMICTEXT txt95 (Content: '{1} Contains: {2}.', ContentParams: ({1} = ShortDescription, {2} = AllergenText), RenderMode: Paragraph, Class: 'sr-only')
+                        HTMLELEMENT pre97 (tagName: '__customTag__', tagNameCustom: 'pre', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = CodeHtml), Class: 'code') {
+                          attribute at96 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Ingredients''')
+                        }
+                        HTMLELEMENT div98 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = BadgesHtml), Class: 'row', Style: 'gap:6px')
+                      }
+                      CONTAINER div131 (Class: 'pcard-foot') {
+                        HTMLELEMENT button109 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: $currentObject/IsOrderable) {
+                          attribute at100 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                          attribute at101 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Add {1}{2} to cart', attributeValueTemplateParams: ({1} = Name, {2} = if $currentObject/Kind = Catalog.ProductKind.PIZZA then ', Medium 12",' else ''))
+                          event ev102 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Import(Product = $currentObject, Quantity = 1))
+                          tagcontentcontainer c108 {
+                            HTMLELEMENT span106 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                              attribute at103 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                              tagcontentcontainer c105 {
+                                DYNAMICTEXT txt104 (Content: 'add_box')
+                              }
+                            }
+                            DYNAMICTEXT txt107 (Content: '+ import')
+                          }
+                        }
+                        HTMLELEMENT button115 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: not($currentObject/IsOrderable)) {
+                          attribute at110 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                          attribute at111 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+                          attribute at112 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: '{1} is sold out today', attributeValueTemplateParams: ({1} = Name))
+                          tagcontentcontainer c114 {
+                            DYNAMICTEXT txt113 (Content: 'SOLD_OUT')
+                          }
+                        }
+                        HTMLELEMENT a122 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost', Visible: $currentObject/Kind = Catalog.ProductKind.PIZZA) {
+                          attribute at116 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/configure/{1}/new', attributeValueTemplateParams: ({1} = Code))
+                          attribute at117 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Configure {1}', attributeValueTemplateParams: ({1} = Name))
+                          attribute at118 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Configure''')
+                          event ev119 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Configure(Product = $currentObject))
+                          tagcontentcontainer c121 {
+                            DYNAMICTEXT txt120 (Content: 'tune', Class: 'ms md')
+                          }
+                        }
+                        HTMLELEMENT a130 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost') {
+                          attribute at123 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''#''')
+                          attribute at124 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                          attribute at125 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Details, allergens and nutrition of {1}', attributeValueTemplateParams: ({1} = Name))
+                          attribute at126 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''module.info''')
+                          event ev127 (eventName: 'onClick', eventAction: show page Storefront.ItemInfo(Product = $currentObject))
+                          tagcontentcontainer c129 {
+                            DYNAMICTEXT txt128 (Content: 'info', Class: 'ms md')
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          CONTAINER div152 (Class: 'panel panel-pad menu-empty', Visible: $currentObject/EmptyReason = 'SEARCH') {
+            CONTAINER div144 (Class: 'ill') {
+              CONTAINER div143 (Class: 'img-ph') {
+                HTMLELEMENT span141 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at138 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c140 {
+                    DYNAMICTEXT txt139 (Content: 'search_off')
+                  }
+                }
+                DYNAMICTEXT txt142 (Content: 'IMAGE_PENDING // illustrations/no-results.png', Class: 'cap')
+              }
+            }
+            DYNAMICTEXT txt145 (Content: 'grep: no modules match ''{1}''', ContentParams: ({1} = ActiveQuery), RenderMode: H2, Class: 't-h3 mt-16')
+            DYNAMICTEXT txt146 (Content: 'Try another dish, ingredient or module name, or clear the search.', RenderMode: Paragraph, Class: 't-small c-muted')
+            HTMLELEMENT button151 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-secondary mt-8') {
+              attribute at147 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              event ev148 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_ClearSearch(View = $currentObject))
+              tagcontentcontainer c150 {
+                DYNAMICTEXT txt149 (Content: 'Clear search')
+              }
+            }
+          }
+          CONTAINER div159 (Class: 'panel panel-pad menu-empty', Visible: $currentObject/EmptyReason = 'FILTER') {
+            DYNAMICTEXT txt153 (Content: 'No module in {1} matches these filters.', ContentParams: ({1} = FileName), RenderMode: H2, Class: 't-h3')
+            HTMLELEMENT button158 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-secondary mt-8') {
+              attribute at154 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              event ev155 (eventName: 'onClick', eventAction: call microflow Storefront.ACT_ToggleFilter(View = $currentObject, Filter = 'none'))
+              tagcontentcontainer c157 {
+                DYNAMICTEXT txt156 (Content: 'Show all')
+              }
+            }
+          }
+          CONTAINER div161 (Class: 'panel panel-pad menu-empty', Visible: $currentObject/EmptyReason = 'CATEGORY') {
+            DYNAMICTEXT txt160 (Content: '{1} is empty right now. Try another tab.', ContentParams: ({1} = FileName), RenderMode: H2, Class: 't-h3')
+          }
+          HTMLELEMENT div177 (tagName: 'div', tagContentMode: 'container', Class: 'notice info mt-40') {
+            attribute at162 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''allergens''')
+            tagcontentcontainer c176 {
+              HTMLELEMENT span166 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at163 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c165 {
+                  DYNAMICTEXT txt164 (Content: 'info')
+                }
+              }
+              CONTAINER div175 {
+                HTMLELEMENT strong169 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                  tagcontentcontainer c168 {
+                    DYNAMICTEXT txt167 (Content: 'Allergens.')
+                  }
+                }
+                DYNAMICTEXT txt170 (Content: ' ')
+                DYNAMICTEXT txt171 (Content: 'All items are prepared in a kitchen that handles gluten, milk, eggs, tree nuts, mustard, fish and other allergens. Cross-contact is possible. The Gluten-Free Fork crust is made without gluten ingredients but is not certified gluten-free.')
+                DYNAMICTEXT txt172 (Content: ' Open ')
+                DYNAMICTEXT txt173 (Content: '{1}', ContentParams: ({1} = 'module.info'), Class: 'c-primary')
+                DYNAMICTEXT txt174 (Content: ' on any item for its full allergen list.')
+              }
+            }
+          }
+        }
+      }
+      DATAVIEW dvMenuSession (DataSource: microflow Storefront.DS_GuestSession, Class: 'dc') {
+        DATAVIEW dvMenuCart (DataSource: microflow Storefront.DS_Cart(Session = $currentObject), Class: 'dc') {
+          HTMLELEMENT aside246 (tagName: '__customTag__', tagNameCustom: 'aside', tagContentMode: 'container', Class: 'debugger') {
+            attribute at180 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Terminal Debugger — live cart summary''')
+            tagcontentcontainer c245 {
+              CONTAINER div192 (Class: 'dbg-head') {
+                HTMLELEMENT span187 (tagName: 'span', tagContentMode: 'container') {
+                  tagcontentcontainer c186 {
+                    HTMLELEMENT strong183 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                      tagcontentcontainer c182 {
+                        DYNAMICTEXT txt181 (Content: 'Terminal Debugger')
+                      }
+                    }
+                    DYNAMICTEXT txt184 (Content: ' · session: ')
+                    DYNAMICTEXT txt185 (Content: 'active_order', Class: 'c-green')
+                  }
+                }
+                HTMLELEMENT span191 (tagName: 'span', tagContentMode: 'container', Class: 'ms md c-green') {
+                  attribute at188 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c190 {
+                    DYNAMICTEXT txt189 (Content: 'sensors')
+                  }
+                }
+              }
+              CONTAINER div211 (Class: 'dbg-body') {
+                CONTAINER vis193 (Class: 'dc', Visible: $currentObject/ItemCount = 0) {
+                  CONTAINER div195 (Class: 'tag-success') {
+                    DYNAMICTEXT txt194 (Content: '[INFO] Initializing cart module...')
+                  }
+                  CONTAINER div198 (Class: 'tag-success') {
+                    DYNAMICTEXT txt196 (Content: '[INFO] Waiting for input...')
+                    HTMLELEMENT span197 (tagName: 'span', tagContentMode: 'container', Class: 'cursor')
+                  }
+                  CONTAINER div200 (Class: 'cm mt-16') {
+                    DYNAMICTEXT txt199 (Content: '// Memory address empty')
+                  }
+                }
+                CONTAINER vis201 (Class: 'dc', Visible: $currentObject/ItemCount > 0) {
+                  CONTAINER div203 (Class: 'tag-success') {
+                    DYNAMICTEXT txt202 (Content: '{1}', ContentParams: ({1} = InstalledText))
+                  }
+                  HTMLELEMENT div208 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_DebuggerLines(View = $currentObject), tagContentMode: 'container', Class: 'mt-8') {
+                    tagcontentrepeatcontainer c207 {
+                      DYNAMICTEXT txt204 (Content: '[OK]', Class: 'c-green')
+                      DYNAMICTEXT txt205 (Content: ' {1}× {2}{3} ', ContentParams: ({1} = Quantity, {2} = Name, {3} = SizeLabel))
+                      DYNAMICTEXT txt206 (Content: '{1}', ContentParams: ({1} = LineTotal), Class: 'c-green')
+                    }
+                  }
+                  CONTAINER div210 (Class: 'c-muted mt-8', Visible: $currentObject/HiddenLines > 0) {
+                    DYNAMICTEXT txt209 (Content: '… {1} more', ContentParams: ({1} = HiddenLines))
+                  }
+                }
+              }
+              CONTAINER div244 (Class: 'dbg-foot') {
+                CONTAINER div214 (Class: 'between') {
+                  DYNAMICTEXT txt212 (Content: 'Total Output:', Class: 'c-secondary')
+                  DYNAMICTEXT txt213 (Content: '{1}', ContentParams: ({1} = TotalBeforeFees), Class: 'price')
+                }
+                HTMLELEMENT a224 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-success btn-block', Visible: $currentObject/ItemCount > 0) {
+                  attribute at215 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/checkout''')
+                  attribute at216 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Go to checkout''')
+                  event ev217 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Checkout)
+                  tagcontentcontainer c223 {
+                    HTMLELEMENT span221 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                      attribute at218 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c220 {
+                        DYNAMICTEXT txt219 (Content: 'terminal')
+                      }
+                    }
+                    DYNAMICTEXT txt222 (Content: 'EXECUTE ORDER')
+                  }
+                }
+                HTMLELEMENT a235 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-success btn-block is-disabled', Visible: $currentObject/ItemCount = 0) {
+                  attribute at225 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''link''')
+                  attribute at226 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  attribute at227 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Your manifest is empty. Import a module first.''')
+                  attribute at228 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Go to checkout''')
+                  tagcontentcontainer c234 {
+                    HTMLELEMENT span232 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                      attribute at229 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c231 {
+                        DYNAMICTEXT txt230 (Content: 'terminal')
+                      }
+                    }
+                    DYNAMICTEXT txt233 (Content: 'EXECUTE ORDER')
+                  }
+                }
+                HTMLELEMENT a241 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost btn-block mt-8') {
+                  attribute at236 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+                  attribute at237 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Open cart''')
+                  event ev238 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
+                  tagcontentcontainer c240 {
+                    DYNAMICTEXT txt239 (Content: 'cat MANIFEST.LOCK')
+                  }
+                }
+                CONTAINER div243 (Class: 't-micro c-muted', Style: 'text-align:center') {
+                  DYNAMICTEXT txt242 (Content: 'build: mission-kitchen · {1} modules in production', ContentParams: ({1} = ModuleCount))
+                }
+              }
+            }
+          }
+          CONTAINER div262 (Class: 'phone-cartbar', Visible: $currentObject/ItemCount > 0) {
+            HTMLELEMENT span250 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-primary') {
+              attribute at247 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c249 {
+                DYNAMICTEXT txt248 (Content: 'inventory_2')
+              }
+            }
+            CONTAINER div255 (Style: 'flex:1;min-width:0') {
+              CONTAINER div252 (Class: 't-micro c-secondary') {
+                DYNAMICTEXT txt251 (Content: 'PACKAGE_RESOLVED ({1})', ContentParams: ({1} = ItemCount))
+              }
+              CONTAINER div254 (Class: 'price') {
+                DYNAMICTEXT txt253 (Content: '{1}', ContentParams: ({1} = Subtotal))
+              }
+            }
+            HTMLELEMENT a261 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary') {
+              attribute at256 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/cart''')
+              attribute at257 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Open cart''')
+              event ev258 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Cart)
+              tagcontentcontainer c260 {
+                DYNAMICTEXT txt259 (Content: 'deploy >')
+              }
+            }
+          }
+        }
+      }
+    }
+    LIVETIMER tmrMenu (seconds: 30, onTick: call microflow Storefront.ACT_Search(View = $currentObject))
+  }
+  HTMLELEMENT div278 (tagName: 'div', tagContentMode: 'container', Class: 'menu-skeleton') {
+    attribute at264 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+    tagcontentcontainer c277 {
+      CONTAINER div265 (Class: 'file-tabs') {
+      }
+      CONTAINER div276 (Class: 'inner') {
+        DYNAMICTEXT txt266 (Content: 'Build Your Instance', RenderMode: H2, Class: 't-display')
+        DYNAMICTEXT txt267 (Content: '> fetchInventory(''production'')…', RenderMode: Paragraph, Class: 't-small mt-8 c-muted')
+        CONTAINER div268 (Class: 'search-row') {
+        }
+        CONTAINER div275 (Class: 'cards mt-16') {
+          CONTAINER div269 (Class: 'skeleton') {
+          }
+          CONTAINER div270 (Class: 'skeleton') {
+          }
+          CONTAINER div271 (Class: 'skeleton') {
+          }
+          CONTAINER div272 (Class: 'skeleton') {
+          }
+          CONTAINER div273 (Class: 'skeleton') {
+          }
+          CONTAINER div274 (Class: 'skeleton') {
+          }
+        }
+      }
+    }
+  }
+  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'menu'))
+};
+GRANT VIEW ON PAGE Storefront.Menu TO Storefront.Guest;

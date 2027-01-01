@@ -1,0 +1,417 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.Home FOLDER 'Home' (
+  Title: 'Git Pizza MxDev — Architect Your Perfect Crust',
+  Layout: Storefront.App,
+  Url: 'home',
+  Class: 'scr-01'
+) {
+  DATAVIEW dvSession (DataSource: microflow Storefront.DS_GuestSession, Class: 'dc') {
+    CONTAINER div272 (Class: 'page') {
+      HTMLELEMENT section69 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'hero') {
+        attribute at1 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''hero-t''')
+        tagcontentcontainer c68 {
+          CONTAINER div2 (Class: 'glow1') {
+          }
+          CONTAINER div3 (Class: 'glow2') {
+          }
+          CONTAINER div62 {
+            CONTAINER div8 (Class: 'env-chip') {
+              HTMLELEMENT span5 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                attribute at4 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              }
+              DYNAMICTEXT txt6 (Content: 'PIPELINE_OPEN //', Class: 'c-green')
+              DYNAMICTEXT txt7 (Content: ' Kitchen online')
+            }
+            HTMLELEMENT h113 (tagName: 'h1', tagContentMode: 'container', Class: 't-display') {
+              attribute at9 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''hero-t''')
+              tagcontentcontainer c12 {
+                DYNAMICTEXT txt10 (Content: 'Architect Your ')
+                DYNAMICTEXT txt11 (Content: 'Perfect Crust', Class: 'hl')
+              }
+            }
+            DYNAMICTEXT txt14 (Content: 'Git Pizza MxDev is a Neapolitan pizza kitchen built for engineers. Pick a module, inject your toppings and deploy dinner to your door — or pull it fresh from our Mission counter.', RenderMode: Paragraph, Class: 't-body-long', Style: 'max-width:620px;margin-top:20px')
+            CONTAINER div40 (Class: 'term mt-24', Style: 'max-width:560px') {
+              CONTAINER div18 (Class: 'term-bar') {
+                HTMLELEMENT span16 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: '<i></i><i></i><i></i>', Class: 'dots') {
+                  attribute at15 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+                DYNAMICTEXT txt17 (Content: 'zsh — 80x24')
+              }
+              CONTAINER div39 (Class: 'term-body') {
+                CONTAINER div29 {
+                  DYNAMICTEXT txt19 (Content: '➜', Class: 'c-green')
+                  DYNAMICTEXT txt20 (Content: ' ')
+                  DYNAMICTEXT txt21 (Content: '~', Class: 'c-primary')
+                  DYNAMICTEXT txt22 (Content: ' ')
+                  HTMLELEMENT span26 (tagName: 'span', tagContentMode: 'container') {
+                    attribute at23 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''typing''')
+                    tagcontentcontainer c25 {
+                      DYNAMICTEXT txt24 (Content: 'npm install @git-pizza/menu')
+                    }
+                  }
+                  HTMLELEMENT span28 (tagName: 'span', tagContentMode: 'container', Class: 'cursor') {
+                    attribute at27 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  }
+                }
+                DATAVIEW dvTerminal (DataSource: microflow Storefront.DS_Home(Session = $currentObject), Class: 'dc') {
+                  HTMLELEMENT div38 (tagName: 'div', tagContentMode: 'container', Class: 'c-muted', Style: 'margin-top:6px') {
+                    attribute at30 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''term-lines''')
+                    tagcontentcontainer c37 {
+                      CONTAINER div32 {
+                        DYNAMICTEXT txt31 (Content: 'added {1} modules from 4 registries in 2s', ContentParams: ({1} = ModuleCount))
+                      }
+                      CONTAINER div34 {
+                        DYNAMICTEXT txt33 (Content: '{1}', ContentParams: ({1} = SoldOutText))
+                      }
+                      CONTAINER div36 {
+                        DYNAMICTEXT txt35 (Content: 'Git Pizza MxDev — Mission Kitchen is online. Ready for deployment.', Class: 'c-green')
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            CONTAINER div61 (Class: 'cta-row') {
+              HTMLELEMENT a50 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary btn-lg') {
+                attribute at41 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+                attribute at42 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Open the menu''')
+                event ev43 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Menu(Show = 'PIZZAS'))
+                tagcontentcontainer c49 {
+                  HTMLELEMENT span47 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at44 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c46 {
+                      DYNAMICTEXT txt45 (Content: 'terminal')
+                    }
+                  }
+                  DYNAMICTEXT txt48 (Content: 'git checkout menu')
+                }
+              }
+              HTMLELEMENT a60 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-secondary btn-lg') {
+                attribute at51 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/track''')
+                attribute at52 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Track an order''')
+                event ev53 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+                tagcontentcontainer c59 {
+                  HTMLELEMENT span57 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at54 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c56 {
+                      DYNAMICTEXT txt55 (Content: 'receipt_long')
+                    }
+                  }
+                  DYNAMICTEXT txt58 (Content: './track.log')
+                }
+              }
+            }
+          }
+          HTMLELEMENT img67 (tagName: 'img', Class: 'hero-logo') {
+            attribute at63 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/brand/logo-mark.svg''')
+            attribute at64 (attributeName: 'width', attributeValueType: 'expression', attributeValueExpression: '''240''')
+            attribute at65 (attributeName: 'height', attributeValueType: 'expression', attributeValueExpression: '''240''')
+            attribute at66 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''Git Pizza MxDev logo''')
+          }
+        }
+      }
+      HTMLELEMENT section99 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'pipe-strip') {
+        attribute at70 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''How it works''')
+        tagcontentcontainer c98 {
+          CONTAINER div79 {
+            HTMLELEMENT img73 (tagName: 'img') {
+              attribute at71 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/icons/icon-pizza-module.svg''')
+              attribute at72 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            }
+            CONTAINER div78 {
+              CONTAINER div75 (Class: 't-label c-primary') {
+                DYNAMICTEXT txt74 (Content: '1 · import')
+              }
+              CONTAINER div77 (Class: 't-small c-secondary') {
+                DYNAMICTEXT txt76 (Content: 'Pick a module and inject your toppings.')
+              }
+            }
+          }
+          CONTAINER div88 {
+            HTMLELEMENT img82 (tagName: 'img') {
+              attribute at80 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/icons/icon-terminal-cli.svg''')
+              attribute at81 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            }
+            CONTAINER div87 {
+              CONTAINER div84 (Class: 't-label c-primary') {
+                DYNAMICTEXT txt83 (Content: '2 · deploy')
+              }
+              CONTAINER div86 (Class: 't-small c-secondary') {
+                DYNAMICTEXT txt85 (Content: 'Execute the order. Payment is simulated.')
+              }
+            }
+          }
+          CONTAINER div97 {
+            HTMLELEMENT img91 (tagName: 'img') {
+              attribute at89 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/icons/icon-ci-cd-pipeline.svg''')
+              attribute at90 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            }
+            CONTAINER div96 {
+              CONTAINER div93 (Class: 't-label c-primary') {
+                DYNAMICTEXT txt92 (Content: '3 · track')
+              }
+              CONTAINER div95 (Class: 't-small c-secondary') {
+                DYNAMICTEXT txt94 (Content: 'Watch the pipeline: oven, QA, courier.')
+              }
+            }
+          }
+        }
+      }
+      HTMLELEMENT section102 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container') {
+        attribute at100 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''active-order''')
+        attribute at101 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+      }
+      HTMLELEMENT section188 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container') {
+        attribute at103 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''feat-t''')
+        tagcontentcontainer c187 {
+          CONTAINER div130 (Class: 'feat-head') {
+            CONTAINER div109 {
+              HTMLELEMENT h2107 (tagName: 'h2', tagContentMode: 'container', Class: 't-h2') {
+                attribute at104 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''feat-t''')
+                tagcontentcontainer c106 {
+                  DYNAMICTEXT txt105 (Content: 'Available Modules')
+                }
+              }
+              DYNAMICTEXT txt108 (Content: 'Hand-picked builds from the Mission Kitchen, ready to import.', RenderMode: Paragraph, Class: 't-small c-muted', Style: 'margin:6px 0 0')
+            }
+            CONTAINER div129 (Class: 'car-nav hide-phone') {
+              CONTAINER div116 (Class: 'car-pos') {
+                HTMLELEMENT span112 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: '01') {
+                  attribute at110 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                  attribute at111 (attributeName: 'data-pos', attributeValueType: 'expression', attributeValueExpression: '''1''')
+                }
+                HTMLELEMENT span115 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: '<i></i>', Class: 'pager') {
+                  attribute at113 (attributeName: 'data-pager', attributeValueType: 'expression', attributeValueExpression: '''1''')
+                  attribute at114 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+              }
+              HTMLELEMENT button122 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'car-btn') {
+                attribute at117 (attributeName: 'data-scroll', attributeValueType: 'expression', attributeValueExpression: '''-1''')
+                attribute at118 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Previous modules''')
+                attribute at119 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                tagcontentcontainer c121 {
+                  DYNAMICTEXT txt120 (Content: 'chevron_left', Class: 'ms')
+                }
+              }
+              HTMLELEMENT button128 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'car-btn') {
+                attribute at123 (attributeName: 'data-scroll', attributeValueType: 'expression', attributeValueExpression: '''1''')
+                attribute at124 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Next modules''')
+                attribute at125 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                tagcontentcontainer c127 {
+                  DYNAMICTEXT txt126 (Content: 'chevron_right', Class: 'ms')
+                }
+              }
+            }
+          }
+          HTMLELEMENT div179 (tagName: 'div', tagContentMode: 'container', Class: 'carousel') {
+            attribute at131 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''carousel''')
+            attribute at132 (attributeName: 'tabindex', attributeValueType: 'expression', attributeValueExpression: '''0''')
+            attribute at133 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''region''')
+            attribute at134 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Featured modules carousel''')
+            tagcontentcontainer c178 {
+              HTMLELEMENT div177 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_Featured, tagContentMode: 'container', Class: 'dc') {
+                tagcontentrepeatcontainer c176 {
+                  CONTAINER article175 (DynamicClasses: if $currentObject/IsOrderable then 'pcard' else 'pcard sold-out', RenderMode: Article) {
+                    CONTAINER div141 (Class: 'pcard-head') {
+                      HTMLELEMENT span138 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm c-orange') {
+                        attribute at135 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c137 {
+                          DYNAMICTEXT txt136 (Content: 'data_object')
+                        }
+                      }
+                      DYNAMICTEXT txt139 (Content: '{1}', ContentParams: ({1} = ModulePath), Class: 'fname')
+                      DYNAMICTEXT txt140 (Content: '{1}', ContentParams: ({1} = VersionTag), Class: 't-micro c-green')
+                    }
+                    CONTAINER div148 (Style: 'position:relative') {
+                      DYNAMICTEXT txt142 (Content: '404: OUT_OF_STOCK', Class: 'chip tag-sold sold-ribbon', Visible: not($currentObject/IsOrderable))
+                      CONTAINER div147 (Class: 'img-frame') {
+                        HTMLELEMENT img146 (tagName: 'img') {
+                          attribute at143 (attributeName: 'src', attributeValueType: 'template', attributeValueTemplate: '/{1}', attributeValueTemplateParams: ({1} = ImageFile))
+                          attribute at144 (attributeName: 'alt', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ImageAlt))
+                          attribute at145 (attributeName: 'loading', attributeValueType: 'expression', attributeValueExpression: '''lazy''')
+                        }
+                      }
+                    }
+                    CONTAINER div156 (Class: 'pcard-body') {
+                      CONTAINER div151 (Class: 'pcard-title') {
+                        DYNAMICTEXT txt149 (Content: '{1}', ContentParams: ({1} = Name), RenderMode: H3, Class: 't-h3')
+                        DYNAMICTEXT txt150 (Content: '{1}', ContentParams: ({1} = PriceLabel), Class: 'price')
+                      }
+                      CONTAINER div153 (Class: 'real') {
+                        DYNAMICTEXT txt152 (Content: '{1}', ContentParams: ({1} = RealWorldName))
+                      }
+                      DYNAMICTEXT txt154 (Content: '{1}', ContentParams: ({1} = ShortDescription), RenderMode: Paragraph, Class: 't-body-long', Style: 'font-size:14px;margin:0')
+                      HTMLELEMENT div155 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = BadgesHtml), Class: 'row', Style: 'gap:6px')
+                    }
+                    CONTAINER div174 (Class: 'pcard-foot') {
+                      HTMLELEMENT button161 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: $currentObject/IsOrderable) {
+                        attribute at157 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Add {1}, Medium 12", to cart', attributeValueTemplateParams: ({1} = Name))
+                        event ev158 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Import(Product = $currentObject, Quantity = 1))
+                        tagcontentcontainer c160 {
+                          DYNAMICTEXT txt159 (Content: '+ import')
+                        }
+                      }
+                      HTMLELEMENT button166 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary', Visible: not($currentObject/IsOrderable)) {
+                        attribute at162 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''disabled''')
+                        attribute at163 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: '{1} is sold out', attributeValueTemplateParams: ({1} = Name))
+                        tagcontentcontainer c165 {
+                          DYNAMICTEXT txt164 (Content: '404: OUT_OF_STOCK')
+                        }
+                      }
+                      HTMLELEMENT a173 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost') {
+                        attribute at167 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/configure/{1}/new', attributeValueTemplateParams: ({1} = Code))
+                        attribute at168 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Configure {1}', attributeValueTemplateParams: ({1} = Name))
+                        attribute at169 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Configure''')
+                        event ev170 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Configure(Product = $currentObject))
+                        tagcontentcontainer c172 {
+                          DYNAMICTEXT txt171 (Content: 'tune', Class: 'ms md')
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          HTMLELEMENT div186 (tagName: 'div', tagContentMode: 'container', Class: 'car-nav-phone') {
+            attribute at180 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            tagcontentcontainer c185 {
+              HTMLELEMENT span182 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: '<i></i>', Class: 'pager') {
+                attribute at181 (attributeName: 'data-pager', attributeValueType: 'expression', attributeValueExpression: '''1''')
+              }
+              HTMLELEMENT span184 (tagName: 'span', tagContentMode: 'innerHTML', tagContentHTML: '01') {
+                attribute at183 (attributeName: 'data-pos', attributeValueType: 'expression', attributeValueExpression: '''1''')
+              }
+            }
+          }
+        }
+      }
+      DATAVIEW dvKpis (DataSource: microflow Storefront.DS_Home(Session = $currentObject), Class: 'dc') {
+        HTMLELEMENT section270 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'kpis') {
+          attribute at189 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Demo kitchen in numbers''')
+          tagcontentcontainer c269 {
+            HTMLELEMENT div211 (tagName: 'div', tagContentMode: 'container', Class: 'kpi') {
+              attribute at190 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+              attribute at191 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Orders completed today''')
+              attribute at192 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Orders completed today: {1}', attributeValueTemplateParams: ({1} = DeployedText))
+              tagcontentcontainer c210 {
+                CONTAINER div203 (Class: 'h') {
+                  HTMLELEMENT span196 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at193 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c195 {
+                      DYNAMICTEXT txt194 (Content: 'rocket_launch')
+                    }
+                  }
+                  DYNAMICTEXT txt197 (Content: 'DEPLOYED_TODAY', Class: 'lbl')
+                  HTMLELEMENT span202 (tagName: 'span', tagContentMode: 'container', Class: 'live') {
+                    tagcontentcontainer c201 {
+                      HTMLELEMENT span199 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                        attribute at198 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      }
+                      DYNAMICTEXT txt200 (Content: 'LIVE')
+                    }
+                  }
+                }
+                CONTAINER div205 (Class: 'v') {
+                  DYNAMICTEXT txt204 (Content: '{1}', ContentParams: ({1} = DeployedText))
+                }
+                HTMLELEMENT div207 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PixelsHtml), Class: 'px') {
+                  attribute at206 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+                CONTAINER div209 (Class: 'sub') {
+                  DYNAMICTEXT txt208 (Content: '{1}', ContentParams: ({1} = PixelScale))
+                }
+              }
+            }
+            HTMLELEMENT div234 (tagName: 'div', tagContentMode: 'container', Class: 'kpi') {
+              attribute at212 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+              attribute at213 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Average time from payment to delivery or pickup today''')
+              attribute at214 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Average time from payment to delivery or pickup today: {1}', attributeValueTemplateParams: ({1} = Average))
+              tagcontentcontainer c233 {
+                CONTAINER div220 (Class: 'h') {
+                  HTMLELEMENT span218 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at215 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c217 {
+                      DYNAMICTEXT txt216 (Content: 'timer')
+                    }
+                  }
+                  DYNAMICTEXT txt219 (Content: 'AVG_PIPELINE_TIME', Class: 'lbl')
+                }
+                CONTAINER div222 (Class: 'v') {
+                  DYNAMICTEXT txt221 (Content: '{1}', ContentParams: ({1} = Average))
+                }
+                HTMLELEMENT div232 (tagName: 'div', tagContentMode: 'container') {
+                  attribute at223 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c231 {
+                    HTMLELEMENT div224 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<b></b><b></b><b></b><b></b><b></b>', DynamicClasses: if $currentObject/HasAverage then 'pipe' else 'pipe off')
+                    CONTAINER div230 (Class: 'pl') {
+                      DYNAMICTEXT txt225 (Content: 'QUEUED')
+                      DYNAMICTEXT txt226 (Content: 'BAKING')
+                      DYNAMICTEXT txt227 (Content: 'QA')
+                      DYNAMICTEXT txt228 (Content: 'DISPATCH')
+                      DYNAMICTEXT txt229 (Content: 'DEPLOYED')
+                    }
+                  }
+                }
+              }
+            }
+            HTMLELEMENT div253 (tagName: 'div', tagContentMode: 'container', Class: 'kpi') {
+              attribute at235 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+              attribute at236 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Kitchen load: busy oven slots''')
+              attribute at237 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = KitchenLabel))
+              tagcontentcontainer c252 {
+                CONTAINER div244 (Class: 'h') {
+                  HTMLELEMENT span241 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at238 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c240 {
+                      DYNAMICTEXT txt239 (Content: 'local_fire_department')
+                    }
+                  }
+                  DYNAMICTEXT txt242 (Content: 'KITCHEN_LOAD', Class: 'lbl')
+                  DYNAMICTEXT txt243 (Content: 'HEAVY', Class: 'chip tag-spice', Style: 'margin-left:auto', Visible: $currentObject/IsHeavy)
+                }
+                CONTAINER div249 (Class: 'v') {
+                  DYNAMICTEXT txt245 (Content: '{1}', ContentParams: ({1} = KitchenText))
+                  HTMLELEMENT small248 (tagName: '__customTag__', tagNameCustom: 'small', tagContentMode: 'container', Style: 'white-space:nowrap') {
+                    tagcontentcontainer c247 {
+                      DYNAMICTEXT txt246 (Content: '· {1}%', ContentParams: ({1} = KitchenPercent))
+                    }
+                  }
+                }
+                HTMLELEMENT div251 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = KitchenHtml), Class: 'units') {
+                  attribute at250 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+              }
+            }
+            HTMLELEMENT div268 (tagName: 'div', tagContentMode: 'container', Class: 'kpi') {
+              attribute at254 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+              attribute at255 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Couriers on duty''')
+              attribute at256 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Couriers on duty: {1}', attributeValueTemplateParams: ({1} = Couriers))
+              tagcontentcontainer c267 {
+                CONTAINER div262 (Class: 'h') {
+                  HTMLELEMENT span260 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at257 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c259 {
+                      DYNAMICTEXT txt258 (Content: 'electric_moped')
+                    }
+                  }
+                  DYNAMICTEXT txt261 (Content: 'COURIERS_ON_DUTY', Class: 'lbl')
+                }
+                CONTAINER div264 (Class: 'v') {
+                  DYNAMICTEXT txt263 (Content: '{1}', ContentParams: ({1} = Couriers))
+                }
+                HTMLELEMENT div266 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = CouriersHtml), Class: 'units green') {
+                  attribute at265 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+              }
+            }
+          }
+        }
+      }
+      DYNAMICTEXT txt271 (Content: 'Demo KPIs are read from the live demo data (simulated orders included). Values shown are an example.', RenderMode: Paragraph, Class: 't-micro c-muted mt-8')
+    }
+  }
+  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'home'))
+  LIVETIMER tmrCarousel (onStart: call nanoflow Storefront.NAV_StartCarousel)
+};
+GRANT VIEW ON PAGE Storefront.Home TO Storefront.Guest;

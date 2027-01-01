@@ -1,6 +1,8 @@
 mdl 1;
 /** The menu: products, sizes, recipes, options, allergens and the store settings. */
 create or modify module Catalog;
+-- A visitor of the store: reads the published menu.
+create or modify module role Catalog.Visitor;
 
 create or modify enumeration Catalog.ProductKind (PIZZA 'PIZZA', SIDE 'SIDE', DRINK 'DRINK', DESSERT 'DESSERT');
 create or modify enumeration Catalog.ProductStatus (DRAFT 'STAGING', PUBLISHED 'PRODUCTION', ARCHIVED 'DEPRECATED');
@@ -59,11 +61,18 @@ create or modify persistent entity Catalog.Product (
   "CardPrice": Decimal default 0,
   "PriceLabel": String(40),
   "Serving": String(60),
+  /** The product as a file (root-pizza.ts) and with its folder (./pizzas/root-pizza.ts). */
+  "FileName": String(50),
+  "ModulePath": String(70),
+  /** Position in the whole menu: category first, then product. */
+  "MenuOrder": Integer,
+  "AllergenText": String(600),
+  "BadgesHtml": String(1200),
   "Toppings": String(600),
   "CodeHtml": String(2000),
   "SearchText": String(2000)
 )
-index ("Status", "SortOrder");
+index ("Status", "MenuOrder");
 
 /** Allergens and dietary flags of a set of ingredients. */
 create or modify non-persistent entity Catalog.DietInfo (
@@ -143,3 +152,5 @@ create or modify association Catalog.PizzaOption_Ingredient from Catalog.PizzaOp
 create or modify association Catalog.Product_DefaultCrust from Catalog.Product to Catalog.PizzaOption type Reference;
 create or modify association Catalog.Product_DefaultSauce from Catalog.Product to Catalog.PizzaOption type Reference;
 create or modify association Catalog.Product_DefaultCheese from Catalog.Product to Catalog.PizzaOption type Reference;
+
+grant read ("Code", "Kind", "Name", "RealWorldName", "ShortDescription", "Description", "VersionTag", "Status", "IsFeatured", "ImageFile", "ImageAlt", "SortOrder", "IsOrderable", "IsVegetarian", "IsVegan", "PriceLabel", "Serving", "FileName", "ModulePath", "AllergenText", "BadgesHtml", "Toppings", "CodeHtml") on entity Catalog.Product to Catalog.Visitor where [Status = 'PUBLISHED'];

@@ -17,3 +17,13 @@ Each item was seen in this project and is worked around in the files named.
   test ends its session, otherwise later tests get an error dialog instead of the app.
 - **Mendix focuses the first link of a page**, which made the skip link visible on every load.
 - **Escape closes a pop-up page only after it has the focus**, a moment after it is drawn; the tests wait for that.
+- **`SHOW PAGE` takes objects only for its parameters** (CE1571). A page with a text in its URL is opened by a nanoflow.
+- **The dynamic classes of a repeated HTML element are evaluated outside the repeat.** An element inside a plain wrapper
+  sees the item.
+- **The HTML element widget rejects an empty HTML value** (CE0463), so those elements hold a placeholder.
+- **The watch loop does not pick up a changed `theme/web/index.html`**; only a full build does.
+- **Mendix wraps each text in a `span`**, so rules of the prototype such as `h1 span` colour too much.
+- **The pixel tests replace or hide**: see the comments in `tests/browser/*-pixels.spec.js`. Everywhere: the control panel
+  of the prototype and the text cursor.
+- **A request that is still running when a session logs out writes the session back to the database.** Under the trial
+  licence such leftovers block the next visitors, so the tests leave the page, wait a moment and only then log out.

@@ -1,0 +1,472 @@
+mdl 1;
+
+/** The numbers on the home page (BR-MENU-17). Aggregates only. */
+create or modify non-persistent entity Storefront.HomeView (
+  "ModuleCount": Integer,
+  "SoldOutText": String(40),
+  "Deployed": Integer,
+  "DeployedText": String(10),
+  "PixelsHtml": String(unlimited),
+  "PixelScale": String(40),
+  "Average": String(10),
+  "HasAverage": Boolean default false,
+  "KitchenText": String(20),
+  "KitchenPercent": Integer,
+  "KitchenHtml": String(unlimited),
+  "KitchenLabel": String(100),
+  "IsHeavy": Boolean default false,
+  "Couriers": Integer,
+  "CouriersHtml": String(unlimited)
+);
+
+/** What the visitor looks at on the menu: a category or a search, and the filters. */
+create or modify non-persistent entity Storefront.MenuView (
+  "Category": String(20),
+  "FileName": String(30),
+  "Query": String(40),
+  "ActiveQuery": String(40),
+  "OnlyVegetarian": Boolean default false,
+  "OnlyVegan": Boolean default false,
+  "OnlySpicy": Boolean default false,
+  "ResultText": String(100),
+  /** empty, SEARCH (nothing found) or FILTER (nothing left by the filters) */
+  "EmptyReason": String(10)
+);
+
+create or modify non-persistent entity Storefront.MenuTab (
+  "Code": String(20), "FileName": String(30), "Title": String(30), "Icon": String(30), "ItemCount": Integer, "IsActive": Boolean default false
+);
+
+/** Facts of a product for its details screen. */
+create or modify non-persistent entity Storefront.ItemInfo (
+  "Quantity": Integer default 1,
+  "IsPizza": Boolean default false,
+  "IsOrderable": Boolean default false,
+  "Serving": String(80),
+  "Price": String(80),
+  "Calories": String(80),
+  "Caffeine": String(20),
+  "Diet": String(40),
+  "Spice": String(20),
+  "AllergensHtml": String(unlimited)
+);
+create or modify association Storefront.ItemInfo_Product from Storefront.ItemInfo to Catalog.Product type Reference;
+
+/** One line of the cart as text. */
+create or modify non-persistent entity Storefront.CartLineView (
+  "SortOrder": Integer, "Quantity": Integer, "Name": String(40), "SizeLabel": String(20), "LineTotal": String(20)
+);
+/** The cart as text. */
+create or modify non-persistent entity Storefront.CartView (
+  "ItemCount": Integer, "InstalledText": String(60), "Subtotal": String(20), "TotalBeforeFees": String(20), "HiddenLines": Integer default 0, "ModuleCount": Integer
+);
+create or modify association Storefront.CartLineView_CartView from Storefront.CartLineView to Storefront.CartView type Reference;
+
+grant read * on entity Storefront.HomeView to Storefront.Guest;
+grant read *, write ("Query") on entity Storefront.MenuView to Storefront.Guest;
+grant read * on entity Storefront.MenuTab to Storefront.Guest;
+grant read * on entity Storefront.ItemInfo to Storefront.Guest;
+grant read * on entity Storefront.CartLineView to Storefront.Guest;
+grant read * on entity Storefront.CartView to Storefront.Guest;
+
+/** Draws a row of small symbols of which the first are lit. */
+create or modify microflow Storefront.SUB_UnitsHtml("Lit": Integer, "Total": Integer, "Icon": String) returns String as $Html
+folder 'Home'
+begin
+  declare $Text String = '';
+  declare $Index Integer = 0;
+  while $Index < $Total
+  begin
+    set $Text = $Text + '<span class="' + (if $Index < $Lit then 'on' else '') + '"><span class="ms">' + $Icon + '</span></span>';
+    set $Index = $Index + 1;
+  end while;
+  return $Text;
+end;
+
+/** The pixel grid of the deployed orders: 40 cells, the last lit one is new. */
+create or modify microflow Storefront.SUB_PixelsHtml("Lit": Integer) returns String as $Html
+folder 'Home'
+begin
+  declare $Text String = '';
+  declare $Index Integer = 0;
+  while $Index < 40
+  begin
+    set $Text = $Text + '<b class="' + (if $Index < $Lit - 1 then 'on' else if $Index = $Lit - 1 then 'new' else '') + '"></b>';
+    set $Index = $Index + 1;
+  end while;
+  return $Text;
+end;
+
+/** Calculates the numbers of the home page in the database. The session only makes the page ask again when it changes. */
+create or modify microflow Storefront.DS_Home("Session": Storefront.GuestSession) returns Storefront.HomeView as $View
+folder 'Home'
+begin
+  retrieve $Published from Catalog.Product where Status = 'PUBLISHED';
+  $ModuleCount = count $Published;
+  retrieve $SoldOut from Catalog.Product where Status = 'PUBLISHED' and IsOrderable = false();
+  $SoldOutCount = count $SoldOut;
+  $Today = call java action Ordering.StartOfStoreDay("Moment" = [%CurrentDateTime%]);
+  retrieve $Completed from Ordering."Order" where (Status = 'DELIVERED' or Status = 'PICKED_UP') and CompletedAt >= $Today;
+  $Deployed = count $Completed;
+  $AverageSeconds = average $Completed by PipelineSeconds;
+  $AverageText = call microflow Ordering.SUB_MinutesSeconds("Seconds" = if $AverageSeconds = empty then 0 else $AverageSeconds);
+  retrieve $Ovens from Ordering.Oven where Status = 'ONLINE';
+  $SlotSum = sum $Ovens by CapacityOrders;
+  retrieve $Baking from Ordering."Order" where Status = 'BAKING';
+  $Busy = count $Baking;
+  retrieve $AllCouriers from Ordering.Courier;
+  $CourierCount = count $AllCouriers;
+  retrieve $OnDuty from Ordering.Courier where Status != 'OFF_DUTY';
+  $DutyCount = count $OnDuty;
+  declare $Slots Integer = if $SlotSum = empty then 0 else round($SlotSum);
+  declare $Percent Integer = if $Slots = 0 then 0 else round($Busy * 100 div $Slots);
+  declare $Scale Integer = if $Deployed > 40 then ceil($Deployed div 40) else 1;
+  $Pixels = call microflow Storefront.SUB_PixelsHtml("Lit" = ceil($Deployed div $Scale));
+  $KitchenUnits = call microflow Storefront.SUB_UnitsHtml("Lit" = $Busy, "Total" = $Slots, "Icon" = 'local_fire_department');
+  $CourierUnits = call microflow Storefront.SUB_UnitsHtml("Lit" = $DutyCount, "Total" = $CourierCount, "Icon" = 'electric_moped');
+  $View = create Storefront.HomeView (
+    "ModuleCount" = $ModuleCount,
+    "SoldOutText" = if $SoldOutCount = 0 then 'found 0 vulnerabilities' else if $SoldOutCount = 1 then 'found 1 sold-out module' else 'found ' + toString($SoldOutCount) + ' sold-out modules',
+    "Deployed" = $Deployed,
+    "DeployedText" = if $Deployed = 0 then '—' else toString($Deployed),
+    "PixelsHtml" = $Pixels,
+    "PixelScale" = if $Scale = 1 then '1 px = 1 order' else '1 px = ' + toString($Scale) + ' orders',
+    "HasAverage" = $Deployed > 0,
+    "Average" = if $Deployed = 0 then '—' else $AverageText,
+    "KitchenText" = toString($Busy) + '/' + toString($Slots),
+    "KitchenPercent" = $Percent,
+    "KitchenHtml" = $KitchenUnits,
+    "IsHeavy" = $Percent >= 85,
+    "KitchenLabel" = 'Kitchen load: ' + toString($Busy) + ' of ' + toString($Slots) + ' oven slots busy, ' + toString($Percent) + '%' + (if $Percent >= 85 then ', heavy' else ''),
+    "Couriers" = $DutyCount,
+    "CouriersHtml" = $CourierUnits);
+  return $View;
+end;
+
+/** The featured products, at most six, in the order of the menu (BR-MENU-16). */
+create or modify microflow Storefront.DS_Featured() returns List of Catalog.Product as $Products
+folder 'Home'
+begin
+  retrieve $Products from Catalog.Product where Status = 'PUBLISHED' and IsFeatured = true() sort by MenuOrder asc limit 6;
+  return $Products;
+end;
+
+/** The products the menu shows for a category or search and the filters (BR-MENU-10, BR-MENU-20). */
+create or modify microflow Storefront.SUB_FindProducts("View": Storefront.MenuView) returns List of Catalog.Product as $Products
+folder 'Menu'
+begin
+  declare $Text String = toLowerCase($View/ActiveQuery);
+  declare $Category String = if $View/ActiveQuery = '' then $View/Category else '';
+  retrieve $Products from Catalog.Product
+    where Status = 'PUBLISHED'
+      and ($Category = '' or Catalog.Product_Category/Catalog.Category/Code = $Category)
+      and ($Text = '' or contains(SearchText, $Text))
+      and ($View/OnlyVegetarian = false() or IsVegetarian = true())
+      and ($View/OnlyVegan = false() or IsVegan = true())
+      and ($View/OnlySpicy = false() or SpiceLevel != 'NONE')
+    sort by MenuOrder asc;
+  return $Products;
+end;
+
+/** Recalculates the texts of the menu after a change of category, search or filter. */
+create or modify microflow Storefront.SUB_RefreshMenu("View": Storefront.MenuView)
+folder 'Menu'
+begin
+  declare $Typed String = if $View/Query = empty then '' else trim($View/Query);
+  retrieve $Category from Catalog.Category where Code = $View/Category first;
+  change $View ("ActiveQuery" = if length($Typed) >= 2 then $Typed else '', "FileName" = $Category/FileName);
+  $Products = call microflow Storefront.SUB_FindProducts("View" = $View);
+  $Found = count $Products;
+  change $View (
+    "ResultText" = if length($Typed) = 1 then 'Type at least 2 characters to search.'
+      else if $View/ActiveQuery != '' then toString($Found) + (if $Found = 1 then ' match' else ' matches') + ' for ''' + $View/ActiveQuery + ''''
+      else toString($Found) + ' modules in ' + $View/FileName,
+    "EmptyReason" = if $Found > 0 then '' else if $View/OnlyVegetarian or $View/OnlyVegan or $View/OnlySpicy then 'FILTER' else if $View/ActiveQuery != '' then 'SEARCH' else 'CATEGORY') refresh;
+end;
+
+/** Opens the menu: Show is a category code or a search text. */
+create or modify microflow Storefront.DS_Menu("Show": String) returns Storefront.MenuView as $View
+folder 'Menu'
+begin
+  retrieve $Category from Catalog.Category where Code = $Show first;
+  $View = create Storefront.MenuView (
+    "Category" = if $Category = empty then 'PIZZAS' else $Show,
+    "Query" = if $Category = empty and $Show != empty then substring($Show, 0, if length($Show) > 40 then 40 else length($Show)) else '');
+  call microflow Storefront.SUB_RefreshMenu("View" = $View);
+  return $View;
+end;
+
+create or modify microflow Storefront.DS_MenuTabs("View": Storefront.MenuView) returns List of Storefront.MenuTab as $Tabs
+folder 'Menu'
+begin
+  $Tabs = create list of Storefront.MenuTab;
+  retrieve $Categories from Catalog.Category sort by SortOrder asc;
+  loop $Category in $Categories
+  begin
+    retrieve $Products from Catalog.Product where Catalog.Product_Category = $Category and Status = 'PUBLISHED';
+    $ItemCount = count $Products;
+    $Tab = create Storefront.MenuTab (
+      "Code" = $Category/Code, "FileName" = $Category/FileName, "Title" = $Category/DisplayName, "ItemCount" = $ItemCount,
+      "Icon" = if $Category/Code = 'PIZZAS' then 'data_object' else if $Category/Code = 'SIDES' then 'tag' else if $Category/Code = 'DRINKS' then 'settings_ethernet' else 'description',
+      "IsActive" = $View/ActiveQuery = '' and $View/Category = $Category/Code);
+    add $Tab to $Tabs;
+  end loop;
+  return $Tabs;
+end;
+
+create or modify microflow Storefront.DS_MenuProducts("View": Storefront.MenuView) returns List of Catalog.Product as $Products
+folder 'Menu'
+begin
+  $Products = call microflow Storefront.SUB_FindProducts("View" = $View);
+  return $Products;
+end;
+
+/** The search text changed, or the open menu reads availability and prices again. */
+create or modify microflow Storefront.ACT_Search("View": Storefront.MenuView)
+folder 'Menu'
+begin
+  call microflow Storefront.SUB_RefreshMenu("View" = $View);
+end;
+
+create or modify microflow Storefront.ACT_ShowCategory("View": Storefront.MenuView, "Category": String)
+folder 'Menu'
+begin
+  change $View ("Category" = $Category, "Query" = '');
+  call microflow Storefront.SUB_RefreshMenu("View" = $View);
+end;
+
+/** Switches one filter: vegetarian, vegan or spicy; anything else clears all three. */
+create or modify microflow Storefront.ACT_ToggleFilter("View": Storefront.MenuView, "Filter": String)
+folder 'Menu'
+begin
+  change $View (
+    "OnlyVegetarian" = if $Filter = 'vegetarian' then not($View/OnlyVegetarian) else if $Filter = 'none' then false else $View/OnlyVegetarian,
+    "OnlyVegan" = if $Filter = 'vegan' then not($View/OnlyVegan) else if $Filter = 'none' then false else $View/OnlyVegan,
+    "OnlySpicy" = if $Filter = 'spicy' then not($View/OnlySpicy) else if $Filter = 'none' then false else $View/OnlySpicy);
+  call microflow Storefront.SUB_RefreshMenu("View" = $View);
+end;
+
+create or modify microflow Storefront.ACT_ClearSearch("View": Storefront.MenuView)
+folder 'Menu'
+begin
+  change $View ("Query" = '');
+  call microflow Storefront.SUB_RefreshMenu("View" = $View);
+end;
+
+/** Product and size as shown in messages: The Root Pizza (Medium 12"), or the name only. */
+create or modify microflow Storefront.SUB_ItemLabel("Product": Catalog.Product, "Size": Catalog.ProductSize) returns String as $Label
+folder 'Cart'
+begin
+  return $Product/Name + (if $Product/Kind = Catalog.ProductKind.PIZZA then ' (' + getCaption($Size/SizeCode) + ')' else '');
+end;
+
+/** The messages after adding to the cart. Added and Merged are the texts for a new and for an existing line. */
+create or modify microflow Storefront.SUB_AddNotice("Result": Ordering.AddResult, "Added": String, "Merged": String) returns Storefront.Notice as $Notice
+folder 'Cart'
+begin
+  $Notice = create Storefront.Notice (
+    "Message" = if $Result/Outcome = 'ADDED' then $Added
+      else if $Result/Outcome = 'MERGED' then $Merged
+      else if $Result/Outcome = 'CAPPED' then 'Only ' + toString($Result/Added) + ' more could be added — max 10 of the same item per line.'
+      else if $Result/Outcome = 'LINE_FULL' then 'Max 10 instances per line.'
+      else 'Max 30 items per order. Nothing was added.',
+    "Kind" = if $Result/Outcome = 'ADDED' then 'ok' else if $Result/Outcome = 'MERGED' then 'info' else if $Result/Outcome = 'CART_FULL' then 'error' else 'warn',
+    "LinkText" = if $Result/Added > 0 then 'View manifest' else empty);
+  return $Notice;
+end;
+
+/** Adds the default build of a product to the cart (BR-MENU-09). */
+create or modify microflow Storefront.ACT_Import("Product": Catalog.Product, "Quantity": Integer) returns List of Storefront.Notice as $Notices
+folder 'Cart'
+begin
+  $Notices = create list of Storefront.Notice;
+  $IsOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+  if not($IsOrderable) or $Quantity < 1 then
+    $SoldOut = create Storefront.Notice ("Message" = $Product/Name + ' is sold out and can''t be imported.', "Kind" = 'error');
+    add $SoldOut to $Notices;
+    change $Product ("IsOrderable" = $IsOrderable) commit refresh;
+    return $Notices;
+  end if;
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Line = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = $Quantity);
+  $Size = call microflow Catalog.SUB_DefaultSize("Product" = $Product);
+  $Label = call microflow Storefront.SUB_ItemLabel("Product" = $Product, "Size" = $Size);
+  $Result = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+  $Notice = call microflow Storefront.SUB_AddNotice("Result" = $Result,
+    "Added" = 'Imported ' + $Label + ' into MANIFEST.LOCK.',
+    "Merged" = $Product/Name + ' is already in MANIFEST.LOCK — instances: ' + toString($Result/Quantity) + '.');
+  add $Notice to $Notices;
+  if $Product/Kind = Catalog.ProductKind.PIZZA and $Result/Added > 0 then
+    $Missing = call microflow Catalog.SUB_MissingRemovable("Product" = $Product);
+    loop $Ingredient in $Missing
+    begin
+      $LeftOut = create Storefront.Notice ("Message" = $Ingredient/Name + ' is unavailable today and was removed from this build.', "Kind" = 'info');
+      add $LeftOut to $Notices;
+    end loop;
+  end if;
+  $Session = call microflow Storefront.SUB_RefreshSession();
+  return $Notices;
+end;
+
+/** The facts on the details screen of a product (BR-MENU-12, BR-MENU-13). */
+create or modify microflow Storefront.DS_ItemInfo("Product": Catalog.Product) returns Storefront.ItemInfo as $Info
+folder 'Menu'
+begin
+  $Size = call microflow Catalog.SUB_DefaultSize("Product" = $Product);
+  retrieve $Small from Catalog.ProductSize where Catalog.ProductSize_Product = $Product and SizeCode = 'SMALL' first;
+  retrieve $Large from Catalog.ProductSize where Catalog.ProductSize_Product = $Product and SizeCode = 'LARGE' first;
+  retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Product;
+  $LowKcal = minimum $Sizes by Calories;
+  $HighKcal = maximum $Sizes by Calories;
+  $SmallPrice = call microflow Catalog.SUB_Money("Amount" = if $Small = empty then 0 else $Small/Price);
+  $LargePrice = call microflow Catalog.SUB_Money("Amount" = if $Large = empty then 0 else $Large/Price);
+  $Price = call microflow Catalog.SUB_Money("Amount" = $Size/Price);
+  declare $IsPizza Boolean = $Product/Kind = Catalog.ProductKind.PIZZA;
+  $Info = create Storefront.ItemInfo (
+    Storefront.ItemInfo_Product = $Product,
+    "IsPizza" = $IsPizza,
+    "IsOrderable" = $Product/IsOrderable,
+    "Serving" = if $IsPizza then getCaption($Size/SizeCode) + ' · ' + toString($Size/Slices) + (if $Size/Slices = 1 then ' piece' else ' slices') else $Size/ServingDescription,
+    "Price" = if $IsPizza then $Price + ' (Small ' + (if $Small = empty then '—' else $SmallPrice) + ' · Large ' + (if $Large = empty then '—' else $LargePrice) + ')' else $Price,
+    "Calories" = if $IsPizza then formatDecimal($LowKcal, '#,##0') + '–' + formatDecimal($HighKcal, '#,##0') + ' kcal (whole pizza, by size)' else toString($Size/Calories) + ' kcal',
+    "Caffeine" = if $Product/Kind = Catalog.ProductKind.DRINK then toString($Product/CaffeineMg) + ' mg' else empty,
+    "Diet" = if $Product/IsVegan then '<Vegan />' else if $Product/IsVegetarian then '<Vegetarian />' else 'Not vegetarian',
+    "Spice" = if $Product/SpiceLevel = Catalog.SpiceLevel.MILD then 'Mild (1)' else if $Product/SpiceLevel = Catalog.SpiceLevel.MEDIUM then 'Medium (2)' else if $Product/SpiceLevel = Catalog.SpiceLevel.HOT then 'Hot (3)' else 'Not spicy (0)',
+    "AllergensHtml" = if $Product/Allergens = empty or $Product/Allergens = '' then '<span class="chip tag-badge">No major allergens</span>'
+      else '<span class="chip tag-spice">' + replaceAll($Product/AllergenText, ', ', '</span><span class="chip tag-spice">') + '</span>');
+  return $Info;
+end;
+
+/** One more or one less on the details screen, between 1 and 10. */
+create or modify microflow Storefront.ACT_StepItemQuantity("Info": Storefront.ItemInfo, "Step": Integer)
+folder 'Menu'
+begin
+  declare $New Integer = $Info/Quantity + $Step;
+  change $Info ("Quantity" = if $New < 1 then 1 else if $New > 10 then 10 else $New) refresh;
+end;
+
+/** The cart for the Terminal Debugger and the phone bar (BR-MENU-14). The session makes it follow every change. */
+create or modify microflow Storefront.DS_Cart("Session": Storefront.GuestSession) returns Storefront.CartView as $View
+folder 'Cart'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+  $Coupon = call microflow Ordering.SUB_AppliedCoupon("Cart" = $Cart, "Subtotal" = $Subtotal);
+  $Discount = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Coupon, "Subtotal" = $Subtotal);
+  $SubtotalText = call microflow Catalog.SUB_Money("Amount" = $Subtotal);
+  $TotalText = call microflow Catalog.SUB_Money("Amount" = $Subtotal - $Discount);
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart sort by SortOrder asc;
+  $LineCount = count $Lines;
+  retrieve $Published from Catalog.Product where Status = 'PUBLISHED';
+  $ModuleCount = count $Published;
+  $View = create Storefront.CartView (
+    "ItemCount" = $Cart/ItemCount, "Subtotal" = $SubtotalText, "TotalBeforeFees" = $TotalText, "ModuleCount" = $ModuleCount,
+    "InstalledText" = '[INFO] ' + toString($Cart/ItemCount) + (if $Cart/ItemCount = 1 then ' dependency' else ' dependencies') + ' installed.',
+    "HiddenLines" = if $LineCount > 8 then $LineCount - 8 else 0);
+  loop $Line in $Lines
+  begin
+    retrieve $Product from $Line/Ordering.CartLine_Product;
+    retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+    $UnitPrice = call microflow Ordering.SUB_LineUnitPrice("Line" = $Line);
+    $LineTotal = call microflow Catalog.SUB_Money("Amount" = $UnitPrice * $Line/Quantity);
+    $LineView = create Storefront.CartLineView (
+      Storefront.CartLineView_CartView = $View, "SortOrder" = $Line/SortOrder, "Quantity" = $Line/Quantity, "Name" = $Product/Name, "LineTotal" = $LineTotal,
+      "SizeLabel" = if $Product/Kind = Catalog.ProductKind.PIZZA then ' (' + getCaption($Size/SizeCode) + ')' else '');
+  end loop;
+  return $View;
+end;
+
+/** The first eight lines for the Terminal Debugger. */
+create or modify microflow Storefront.DS_DebuggerLines("View": Storefront.CartView) returns List of Storefront.CartLineView as $Lines
+folder 'Cart'
+begin
+  retrieve $All from $View/Storefront.CartLineView_CartView;
+  $Sorted = sort $All by SortOrder asc;
+  $Lines = range $Sorted offset 0 limit 8;
+  return $Lines;
+end;
+
+/** Arrows, keyboard and position of the carousel on the home page. */
+create or modify javascript action Storefront.StartCarousel() returns Boolean platform Web as $$
+const c = document.getElementById("carousel");
+if (!c || c.dataset.ready) return true;
+c.dataset.ready = "1";
+const all = s => [...document.querySelectorAll(s)];
+const cards = () => [...c.querySelectorAll(".pcard")];
+const pad = x => String(x).padStart(2, "0");
+const step = () => (cards().length > 1 ? cards()[1].offsetLeft - cards()[0].offsetLeft : c.clientWidth);
+const update = () => {
+    const n = cards().length;
+    if (!n) return;
+    const s = step(), max = c.scrollWidth - c.clientWidth;
+    const atStart = c.scrollLeft <= 2, atEnd = c.scrollLeft >= max - 2;
+    const visible = Math.max(1, Math.floor((c.clientWidth + 20) / s));
+    const first = atEnd ? n - visible : Math.round(c.scrollLeft / s), last = Math.min(n, first + visible);
+    c.classList.toggle("not-start", !atStart);
+    c.classList.toggle("at-end", atEnd);
+    for (const b of all("[data-scroll]")) b.disabled = b.dataset.scroll === "-1" ? atStart : atEnd;
+    for (const p of all("[data-pos]")) {
+        const range = p.closest(".car-nav-phone") ? pad(first + 1) : pad(first + 1) + "–" + pad(last);
+        p.innerHTML = "<b>" + range + "</b> / " + pad(n);
+    }
+    for (const p of all("[data-pager]")) p.innerHTML = cards().map((_, i) => `<i class="${i >= first && i < last ? "on" : ""}"></i>`).join("");
+};
+const move = by => c.scrollBy({ left: step() * by, behavior: "smooth" });
+for (const b of all("[data-scroll]")) b.addEventListener("click", () => move(Number(b.dataset.scroll)));
+c.addEventListener("keydown", e => {
+    if (e.target !== c || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    move(e.key === "ArrowRight" ? 1 : -1);
+});
+c.addEventListener("scroll", update, { passive: true });
+c.addEventListener("scrollend", update);
+new ResizeObserver(update).observe(c);
+new MutationObserver(update).observe(c, { childList: true, subtree: true });
+update();
+return true;
+$$;
+
+/** Adds the default build of a product and shows the result. */
+create or modify nanoflow Storefront.NAV_Import("Product": Catalog.Product, "Quantity": Integer) folder 'Navigation'
+begin
+  $Notices = call microflow Storefront.ACT_Import("Product" = $Product, "Quantity" = $Quantity);
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+/** Adds from the details screen, which then closes. */
+create or modify nanoflow Storefront.NAV_ImportAndClose("Product": Catalog.Product, "Info": Storefront.ItemInfo) folder 'Navigation'
+begin
+  $Notices = call microflow Storefront.ACT_Import("Product" = $Product, "Quantity" = $Info/Quantity);
+  close page;
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+create or modify nanoflow Storefront.NAV_StartCarousel() folder 'Navigation'
+begin
+  call javascript action Storefront.StartCarousel();
+end;
+
+/** Opens the configurator for a new pizza. */
+create or modify nanoflow Storefront.NAV_Configure("Product": Catalog.Product) folder 'Navigation'
+begin
+  show page Storefront.Configurator("ProductCode" = $Product/Code, "Line" = 'new');
+end;
+
+grant execute on nanoflow Storefront.NAV_Configure to Storefront.Guest;
+grant execute on microflow Storefront.DS_Home to Storefront.Guest;
+grant execute on microflow Storefront.DS_Featured to Storefront.Guest;
+grant execute on microflow Storefront.DS_Menu to Storefront.Guest;
+grant execute on microflow Storefront.DS_MenuTabs to Storefront.Guest;
+grant execute on microflow Storefront.DS_MenuProducts to Storefront.Guest;
+grant execute on microflow Storefront.DS_ItemInfo to Storefront.Guest;
+grant execute on microflow Storefront.DS_Cart to Storefront.Guest;
+grant execute on microflow Storefront.DS_DebuggerLines to Storefront.Guest;
+grant execute on microflow Storefront.ACT_Search to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ShowCategory to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ToggleFilter to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ClearSearch to Storefront.Guest;
+grant execute on microflow Storefront.ACT_Import to Storefront.Guest;
+grant execute on microflow Storefront.ACT_StepItemQuantity to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Import to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ImportAndClose to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_StartCarousel to Storefront.Guest;

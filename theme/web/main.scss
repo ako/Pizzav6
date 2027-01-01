@@ -2,6 +2,8 @@
 // Look of the app: the stylesheet of the prototype, copied unchanged
 // (RealMecowhy/git-pizza-mxdev-benchmark, CC BY 4.0), then what Mendix needs on top of it.
 @import "fonts";
+// Before the prototype, so that its own rules win.
+.mx-text { white-space: inherit; }
 @import "prototype";
 @import "screens";
 @import "gitpizza";

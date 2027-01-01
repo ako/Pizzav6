@@ -1,0 +1,23 @@
+mdl 1;
+
+/** Formats a moment in the time zone of the store. */
+create or modify java action Ordering.FormatStoreTime("Moment": DateTime, "Pattern": String not null) returns String as $$
+if (Moment == null) return null;
+return java.time.ZonedDateTime.ofInstant(Moment.toInstant(), STORE).format(java.time.format.DateTimeFormatter.ofPattern(Pattern, java.util.Locale.US));
+$$ extra code $$
+private static final java.time.ZoneId STORE = java.time.ZoneId.of("America/Los_Angeles");
+$$;
+
+/** Midnight of the store's day that contains the moment. */
+create or modify java action Ordering.StartOfStoreDay("Moment": DateTime not null) returns DateTime as $$
+java.time.ZoneId store = java.time.ZoneId.of("America/Los_Angeles");
+return java.util.Date.from(java.time.ZonedDateTime.ofInstant(Moment.toInstant(), store).toLocalDate().atStartOfDay(store).toInstant());
+$$;
+
+/** 306.9 s is shown as 05:07. */
+create or modify microflow Ordering.SUB_MinutesSeconds("Seconds": Decimal) returns String as $Text
+folder 'Format'
+begin
+  declare $Whole Integer = round($Seconds);
+  return formatDecimal($Whole div 60 - ($Whole mod 60) div 60, '00') + ':' + formatDecimal($Whole mod 60, '00');
+end;

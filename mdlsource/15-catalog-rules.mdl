@@ -147,10 +147,25 @@ begin
   declare $NL String = urlDecode('%0A');
   return '<span class="k">const</span> ' + toLowerCase(toString($Product/Kind)) + ' <span class="p">= {</span>' + $NL
     + '  serving: <span class="s">''' + $Size/ServingDescription + '''</span><span class="p">,</span>' + $NL
-    + (if $Product/Kind = Catalog.ProductKind.DRINK and $Product/CaffeineMg > 0 then '  caffeine: <span class="s">''' + toString($Product/CaffeineMg) + ' mg''</span><span class="p">,</span>' + $NL else '')
+    + (if $Product/Kind = Catalog.ProductKind.DRINK then '  caffeine: <span class="s">''' + toString($Product/CaffeineMg) + ' mg''</span><span class="p">,</span>' + $NL else '')
     + '  allergens: <span class="p">[</span>' + $AllergensHtml + '<span class="p">]</span><span class="p">,</span>' + $NL
     + '  kcal: <span class="n">' + toString($Size/Calories) + '</span>' + $NL
     + '<span class="p">};</span>';
+end;
+
+/** Chips of a product: diet, badges, spice (BR-MENU-07). */
+create or modify microflow Catalog.SUB_BadgesHtml("Product": Catalog.Product, "Vegetarian": Boolean, "Vegan": Boolean) returns String as $Html
+folder 'Products'
+begin
+  declare $Badges String = ',' + (if $Product/Badges = empty then '' else $Product/Badges) + ',';
+  declare $Level String = if $Product/SpiceLevel = Catalog.SpiceLevel.MILD then '1' else if $Product/SpiceLevel = Catalog.SpiceLevel.MEDIUM then '2' else if $Product/SpiceLevel = Catalog.SpiceLevel.HOT then '3' else '';
+  return (if $Vegan then '<span class="chip tag-badge" title="Vegan: no animal products">&lt;Vegan /&gt;</span>'
+      else if $Vegetarian then '<span class="chip tag-badge" title="Vegetarian">&lt;Vegetarian /&gt;</span>' else '')
+    + (if contains($Badges, ',CLASSIC,') then '<span class="chip ">&lt;Classic /&gt;</span>' else '')
+    + (if contains($Badges, ',BEST_SELLER,') then '<span class="chip tag-badge">&lt;BestSeller /&gt;</span>' else '')
+    + (if contains($Badges, ',NEW,') then '<span class="chip tag-new">&lt;NewRelease /&gt;</span>' else '')
+    + (if contains($Badges, ',CHEF_PICK,') then '<span class="chip tag-chef">&lt;ChefPick /&gt;</span>' else '')
+    + (if $Level = '' then '' else '<span class="chip tag-spice" title="HOTFIX_SPICY: ' + toString($Product/SpiceLevel) + '"><span class="ms sm" aria-hidden="true">local_fire_department</span>HOTFIX_SPICY ' + $Level + '/3</span>');
 end;
 
 /** Recalculates every derived attribute of a product from its recipe, options and stock. */
@@ -164,6 +179,9 @@ begin
   $Ingredients = create list of Catalog.Ingredient;
   $Size = call microflow Catalog.SUB_DefaultSize("Product" = $Product);
   $Orderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+  retrieve $Category from $Product/Catalog.Product_Category;
+  change $Product ("FileName" = $Product/ModuleKey + (if $Product/Kind = Catalog.ProductKind.PIZZA then '.ts' else if $Product/Kind = Catalog.ProductKind.SIDE then '.yml' else if $Product/Kind = Catalog.ProductKind.DRINK then '.env' else '.md'));
+  change $Product ("MenuOrder" = $Category/SortOrder * 100 + $Product/SortOrder, "ModulePath" = './' + toLowerCase($Category/Code) + '/' + $Product/FileName);
   change $Product ("IsOrderable" = $Orderable, "CardPrice" = $Size/Price, "Serving" = $Size/ServingDescription);
   if $Product/Kind = Catalog.ProductKind.PIZZA then
     retrieve $Crust from $Product/Catalog.Product_DefaultCrust;
@@ -185,18 +203,20 @@ begin
     call microflow Catalog.SUB_AddOptionIngredient("Option" = $Cheese, "Ingredients" = $Ingredients);
     $PizzaDiet = call microflow Catalog.SUB_EvaluateIngredients("Ingredients" = $Ingredients);
     $PizzaCode = call microflow Catalog.SUB_PizzaCode("Crust" = $Crust, "Sauce" = $Sauce, "Cheese" = $Cheese, "ToppingsHtml" = $ToppingsHtml);
+    $PizzaBadges = call microflow Catalog.SUB_BadgesHtml("Product" = $Product, "Vegetarian" = $PizzaDiet/IsVegetarian, "Vegan" = $PizzaDiet/IsVegan);
     change $Product (
-      "Allergens" = $PizzaDiet/Allergens, "IsVegetarian" = $PizzaDiet/IsVegetarian, "IsVegan" = $PizzaDiet/IsVegan, "CodeHtml" = $PizzaCode,
+      "BadgesHtml" = $PizzaBadges, "AllergenText" = $PizzaDiet/AllergenText, "Allergens" = $PizzaDiet/Allergens, "IsVegetarian" = $PizzaDiet/IsVegetarian, "IsVegan" = $PizzaDiet/IsVegan, "CodeHtml" = $PizzaCode,
       "Toppings" = $Toppings, "PriceLabel" = '$' + formatDecimal($Size/Price, '#,##0.00') + ' · ' + toString($Size/DiameterInches) + '"',
-      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription + ' ' + $Crust/Name + ' ' + $Sauce/Name + ' ' + $Cheese/Name + $SearchNames));
+      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/ModuleKey + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription + ' ' + $Crust/Name + ' ' + $Sauce/Name + ' ' + $Cheese/Name + $SearchNames));
   else
     $ItemDiet = call microflow Catalog.SUB_DietInfo("Allergens" = $Product/DeclaredAllergens, "Vegetarian" = $Product/DeclaredVegetarian, "Vegan" = $Product/DeclaredVegan);
-    set $AllergensHtml = if $ItemDiet/Allergens = '' then '' else '<span class="s">''' + replaceAll($ItemDiet/Allergens, ',', '''</span><span class="p">, </span><span class="s">''') + '''</span>';
+    set $AllergensHtml = if $ItemDiet/Allergens = '' then '' else '<span class="s">''' + replaceAll($Product/DeclaredAllergens, ',', '''</span><span class="p">, </span><span class="s">''') + '''</span>';
     $ItemCode = call microflow Catalog.SUB_ItemCode("Product" = $Product, "Size" = $Size, "AllergensHtml" = $AllergensHtml);
+    $ItemBadges = call microflow Catalog.SUB_BadgesHtml("Product" = $Product, "Vegetarian" = $ItemDiet/IsVegetarian, "Vegan" = $ItemDiet/IsVegan);
     change $Product (
-      "Allergens" = $ItemDiet/Allergens, "IsVegetarian" = $ItemDiet/IsVegetarian, "IsVegan" = $ItemDiet/IsVegan, "CodeHtml" = $ItemCode,
+      "BadgesHtml" = $ItemBadges, "AllergenText" = $ItemDiet/AllergenText, "Allergens" = $ItemDiet/Allergens, "IsVegetarian" = $ItemDiet/IsVegetarian, "IsVegan" = $ItemDiet/IsVegan, "CodeHtml" = $ItemCode,
       "PriceLabel" = '$' + formatDecimal($Size/Price, '#,##0.00'),
-      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription));
+      "SearchText" = toLowerCase($Product/Name + ' ' + $Product/ModuleKey + ' ' + $Product/RealWorldName + ' ' + $Product/ShortDescription));
   end if;
   commit $Product;
 end;

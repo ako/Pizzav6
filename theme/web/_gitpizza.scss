@@ -3,13 +3,12 @@
 #content, .mx-incubator:empty { display: contents; }
 html, body, #root { height: auto; }
 body { overflow-x: hidden; overflow-y: visible; }
-.mx-textbox, .mx-textarea, .mx-dropdown { display: contents; }
-.mx-text { white-space: inherit; }
+.mx-textbox, .mx-textarea, .mx-dropdown, .mx-textbox > div, .mx-textarea > div, .mx-dropdown > div { display: contents; }
 
 // Pop-up pages: the Mendix window is an invisible frame, its content draws the scrim and the panel.
 .mx-underlay { display: none; }
 .modal-dialog.mx-window { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; max-width: none; margin: 0; padding: 0; transform: none !important;
-  background: none; border: 0; box-shadow: none; z-index: 400;
+  background: none; border: 0; box-shadow: none; z-index: 400 !important;
   > .modal-content { position: static; background: none; border: 0; box-shadow: none; height: 100%; }
   .modal-header { display: none; }
   .modal-body.mx-window-body { padding: 0; margin: 0; background: none; } }
@@ -33,7 +32,7 @@ body:has(.scr-01, .scr-08, .scr-40, .scr-41) {
 }
 // Native input widgets look like the inputs of the prototype.
 .grep .mx-textbox > label { @extend .sr-only; }
-.grep .form-control { border: 0; padding: 0; background: none; outline: none; box-shadow: none; }
+.grep .form-control { border: 0; padding: 1px 2px; height: auto; min-height: 0; line-height: normal; background: none; outline: none; box-shadow: none; }
 // US-001: the search box is in the header from 768 px on; the prototype hides it below 1024 px.
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-header { gap: 10px; padding-left: 12px; padding-right: 12px; }
@@ -42,3 +41,30 @@ body:has(.scr-01, .scr-08, .scr-40, .scr-41) {
   .app-header .main-nav { gap: 4px; font-size: 12px; }
   .app-header .brand .logo-h { height: 24px; width: auto; }
 }
+body:focus { outline: none; }
+// Mendix puts every text in a span; only the marked one is coloured.
+.hero h1 span:not(.hl) { color: inherit; }
+.ill { max-width: 320px; margin: 0 auto; aspect-ratio: 4 / 3; position: relative; }
+.menu-empty { text-align: center; }
+// Filter chips of US-033, which the prototype does not have.
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters .chip { cursor: pointer; min-height: 28px; }
+.filters .chip.on { border-color: var(--primary); color: var(--primary-light); background: var(--surface-high); }
+@media (max-width: 767px) { .filters .chip { min-height: 44px; padding: 0 12px; } }
+// US-034: cards in the shape of the menu until the products are there.
+.menu-skeleton { display: none; }
+.scr-02:not(:has(.pcard, .menu-empty)) { .menu-wrap { display: none; } .menu-skeleton { display: block; } }
+.menu-skeleton .skeleton { height: 520px; }
+.menu-skeleton .file-tabs { min-height: 41px; }
+// US-021: the terminal types its command, then shows the lines. Without this media query everything is there at once.
+@media (prefers-reduced-motion: no-preference) {
+  #typing { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: gp-type 1.1s steps(28) backwards; }
+  #term-lines > div { animation: gp-show 0.01s backwards; }
+  #term-lines > div:nth-child(1) { animation-delay: 1.4s; }
+  #term-lines > div:nth-child(2) { animation-delay: 1.7s; }
+  #term-lines > div:nth-child(3) { animation-delay: 2s; }
+  @keyframes gp-type { from { max-width: 0; } to { max-width: 28ch; } }
+  @keyframes gp-show { from { visibility: hidden; } to { visibility: visible; } }
+}
+// US-025: two columns on a tablet.
+@media (min-width: 768px) and (max-width: 1199px) { .scr-02 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -33,6 +33,7 @@ runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the
 
 ## Third-party material
 
+- `tests/browser/prototype/` is an unchanged copy of the prototype, for the pixel tests.
 - Stylesheet, images, fonts, texts, demo data and prototype: [RealMecowhy/git-pizza-mxdev-benchmark](https://github.com/RealMecowhy/git-pizza-mxdev-benchmark),
   CC BY 4.0. The stylesheet was split into files and limited per screen; the demo data is unchanged.
 - `userlib/org.json.json-20250517.jar`: [JSON-java](https://github.com/stleary/JSON-java), public domain.

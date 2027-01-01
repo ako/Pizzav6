@@ -2,5 +2,8 @@
   "version": 1,
   "checker": "verify journeys",
   "command": "tests/browser/run.sh",
+  "constants": [
+    "Simulation.ResetOnStartup=true"
+  ],
   "findings": []
 }

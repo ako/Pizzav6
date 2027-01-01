@@ -1,6 +1,7 @@
 // Shared helpers of the browser tests.
 const base = require('playwright/test');
 
+const BASE = process.env.MXCLI_APP_URL || 'http://localhost:8080';
 const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 900, height: 1000 };
 const SCREENS = { home: '/p/home', menu: '/p/menu/PIZZAS', cart: '/p/cart', checkout: '/p/checkout', track: '/p/track' };
@@ -20,13 +21,13 @@ async function escape(page) {
 /** Ends the guest session of a page. The trial licence of Mendix allows only a few sessions at the same time. */
 async function endSession(page) {
   if (page.isClosed()) return;
-  await page.context().setOffline(false);
-  await page.evaluate(async () => {
-    const token = window.mx?.session?.getConfig?.('csrftoken') ?? window.mx?.session?.sessionData?.csrftoken;
-    if (!token) return 'no session';
-    const r = await fetch('/xas/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': token }, body: '{"action":"logout","params":{}}' });
-    return r.status;
-  }).catch(() => {});
+  const context = page.context();
+  await context.setOffline(false);
+  const token = await page.evaluate(() => window.mx?.session?.sessionData?.csrftoken).catch(() => null);
+  // Leave the app first: a page that polls after the logout would start a new session.
+  for (const p of context.pages()) await p.goto('about:blank').catch(() => {});
+  await new Promise(r => setTimeout(r, 300)); // a request that is still running would bring the session back
+  if (token) await context.request.post(new URL('/xas/', BASE).href, { headers: { 'X-Csrf-Token': token }, data: { action: 'logout', params: {} } }).catch(() => {});
 }
 
 // Every test starts with an empty session of its own and ends it.

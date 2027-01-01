@@ -12,6 +12,8 @@ module.exports = defineConfig({
     baseURL: process.env.MXCLI_APP_URL || 'http://localhost:8080',
     viewport: { width: 1440, height: 900 },
     contextOptions: { reducedMotion: 'reduce' },
+    // The same pixels on every run.
+    launchOptions: { args: ['--font-render-hinting=none', '--disable-partial-raster', '--disable-skia-runtime-opts', '--disable-lcd-text'] },
     trace: 'off',
   },
 });

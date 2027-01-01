@@ -1,29 +1,4 @@
 mdl 1;
-CREATE OR MODIFY PAGE Storefront.Home (
-  Title: 'Git Pizza MxDev — Architect Your Perfect Crust',
-  Layout: Storefront.App,
-  Url: 'home',
-  Class: 'scr-01'
-) {
-  CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Home', RenderMode: H1, Class: 't-display')
-  }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'home'))
-};
-GRANT VIEW ON PAGE Storefront.Home TO Storefront.Guest;
-CREATE OR MODIFY PAGE Storefront.Menu (
-  Params: ($Show: String),
-  Title: 'Menu — Git Pizza MxDev',
-  Layout: Storefront.App,
-  Url: 'menu/{Show}',
-  Class: 'scr-02'
-) {
-  CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Menu', RenderMode: H1, Class: 't-display')
-  }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'menu'))
-};
-GRANT VIEW ON PAGE Storefront.Menu TO Storefront.Guest;
 CREATE OR MODIFY PAGE Storefront.Cart (
   Title: 'Cart — Git Pizza MxDev',
   Layout: Storefront.App,
@@ -96,3 +71,16 @@ CREATE OR MODIFY PAGE Storefront.CartDrawer (
   }
 };
 GRANT VIEW ON PAGE Storefront.CartDrawer TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.Configurator (
+  Params: ($ProductCode: String, $Line: String),
+  Title: 'Configurator — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'configure/{ProductCode}/{Line}',
+  Class: 'scr-03'
+) {
+  CONTAINER div2 (Class: 'page') {
+    DYNAMICTEXT txt1 (Content: 'Module Configurator', RenderMode: H1, Class: 't-display')
+  }
+  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'menu'))
+};
+GRANT VIEW ON PAGE Storefront.Configurator TO Storefront.Guest;

@@ -95,6 +95,12 @@
   "config": "d1fc3545f4047667",
   "findings": [
     {
+      "rule": "ARCH001",
+      "document": "Storefront.ItemInfo",
+      "documentType": "PAGE",
+      "message": "Widget 'dvProduct' in 'Storefront.ItemInfo' references entity 'Catalog.Product' from module 'Catalog'. Use a view entity or microflow instead."
+    },
+    {
       "rule": "ARCH002",
       "document": "Catalog.Allergen",
       "documentType": "Entity",
@@ -294,6 +300,12 @@
     },
     {
       "rule": "ARCH004",
+      "document": "Catalog",
+      "documentType": "module",
+      "message": "Module Catalog may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
+    {
+      "rule": "ARCH004",
       "document": "Ordering",
       "documentType": "module",
       "message": "Module Ordering may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
@@ -357,6 +369,24 @@
       "document": "Simulation.SimulationSettings",
       "documentType": "Entity",
       "message": "Boolean attribute 'SimulationSettings.TrafficEnabled' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Storefront.MenuView",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'MenuView.OnlySpicy' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Storefront.MenuView",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'MenuView.OnlyVegan' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Storefront.MenuView",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'MenuView.OnlyVegetarian' should start with Is, Has, Can, Should, Was, or Will"
     },
     {
       "rule": "CONV002",
@@ -714,9 +744,21 @@
     },
     {
       "rule": "CONV002",
+      "document": "Storefront.CartView",
+      "documentType": "Entity",
+      "message": "Attribute 'CartView.HiddenLines' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
       "document": "Storefront.GuestSession",
       "documentType": "Entity",
       "message": "Attribute 'GuestSession.CartCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Storefront.ItemInfo",
+      "documentType": "Entity",
+      "message": "Attribute 'ItemInfo.Quantity' has default value '1'. Use a BCR_ microflow to set defaults instead."
     },
     {
       "rule": "CONV003",
@@ -744,9 +786,21 @@
     },
     {
       "rule": "CONV003",
+      "document": "Storefront.Configurator",
+      "documentType": "Page",
+      "message": "Page 'Configurator' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
       "document": "Storefront.Home",
       "documentType": "Page",
       "message": "Page 'Home' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.ItemInfo",
+      "documentType": "Page",
+      "message": "Page 'ItemInfo' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
       "rule": "CONV003",
@@ -956,13 +1010,97 @@
       "rule": "CONV008",
       "document": "ProjectSecurity",
       "documentType": "security",
+      "message": "Module role 'Catalog.Visitor' is mapped to 2 user roles: Administrator, Anonymous. Each module role should map to exactly one user role."
+    },
+    {
+      "rule": "CONV008",
+      "document": "ProjectSecurity",
+      "documentType": "security",
       "message": "Module role 'Storefront.Guest' is mapped to 2 user roles: Administrator, Anonymous. Each module role should map to exactly one user role."
     },
     {
       "rule": "CONV009",
       "document": "Catalog.SUB_DeriveProduct",
       "documentType": "Microflow",
-      "message": "Microflow 'SUB_DeriveProduct' has 25 activities (convention max: 15). Split into sub-microflows."
+      "message": "Microflow 'SUB_DeriveProduct' has 30 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "Microflow 'ACT_Import' has 17 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Storefront.DS_Home",
+      "documentType": "Microflow",
+      "message": "Microflow 'DS_Home' has 24 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ClearSearch",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ClearSearch' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_Import",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_Import' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ShowCategory",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ShowCategory' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_StepItemQuantity",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_StepItemQuantity' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_StepItemQuantity",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_StepItemQuantity' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ToggleFilter",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ToggleFilter' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV012",
@@ -1056,11 +1194,32 @@
       "message": "Exclusive split in 'Ordering.SUB_UnitPrice' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
+      "rule": "CONV012",
+      "document": "Storefront.ACT_Import",
+      "documentId": "7d21b4ba-84f9-46ab-af79-9e0b04a65902",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.ACT_Import' is captioned with its whole condition ($Product/Kind = Catalog.ProductKind.PIZZA and $Result/Added \u003e 0). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.ACT_Import",
+      "documentId": "7d21b4ba-84f9-46ab-af79-9e0b04a65902",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.ACT_Import' is captioned with its whole condition (not($IsOrderable) or $Quantity \u003c 1). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
       "rule": "CONV013",
       "document": "Simulation.SUB_ResetDemoData",
       "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
       "documentType": "microflow",
       "message": "Java action call in 'Simulation.SUB_ResetDemoData' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.DS_Home",
+      "documentId": "ba9ef927-5321-4f3f-8862-ac235bd943b1",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.DS_Home' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -1084,6 +1243,13 @@
       "message": "Microflow 'Simulation.SUB_ResetDemoData' creates $Event and commits it in the very next activity: one Create object activity with Commit set does both."
     },
     {
+      "rule": "CONV028",
+      "document": "Storefront.Home",
+      "documentId": "3b60cb4d-d1e2-4773-b049-3f16dc7b80b9",
+      "documentType": "page",
+      "message": "Page Storefront.Home loads the same data 2 times: 'dvTerminal', 'dvKpis' (microflow Storefront.DS_Home). Each is a separate microflow call on every page load."
+    },
+    {
       "rule": "CUSTOM002",
       "document": "Simulation.ASU_Start",
       "documentType": "Microflow",
@@ -1103,9 +1269,27 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Configure",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Configure' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Home",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Home' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_Import",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_Import' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ImportAndClose",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ImportAndClose' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1118,6 +1302,12 @@
       "document": "Storefront.NAV_Not",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Not' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_OpenProduct",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_OpenProduct' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1139,6 +1329,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_StartCarousel",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_StartCarousel' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Track",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Track' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -1153,7 +1349,7 @@
       "rule": "DESIGN001",
       "document": "Catalog.Product",
       "documentType": "Entity",
-      "message": "Entity 'Product' has 33 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'Product' has 38 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -1196,6 +1392,89 @@
       "document": "Simulation.SimulationSettings",
       "documentType": "Entity",
       "message": "Entity 'SimulationSettings' has 23 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Storefront.HomeView",
+      "documentType": "Entity",
+      "message": "Entity 'HomeView' has 15 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Home",
+      "documentId": "3b60cb4d-d1e2-4773-b049-3f16dc7b80b9",
+      "documentType": "page",
+      "message": "CONTAINER 'div2' in Storefront.Home is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Home",
+      "documentId": "3b60cb4d-d1e2-4773-b049-3f16dc7b80b9",
+      "documentType": "page",
+      "message": "CONTAINER 'div3' in Storefront.Home is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div265' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div268' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div269' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div270' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div271' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div272' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div273' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR006",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "CONTAINER 'div274' in Storefront.Menu is empty — valid and it renders, but probably unintended"
+    },
+    {
+      "rule": "MPR010",
+      "document": "Storefront.Menu",
+      "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
+      "documentType": "page",
+      "message": "DataView 'dvMenu' contains input fields but is not inside a layout grid — label and input widths only render correctly inside a layoutgrid"
     },
     {
       "rule": "MPR017",
@@ -1276,9 +1555,45 @@
     },
     {
       "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.IsFeatured' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Featured) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.IsOrderable' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.IsVegan' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_FindProducts) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.IsVegetarian' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_FindProducts) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.SpiceLevel' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_FindProducts) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
       "document": "Catalog.ProductSize",
       "documentType": "entity",
       "message": "'Catalog.ProductSize.IsDefault' is filtered on by an XPath constraint (retrieve action in Catalog.SUB_DefaultSize) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.ProductSize",
+      "documentType": "entity",
+      "message": "'Catalog.ProductSize.SizeCode' is filtered on by an XPath constraint (retrieve action in Storefront.DS_ItemInfo) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -1294,9 +1609,28 @@
     },
     {
       "rule": "MPR019",
+      "document": "Ordering.Courier",
+      "documentType": "entity",
+      "message": "'Ordering.Courier.Status' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
       "document": "Ordering.OrderAccess",
       "documentType": "entity",
       "message": "'Ordering.OrderAccess.IsPlacedHere' is filtered on by an XPath constraint (retrieve action in Storefront.SUB_RefreshSession) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.Oven",
+      "documentType": "entity",
+      "message": "'Ordering.Oven.Status' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "PERF003",
+      "document": "Storefront.DS_MenuTabs",
+      "documentId": "02b08433-5e26-43e2-b1ca-f33cc50ac6e7",
+      "documentType": "microflow",
+      "message": "Microflow 'Storefront.DS_MenuTabs' retrieves $Products (Catalog.Product) from the database and aggregates it inside the loop over $Categories: one query per item."
     },
     {
       "rule": "QUAL002",
@@ -1414,6 +1748,18 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Ordering.FormatStoreTime",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'FormatStoreTime.Moment' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.FormatStoreTime",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'FormatStoreTime.Pattern' has no description."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Ordering.LogLevel",
       "documentType": "Enumeration",
       "message": "Enumeration 'LogLevel' has no documentation."
@@ -1498,6 +1844,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Ordering.StartOfStoreDay",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'StartOfStoreDay.Moment' has no description."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Ordering.TestCard",
       "documentType": "Enumeration",
       "message": "Enumeration 'TestCard' has no documentation."
@@ -1564,6 +1916,18 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.Configurator",
+      "documentType": "Page",
+      "message": "Page 'Configurator' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.DS_MenuTabs",
+      "documentType": "Microflow",
+      "message": "Microflow 'DS_MenuTabs' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.EnsureGuestSession",
       "documentType": "JavaAction",
       "message": "Java action parameter 'EnsureGuestSession.UserName' has no description."
@@ -1582,9 +1946,21 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.ItemInfo",
+      "documentType": "Page",
+      "message": "Page 'ItemInfo' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.Menu",
       "documentType": "Page",
       "message": "Page 'Menu' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.MenuTab",
+      "documentType": "Entity",
+      "message": "Entity 'MenuTab' has no documentation."
     },
     {
       "rule": "QUAL002",
@@ -1629,22 +2005,16 @@
       "message": "Snippet 'SN_Header' has no documentation."
     },
     {
-      "rule": "QUAL004",
-      "document": "Catalog.SUB_Money",
+      "rule": "QUAL003",
+      "document": "Catalog.SUB_DeriveProduct",
       "documentType": "Microflow",
-      "message": "Microflow 'SUB_Money' is not called from anywhere."
+      "message": "Microflow 'SUB_DeriveProduct' has 30 activities (max: 25). Consider splitting into smaller microflows."
     },
     {
       "rule": "QUAL004",
-      "document": "Ordering.SUB_AddLine",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_AddLine' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Ordering.SUB_AppliedCoupon",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_AppliedCoupon' is not called from anywhere."
+      "document": "Ordering.FormatStoreTime",
+      "documentType": "Java action",
+      "message": "Java action 'FormatStoreTime' is not called from anywhere in the model."
     },
     {
       "rule": "QUAL004",
@@ -1654,27 +2024,9 @@
     },
     {
       "rule": "QUAL004",
-      "document": "Ordering.SUB_DefaultLine",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_DefaultLine' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
       "document": "Ordering.SUB_MeetsMinimum",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_MeetsMinimum' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Ordering.SUB_Subtotal",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_Subtotal' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Storefront.SUB_ShowNotices",
-      "documentType": "Nanoflow",
-      "message": "Nanoflow 'SUB_ShowNotices' is not called from anywhere."
     },
     {
       "rule": "SEC001",
@@ -1703,13 +2055,6 @@
       "documentId": "b17b9bbf-744b-412b-b6ed-d0c608d62a3d",
       "documentType": "entity",
       "message": "Persistent entity 'Catalog.PizzaOption' has no access rules"
-    },
-    {
-      "rule": "SEC001",
-      "document": "Catalog.Product",
-      "documentId": "96db76fd-2978-43ea-a7ca-dba0a4ac300f",
-      "documentType": "entity",
-      "message": "Persistent entity 'Catalog.Product' has no access rules"
     },
     {
       "rule": "SEC001",
