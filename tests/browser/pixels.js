@@ -10,14 +10,19 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 // Hidden on every screen: the control panel of the prototype and the text cursor.
 const HIDDEN = '.proto-fab, .proto-panel { display: none !important; } * { caret-color: transparent !important; }';
 
-/** Serves the prototype from tests/browser/prototype; its images are the ones of the app. */
+/**
+ * Serves the prototype from tests/browser/prototype at the address of the app, so that ../../assets/ are the images of the app.
+ * Its fonts, which it takes from Google, are the same files that the app carries (theme/web/fonts). Chromium draws the edges
+ * of some letters in one of two ways, at random for every font it loads; from one address both pages share the loaded font.
+ */
 async function servePrototype(context) {
-  await context.route(`${BASE}/__proto/**`, route => {
-    const file = decodeURIComponent(new URL(route.request().url()).pathname).replace('/__proto', '');
-    const real = file.startsWith('/assets/') ? path.join(ROOT, 'theme/web', file) : path.join(__dirname, file);
-    if (!fs.existsSync(real)) return route.fulfill({ status: 404, body: '' });
-    return route.fulfill({ body: fs.readFileSync(real), contentType: TYPES[path.extname(real)] || 'application/octet-stream' });
+  await context.route(`${BASE}/prototype/**`, route => {
+    const file = path.join(__dirname, decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ body: fs.readFileSync(file), contentType: TYPES[path.extname(file)] || 'application/octet-stream' });
   });
+  const fonts = fs.readFileSync(path.join(ROOT, 'theme/web/_fonts.scss'), 'utf8').replaceAll('url(./fonts/', `url(${BASE}/fonts/`);
+  await context.route('https://fonts.googleapis.com/**', route => route.fulfill({ body: route.request().url().includes('JetBrains') ? fonts : '', contentType: 'text/css' }));
 }
 
 /** Makes both pages comparable: hides what is listed, replaces changing texts, loads every image. */
@@ -33,8 +38,13 @@ async function settle(page, hide, texts) {
       if (value !== node.nodeValue) node.nodeValue = value;
     }
     document.activeElement?.blur();
-    for (const i of document.images) i.loading = 'eager';
-    await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+    for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; // a focused field may have scrolled its panel
+    for (const i of document.images) {
+      i.loading = 'eager';
+      i.src = `${i.src}?${Math.random()}`; // load again: Chromium scales a picture from a size it has drawn before
+    }
+    // Not decode(): that keeps a full-size copy, which Chromium then scales instead of the file, or not.
+    await Promise.all([...document.images].map(i => i.complete || new Promise(done => { i.onload = i.onerror = done; })));
     await document.fonts.ready;
   }, texts);
   await page.mouse.move(0, 0);
@@ -90,12 +100,13 @@ async function difference(page, a, b) {
  */
 async function compareScreen({ page }, testInfo, { name, width, proto, app, hide = [], texts = [], fullPage = true }) {
   const viewport = { width, height: width < 768 ? 844 : 900 };
-  // A browser process draws letter edges in one of two ways, at random. With one address and one context both pages share their process.
   await servePrototype(page.context());
-  const original = await page.context().newPage();
-  await original.setViewportSize(viewport);
   await page.setViewportSize(viewport);
-  await Promise.all([proto(original), app(page)]);
+  await app(page);
+  // A page that the app opens shares its process, and with it the loaded fonts and images.
+  const [original] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => { window.open('about:blank'); })]);
+  await original.setViewportSize(viewport);
+  await proto(original);
   await Promise.all([settle(original, hide, texts), settle(page, hide, texts)]);
   await Promise.all([redraw(original), redraw(page)]);
   const [a, b] = await Promise.all([still(original, { fullPage }), still(page, { fullPage })]);
@@ -109,5 +120,5 @@ async function compareScreen({ page }, testInfo, { name, width, proto, app, hide
   expect(percent, `${name} at ${width} px, see ${testInfo.outputDir}`).toBeLessThanOrEqual(LIMIT);
 }
 
-const PROTOTYPE = `${BASE}/__proto/prototype/customer/`;
+const PROTOTYPE = `${BASE}/prototype/customer/`;
 module.exports = { compareScreen, PROTOTYPE, WIDTHS: [1440, 390] };

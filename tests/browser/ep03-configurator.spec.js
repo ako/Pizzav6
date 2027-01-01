@@ -226,3 +226,43 @@ test('US-053 main: sticky price bar on a phone, below the last option', async ({
   const last = await page.locator('.grid-2.group').boundingBox(), top = (await bar.boundingBox()).y;
   expect(last.y + last.height).toBeLessThanOrEqual(top);
 });
+
+test('US-050 main: edit a cart line and commit it to the manifest', async ({ page }) => {
+  await configure(page, 'PZ-05');
+  await size(page, 'LARGE');
+  await extra(page, 'EX-11').click();
+  await expect(price(page)).toHaveText('$25.00');
+  await page.getByRole('button', { name: 'Increase quantity' }).click();
+  await deploy(page).click();
+  await page.getByRole('link', { name: 'Cart, 2 items' }).click();
+  await page.getByRole('link', { name: 'Edit Inferno Payload' }).click();
+  await expect(page.locator('.page')).toContainText('Editing a manifest line');
+  await expect(page.locator('[data-size=LARGE]')).toHaveAttribute('aria-checked', 'true');
+  await expect(extra(page, 'EX-11')).toBeChecked();
+  await expect(page.locator('.stepper .val')).toHaveText('2');
+  await size(page, 'MEDIUM');
+  await expect(deploy(page)).toHaveAccessibleName('Update cart item, $40.98');
+  await deploy(page).click();
+  await expect(page.locator('.cline')).toHaveCount(1);
+  await expect(page.locator('.cline')).toContainText('Medium 12", + Cherry tomatoes');
+  await expect(page.locator('.cline .price')).toHaveText('$40.98');
+});
+
+test('US-050 error: leaving the editor changes nothing; an equal build merges', async ({ page }) => {
+  for (const code of ['MEDIUM', 'LARGE']) {
+    await configure(page, 'PZ-01');
+    await size(page, code);
+    await deploy(page).click();
+    await expect(page).not.toHaveURL(/configure/);
+  }
+  await open(page, '/p/cart');
+  await page.getByRole('link', { name: 'Edit The Root Pizza' }).last().click();
+  await size(page, 'SMALL');
+  await page.getByRole('link', { name: /back to/ }).click();
+  await expect(page.locator('.cline').last()).toContainText('Large 14"');
+  await page.getByRole('link', { name: 'Edit The Root Pizza' }).last().click();
+  await size(page, 'MEDIUM');
+  await deploy(page).click();
+  await expect(page.locator('.cline')).toHaveCount(1);
+  await expect(page.locator('.cline .val')).toHaveText('2');
+});

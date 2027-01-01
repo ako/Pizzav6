@@ -1,0 +1,501 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.ConfirmClear FOLDER 'Cart' (
+  Params: ($Sheet: Storefront.CartSheet),
+  Title: 'Empty the cart',
+  Layout: Storefront.Popup
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  DATAVIEW dvSheet (DataSource: $Sheet, Class: 'dc') {
+    CONTAINER div23 (Class: 'modal dialog') {
+      CONTAINER div8 (Class: 'modal-head') {
+        HTMLELEMENT span6 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-error') {
+          attribute at3 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+          tagcontentcontainer c5 {
+            DYNAMICTEXT txt4 (Content: 'delete_sweep')
+          }
+        }
+        DYNAMICTEXT txt7 (Content: 'rm -rf MANIFEST.LOCK?', RenderMode: H2, Class: 't-h3')
+      }
+      CONTAINER div10 (Class: 'modal-body t-small c-secondary') {
+        DYNAMICTEXT txt9 (Content: 'This removes all {1} items and the coupon from your cart.', ContentParams: ({1} = ItemCount))
+      }
+      CONTAINER div22 (Class: 'modal-foot') {
+        HTMLELEMENT button15 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost') {
+          attribute at11 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+          event ev12 (eventName: 'onClick', eventAction: close page)
+          tagcontentcontainer c14 {
+            DYNAMICTEXT txt13 (Content: 'Cancel')
+          }
+        }
+        HTMLELEMENT button21 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger-strong') {
+          attribute at16 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+          attribute at17 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Empty the cart''')
+          event ev18 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_ClearCart(Sheet = $currentObject))
+          tagcontentcontainer c20 {
+            DYNAMICTEXT txt19 (Content: 'rm -rf')
+          }
+        }
+      }
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.ConfirmClear TO Storefront.Guest;
+CREATE OR MODIFY SNIPPET Storefront.SN_Cart FOLDER 'Cart' {
+  DATAVIEW dvSheet (DataSource: microflow Storefront.DS_CartSheet, Class: 'dc') {
+    HTMLELEMENT aside282 (tagName: '__customTag__', tagNameCustom: 'aside', tagContentMode: 'container', Class: 'drawer') {
+      attribute at1 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''region''')
+      attribute at2 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cart''')
+      tagcontentcontainer c281 {
+        CONTAINER div30 (Class: 'drawer-head') {
+          CONTAINER div29 (Class: 'between', Style: 'flex-wrap:nowrap') {
+            CONTAINER div17 (Class: 'row', Style: 'gap:10px;flex-wrap:nowrap') {
+              HTMLELEMENT span6 (tagName: 'span', tagContentMode: 'container', Class: 'ms c-green') {
+                attribute at3 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c5 {
+                  DYNAMICTEXT txt4 (Content: 'inventory_2')
+                }
+              }
+              CONTAINER div16 {
+                HTMLELEMENT h210 (tagName: 'h2', tagContentMode: 'container', Class: 't-h2 c-primary') {
+                  attribute at7 (attributeName: 'title', attributeValueType: 'expression', attributeValueExpression: '''Your cart''')
+                  tagcontentcontainer c9 {
+                    DYNAMICTEXT txt8 (Content: '{1}', ContentParams: ({1} = 'MANIFEST.LOCK'))
+                  }
+                }
+                CONTAINER div15 (Class: 't-small c-muted') {
+                  HTMLELEMENT span14 (tagName: 'span', tagContentMode: 'container', DynamicClasses: if $currentObject/ItemCount > 0 then 'c-green' else '') {
+                    attribute at11 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                    tagcontentcontainer c13 {
+                      DYNAMICTEXT txt12 (Content: '{1}', ContentParams: ({1} = CountText))
+                    }
+                  }
+                }
+              }
+            }
+            HTMLELEMENT button28 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm') {
+              attribute at18 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+              attribute at19 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''close''')
+              attribute at20 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close cart''')
+              event ev21 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_CloseCart)
+              tagcontentcontainer c27 {
+                HTMLELEMENT span25 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                  attribute at22 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c24 {
+                    DYNAMICTEXT txt23 (Content: 'close')
+                  }
+                }
+                DYNAMICTEXT txt26 (Content: '[x] SIGINT')
+              }
+            }
+          }
+        }
+        CONTAINER div39 (Class: 'drawer-body', Style: 'text-align:center', Visible: $currentObject/ItemCount = 0) {
+          CONTAINER div34 (Style: 'aspect-ratio:4/3;position:relative;max-width:300px;margin:24px auto 0;width:100%') {
+            HTMLELEMENT img33 (tagName: 'img', Class: 'illus') {
+              attribute at31 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/empty-cart.png''')
+              attribute at32 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+            }
+          }
+          DYNAMICTEXT txt35 (Content: 'MANIFEST.LOCK is empty', RenderMode: H3, Class: 't-h3 mt-16')
+          HTMLELEMENT p38 (tagName: 'p', tagContentMode: 'container', Class: 't-small c-muted') {
+            tagcontentcontainer c37 {
+              DYNAMICTEXT txt36 (Content: '// No dependencies installed. Import a module from the menu to start a build.', Class: 'cm')
+            }
+          }
+        }
+        CONTAINER div49 (Class: 'drawer-foot', Visible: $currentObject/ItemCount = 0) {
+          HTMLELEMENT a48 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary btn-block btn-lg') {
+            attribute at40 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/menu/PIZZAS''')
+            event ev41 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_CartToMenu)
+            tagcontentcontainer c47 {
+              HTMLELEMENT span45 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at42 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c44 {
+                  DYNAMICTEXT txt43 (Content: 'terminal')
+                }
+              }
+              DYNAMICTEXT txt46 (Content: 'git checkout menu')
+            }
+          }
+        }
+        CONTAINER div238 (Class: 'drawer-body', Visible: $currentObject/ItemCount > 0) {
+          HTMLELEMENT div136 (tagName: 'div', tagUseRepeat: true, tagContentRepeatDataSource: microflow Storefront.DS_SheetLines(Sheet = $dvSheet), tagContentMode: 'container', Class: 'dc') {
+            tagcontentrepeatcontainer c135 {
+              HTMLELEMENT article134 (tagName: '__customTag__', tagNameCustom: 'article', tagContentMode: 'container', DynamicClasses: if $currentObject/Unavailable = '' then 'cline' else 'cline unavail') {
+                attribute at50 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Name))
+                tagcontentcontainer c133 {
+                  CONTAINER div82 (Class: 'cline-top') {
+                    CONTAINER div54 (Class: 'img-frame') {
+                      HTMLELEMENT img53 (tagName: 'img') {
+                        attribute at51 (attributeName: 'src', attributeValueType: 'template', attributeValueTemplate: '/{1}', attributeValueTemplateParams: ({1} = ImageFile))
+                        attribute at52 (attributeName: 'alt', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = ImageAlt))
+                      }
+                    }
+                    CONTAINER div76 {
+                      CONTAINER div56 (Class: 'nm') {
+                        DYNAMICTEXT txt55 (Content: '{1}', ContentParams: ({1} = Name))
+                      }
+                      CONTAINER div58 (Class: 't-micro c-muted') {
+                        DYNAMICTEXT txt57 (Content: '{1}', ContentParams: ({1} = ModulePath))
+                      }
+                      CONTAINER div60 (Class: 't-micro c-muted story-only') {
+                        DYNAMICTEXT txt59 (Content: '{1}', ContentParams: ({1} = RealWorldName))
+                      }
+                      CONTAINER div62 (Class: 'mods') {
+                        DYNAMICTEXT txt61 (Content: '{1}', ContentParams: ({1} = Summary))
+                      }
+                      CONTAINER div64 (Class: 't-micro c-muted mt-8') {
+                        DYNAMICTEXT txt63 (Content: 'Allergens: {1}', ContentParams: ({1} = AllergenText))
+                      }
+                      CONTAINER div75 (Class: 'field-error mt-8', Visible: $currentObject/Unavailable != '') {
+                        HTMLELEMENT span68 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                          attribute at65 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c67 {
+                            DYNAMICTEXT txt66 (Content: 'error')
+                          }
+                        }
+                        HTMLELEMENT span74 (tagName: 'span', tagContentMode: 'container') {
+                          tagcontentcontainer c73 {
+                            HTMLELEMENT strong71 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                              tagcontentcontainer c70 {
+                                DYNAMICTEXT txt69 (Content: '404: OUT_OF_STOCK')
+                              }
+                            }
+                            DYNAMICTEXT txt72 (Content: ' {1}', ContentParams: ({1} = Unavailable))
+                          }
+                        }
+                      }
+                    }
+                    CONTAINER div81 (Class: 'amt') {
+                      CONTAINER div78 (Class: 'price') {
+                        DYNAMICTEXT txt77 (Content: '{1}', ContentParams: ({1} = LineTotal))
+                      }
+                      CONTAINER div80 (Class: 't-micro c-muted') {
+                        DYNAMICTEXT txt79 (Content: '{1}/unit', ContentParams: ({1} = UnitPrice))
+                      }
+                    }
+                  }
+                  CONTAINER div128 (Class: 'between') {
+                    HTMLELEMENT div106 (tagName: 'div', tagContentMode: 'container', Class: 'stepper') {
+                      attribute at83 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''group''')
+                      attribute at84 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Quantity of {1}', attributeValueTemplateParams: ({1} = Name))
+                      tagcontentcontainer c105 {
+                        DYNAMICTEXT txt85 (Content: 'instances:', Class: 'lbl')
+                        HTMLELEMENT button92 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container') {
+                          attribute at86 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                          attribute at87 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Decrease quantity''')
+                          attribute at88 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/Quantity <= 1 then ''disabled'' else ''''')
+                          event ev89 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_StepLine(Sheet = $dvSheet, Line = $currentObject, Step = -1))
+                          tagcontentcontainer c91 {
+                            DYNAMICTEXT txt90 (Content: '−')
+                          }
+                        }
+                        HTMLELEMENT span96 (tagName: 'span', tagContentMode: 'container', Class: 'val') {
+                          attribute at93 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                          tagcontentcontainer c95 {
+                            DYNAMICTEXT txt94 (Content: '{1}', ContentParams: ({1} = Quantity))
+                          }
+                        }
+                        HTMLELEMENT button104 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container') {
+                          attribute at97 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                          attribute at98 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Increase quantity''')
+                          attribute at99 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/MaximumHint != '''' then ''disabled'' else ''''')
+                          attribute at100 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = MaximumHint))
+                          event ev101 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_StepLine(Sheet = $dvSheet, Line = $currentObject, Step = 1))
+                          tagcontentcontainer c103 {
+                            DYNAMICTEXT txt102 (Content: '+')
+                          }
+                        }
+                      }
+                    }
+                    CONTAINER div127 (Class: 'row', Style: 'gap:6px') {
+                      HTMLELEMENT a116 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm', Visible: $currentObject/IsPizza and $currentObject/IsOrderable) {
+                        attribute at107 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/configure/{1}/{2}', attributeValueTemplateParams: ({1} = ProductCode, {2} = LineNumber))
+                        attribute at108 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Edit {1}', attributeValueTemplateParams: ({1} = Name))
+                        event ev109 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_EditLine(Line = $currentObject))
+                        tagcontentcontainer c115 {
+                          HTMLELEMENT span113 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                            attribute at110 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                            tagcontentcontainer c112 {
+                              DYNAMICTEXT txt111 (Content: 'tune')
+                            }
+                          }
+                          DYNAMICTEXT txt114 (Content: 'edit')
+                        }
+                      }
+                      HTMLELEMENT button126 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm') {
+                        attribute at117 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                        attribute at118 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Remove {1} from cart', attributeValueTemplateParams: ({1} = Name))
+                        event ev119 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_RemoveLine(Sheet = $dvSheet, Line = $currentObject))
+                        tagcontentcontainer c125 {
+                          HTMLELEMENT span123 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                            attribute at120 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                            tagcontentcontainer c122 {
+                              DYNAMICTEXT txt121 (Content: 'delete')
+                            }
+                          }
+                          DYNAMICTEXT txt124 (Content: 'rm')
+                        }
+                      }
+                    }
+                  }
+                  HTMLELEMENT div132 (tagName: 'div', tagContentMode: 'container', Class: 't-micro c-warn story-only', Visible: $currentObject/MaximumHint != '') {
+                    attribute at129 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+                    tagcontentcontainer c131 {
+                      DYNAMICTEXT txt130 (Content: '{1}', ContentParams: ({1} = MaximumHint))
+                    }
+                  }
+                }
+              }
+            }
+          }
+          CONTAINER div191 (Class: 'coupon') {
+            CONTAINER div141 (Class: 'field-label', Style: 'margin-bottom:8px') {
+              HTMLELEMENT label140 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                attribute at137 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''cp''')
+                tagcontentcontainer c139 {
+                  DYNAMICTEXT txt138 (Content: '$ coupon --apply')
+                }
+              }
+            }
+            CONTAINER div164 (Class: 'dc', Visible: $currentObject/CouponCode != '') {
+              CONTAINER div151 (Class: 'between') {
+                DYNAMICTEXT txt142 (Content: '{1}', ContentParams: ({1} = CouponCode), Class: 'c-primary', Style: 'font-weight:700')
+                HTMLELEMENT span149 (tagName: 'span', tagContentMode: 'container', Class: 'badge st-deployed', Visible: $currentObject/IsCouponApplied) {
+                  tagcontentcontainer c148 {
+                    HTMLELEMENT span146 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                      attribute at143 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c145 {
+                        DYNAMICTEXT txt144 (Content: 'verified')
+                      }
+                    }
+                    DYNAMICTEXT txt147 (Content: '{1}', ContentParams: ({1} = CouponBadge))
+                  }
+                }
+                DYNAMICTEXT txt150 (Content: 'NOT_APPLIED', Class: 'badge st-staged', Visible: not($currentObject/IsCouponApplied))
+              }
+              HTMLELEMENT div155 (tagName: 'div', tagContentMode: 'container', DynamicClasses: if $currentObject/IsCouponApplied then 't-small mt-8 c-green' else 't-small mt-8 c-warn') {
+                attribute at152 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+                tagcontentcontainer c154 {
+                  DYNAMICTEXT txt153 (Content: '{1}{2}', ContentParams: ({1} = if $currentObject/IsCouponApplied then '>> ' else '', {2} = CouponMessage))
+                }
+              }
+              CONTAINER div157 (Class: 't-micro c-muted mt-8', Visible: not($currentObject/IsCouponApplied)) {
+                DYNAMICTEXT txt156 (Content: 'The code stays attached and applies automatically once the condition is met. It does not block your order.')
+              }
+              HTMLELEMENT button163 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm mt-8') {
+                attribute at158 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at159 (attributeName: 'aria-label', attributeValueType: 'template', attributeValueTemplate: 'Remove coupon {1}', attributeValueTemplateParams: ({1} = CouponCode))
+                event ev160 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_RemoveCoupon(Sheet = $currentObject))
+                tagcontentcontainer c162 {
+                  DYNAMICTEXT txt161 (Content: 'rm coupon')
+                }
+              }
+            }
+            HTMLELEMENT form179 (tagName: '__customTag__', tagNameCustom: 'form', tagContentMode: 'container', DynamicClasses: if $currentObject/CouponCode != '' then 'story-only mt-8' else '') {
+              event ev165 (eventName: 'onSubmit', eventAction: call nanoflow Storefront.NAV_ApplyCoupon(Sheet = $currentObject, FieldId = 'cp'))
+              tagcontentcontainer c178 {
+                HTMLELEMENT input172 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input') {
+                  attribute at166 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''cp''')
+                  attribute at167 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''CODE''')
+                  attribute at168 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Coupon code''')
+                  attribute at169 (attributeName: 'maxlength', attributeValueType: 'expression', attributeValueExpression: '''30''')
+                  attribute at170 (attributeName: 'autocomplete', attributeValueType: 'expression', attributeValueExpression: '''off''')
+                  attribute at171 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''cp-err''')
+                }
+                HTMLELEMENT button177 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-secondary') {
+                  attribute at173 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''submit''')
+                  attribute at174 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Apply coupon''')
+                  tagcontentcontainer c176 {
+                    DYNAMICTEXT txt175 (Content: 'APPLY')
+                  }
+                }
+              }
+            }
+            HTMLELEMENT div190 (tagName: 'div', tagContentMode: 'container') {
+              attribute at180 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''cp-err''')
+              tagcontentcontainer c189 {
+                HTMLELEMENT div188 (tagName: 'div', tagContentMode: 'container', Class: 'field-error mt-8', Visible: $currentObject/CouponError != '' and $currentObject/CouponError != empty) {
+                  attribute at181 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+                  tagcontentcontainer c187 {
+                    HTMLELEMENT span185 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                      attribute at182 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      tagcontentcontainer c184 {
+                        DYNAMICTEXT txt183 (Content: 'error')
+                      }
+                    }
+                    DYNAMICTEXT txt186 (Content: '{1}', ContentParams: ({1} = CouponError))
+                  }
+                }
+              }
+            }
+          }
+          HTMLELEMENT div199 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/Problem != '') {
+            attribute at192 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+            tagcontentcontainer c198 {
+              HTMLELEMENT span196 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                attribute at193 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c195 {
+                  DYNAMICTEXT txt194 (Content: 'error')
+                }
+              }
+              DYNAMICTEXT txt197 (Content: '{1}', ContentParams: ({1} = Problem))
+            }
+          }
+          CONTAINER div206 (Class: 'notice warn', Visible: $currentObject/Hint = 'MINIMUM') {
+            HTMLELEMENT span203 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at200 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c202 {
+                DYNAMICTEXT txt201 (Content: 'warning')
+              }
+            }
+            CONTAINER div205 {
+              DYNAMICTEXT txt204 (Content: 'Delivery minimum is {1}. Add {2} more, or choose pickup at checkout.', ContentParams: ({1} = MinimumText, {2} = HintAmount))
+            }
+          }
+          CONTAINER div217 (Class: 'notice info', Visible: $currentObject/Hint = 'ALMOST') {
+            HTMLELEMENT span210 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at207 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c209 {
+                DYNAMICTEXT txt208 (Content: 'local_shipping')
+              }
+            }
+            CONTAINER div216 {
+              DYNAMICTEXT txt211 (Content: 'Add {1} more for ', ContentParams: ({1} = HintAmount))
+              HTMLELEMENT code214 (tagName: '__customTag__', tagNameCustom: 'code', tagContentMode: 'container') {
+                tagcontentcontainer c213 {
+                  DYNAMICTEXT txt212 (Content: 'FREE_DISPATCH')
+                }
+              }
+              DYNAMICTEXT txt215 (Content: ' (free delivery from {1}).', ContentParams: ({1} = ThresholdText))
+            }
+          }
+          CONTAINER div227 (Class: 'notice success', Visible: $currentObject/Hint = 'FREE') {
+            HTMLELEMENT span221 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at218 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c220 {
+                DYNAMICTEXT txt219 (Content: 'local_shipping')
+              }
+            }
+            CONTAINER div226 {
+              HTMLELEMENT code224 (tagName: '__customTag__', tagNameCustom: 'code', tagContentMode: 'container') {
+                tagcontentcontainer c223 {
+                  DYNAMICTEXT txt222 (Content: 'FREE_DISPATCH')
+                }
+              }
+              DYNAMICTEXT txt225 (Content: ' unlocked: delivery is free for this order.')
+            }
+          }
+          HTMLELEMENT button237 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-sm', Style: 'justify-self:start') {
+            attribute at228 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+            attribute at229 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Empty the cart''')
+            event ev230 (eventName: 'onClick', eventAction: show page Storefront.ConfirmClear(Sheet = $currentObject))
+            tagcontentcontainer c236 {
+              HTMLELEMENT span234 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                attribute at231 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c233 {
+                  DYNAMICTEXT txt232 (Content: 'delete_sweep')
+                }
+              }
+              DYNAMICTEXT txt235 (Content: 'CLEAR (rm -rf)')
+            }
+          }
+        }
+        CONTAINER div280 (Class: 'drawer-foot', Visible: $currentObject/ItemCount > 0) {
+          CONTAINER div241 (Class: 'sum-row') {
+            DYNAMICTEXT txt239 (Content: 'Dependencies Subtotal', Class: 'lbl')
+            DYNAMICTEXT txt240 (Content: '{1}', ContentParams: ({1} = Subtotal))
+          }
+          CONTAINER div244 (Class: 'sum-row discount', Visible: $currentObject/Discount != '') {
+            DYNAMICTEXT txt242 (Content: '{1}', ContentParams: ({1} = DiscountLabel), Class: 'lbl')
+            DYNAMICTEXT txt243 (Content: '{1}', ContentParams: ({1} = Discount))
+          }
+          CONTAINER div247 (Class: 'sum-row') {
+            DYNAMICTEXT txt245 (Content: 'Pipeline Transit Fee', Class: 'lbl')
+            DYNAMICTEXT txt246 (Content: 'calculated at checkout', Class: 'c-muted')
+          }
+          CONTAINER div250 (Class: 'sum-row') {
+            DYNAMICTEXT txt248 (Content: 'SALES_TAX', Class: 'lbl')
+            DYNAMICTEXT txt249 (Content: 'calculated at checkout', Class: 'c-muted')
+          }
+          CONTAINER div258 (Class: 'sum-total') {
+            CONTAINER div255 {
+              CONTAINER div252 (Class: 't-label') {
+                DYNAMICTEXT txt251 (Content: 'EXEC_TOTAL_OUTPUT')
+              }
+              CONTAINER div254 (Class: 't-micro c-muted mt-8') {
+                DYNAMICTEXT txt253 (Content: 'before delivery fee, tax and tip')
+              }
+            }
+            CONTAINER div257 (Class: 't-price-lg c-primary') {
+              DYNAMICTEXT txt256 (Content: '{1}', ContentParams: ({1} = Total))
+            }
+          }
+          HTMLELEMENT a268 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary btn-block btn-lg mt-16', Visible: $currentObject/Problem = '') {
+            attribute at259 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/checkout''')
+            attribute at260 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Go to checkout''')
+            event ev261 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_CartToCheckout)
+            tagcontentcontainer c267 {
+              HTMLELEMENT span265 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at262 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c264 {
+                  DYNAMICTEXT txt263 (Content: 'rocket_launch')
+                }
+              }
+              DYNAMICTEXT txt266 (Content: 'PROCEED TO ./checkout.yml')
+            }
+          }
+          HTMLELEMENT a279 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary btn-block btn-lg mt-16 is-disabled', Visible: $currentObject/Problem != '') {
+            attribute at269 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''link''')
+            attribute at270 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: '''true''')
+            attribute at271 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Go to checkout''')
+            attribute at272 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: '{1}', attributeValueTemplateParams: ({1} = Problem))
+            tagcontentcontainer c278 {
+              HTMLELEMENT span276 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                attribute at273 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                tagcontentcontainer c275 {
+                  DYNAMICTEXT txt274 (Content: 'rocket_launch')
+                }
+              }
+              DYNAMICTEXT txt277 (Content: 'PROCEED TO ./checkout.yml')
+            }
+          }
+        }
+      }
+    }
+    LIVETIMER tmrSheet (seconds: 5, onTick: call nanoflow Storefront.NAV_PollSheet(Sheet = $currentObject))
+  }
+};
+CREATE OR MODIFY PAGE Storefront.CartDrawer FOLDER 'Cart' (
+  Title: 'Cart',
+  Layout: Storefront.Popup,
+  Class: 'scr-05'
+) {
+  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim', Style: 'z-index:290') {
+    event ev1 (eventName: 'onClick', eventAction: close page)
+  }
+  SNIPPETCALL snip3 (Snippet: Storefront.SN_Cart)
+};
+GRANT VIEW ON PAGE Storefront.CartDrawer TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.Cart FOLDER 'Cart' (
+  Title: 'Cart — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'cart',
+  Class: 'scr-05'
+) {
+  HTMLELEMENT div5 (tagName: 'div', tagContentMode: 'container', Class: 'page backdrop-hint') {
+    attribute at1 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+    tagcontentcontainer c4 {
+      DYNAMICTEXT txt2 (Content: 'Build Your Instance', RenderMode: H1, Class: 't-display')
+      DYNAMICTEXT txt3 (Content: './menu.ts', RenderMode: Paragraph, Class: 'c-muted')
+    }
+  }
+  HTMLELEMENT div7 (tagName: 'div', tagContentMode: 'container', Class: 'scrim', Style: 'z-index:290') {
+    event ev6 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_CloseCart)
+  }
+  SNIPPETCALL snip8 (Snippet: Storefront.SN_Cart)
+  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_CartOpened)
+};
+GRANT VIEW ON PAGE Storefront.Cart TO Storefront.Guest;

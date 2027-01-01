@@ -307,8 +307,12 @@ begin
   if $Build/IsEditing then
     $Cart = call microflow Storefront.SUB_GetCart();
     $Edited = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $LineNumber);
+    if $Edited = empty then
+      change $Build ("State" = 'LINE_GONE');
+      return $Build;
+    end if;
     retrieve $EditedProduct from $Edited/Ordering.CartLine_Product;
-    if $Edited = empty or $EditedProduct != $Product then
+    if $EditedProduct != $Product then
       change $Build ("State" = 'LINE_GONE');
       return $Build;
     end if;

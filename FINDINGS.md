@@ -30,11 +30,22 @@ Each item was seen in this project and is worked around in the files named.
 
 ## EP-03 Configurator
 
-- **Chromium draws letter edges in one of two ways, chosen per renderer process (about 6 % of them).** Measured on the unchanged
-  prototype: 90 browsers, 12 with an odd process; redrawing or reloading never changes it. Two processes therefore differ up to 0.15 %
-  at random. The pixel tests now load the prototype through the address of the app, in the same context, so both share a process:
-  0 mismatches in 184 pairs, 7 of them both odd. The limit stays 0.05 %.
+- **Chromium draws the edges of some letters in one of two ways, at random for every font it loads (about 6 %).** Measured on
+  the unchanged prototype: 12 of 90 browsers had an odd page, and drawing again never changes it. Photos have the same problem: it
+  scales them from the file or from a size it happens to have. The pixel tests therefore load the prototype from the address of the
+  app, in a page that the app opens, with the same font and image files, and load every image again before the shot.
+  Then 152 of 152 comparisons gave 0.0000 %. The limit stays 0.05 %.
 - **`mxcli verify` passes the journeys address with a trailing slash** (`http://localhost:8080/`); a joined path then has `//`.
 - **Optional boolean attributes** of HTML Element (`disabled`, `checked`) take `''` as false, so one element can serve both states and keeps focus.
 - **A list item of Mendix sits in a wrapper of its own**, so `:last-child` in a stylesheet matches every row. Style the wrapper instead.
 - **Quick clicks arrive at the server in any order.** The configurator queues them in the browser (`TakeTurn`/`EndTurn`).
+
+## EP-04 Cart
+
+- **Opening a page from a pop-up leaves the pop-up open.** The drawer closes itself first (`SUB_LeaveDrawer`).
+- **Mendix signs the data it sends**: a changed answer is refused on the next request ("Object hash is invalid"). Good for
+  safety; a test that fakes an answer has to put the original value back in every request (US-071).
+- **`mxcli exec` refuses to change where a flow ends** when the flow was not laid out by the same release; `mxcli layout flows`
+  on that flow solves it.
+- **Products cannot sell out while the app runs** (BR-DEMO-03a), so US-071 is proven in two halves: unit tests for the rule, a
+  browser test with a changed server answer for the screen.

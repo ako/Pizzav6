@@ -1,16 +1,4 @@
 mdl 1;
-CREATE OR MODIFY PAGE Storefront.Cart (
-  Title: 'Cart — Git Pizza MxDev',
-  Layout: Storefront.App,
-  Url: 'cart',
-  Class: 'scr-05'
-) {
-  CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Cart', RenderMode: H1, Class: 't-display')
-  }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'cart'))
-};
-GRANT VIEW ON PAGE Storefront.Cart TO Storefront.Guest;
 CREATE OR MODIFY PAGE Storefront.Checkout (
   Title: 'Checkout — Git Pizza MxDev',
   Layout: Storefront.App,
@@ -48,29 +36,6 @@ CREATE OR MODIFY PAGE Storefront.OrderTracking (
   LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'track'))
 };
 GRANT VIEW ON PAGE Storefront.OrderTracking TO Storefront.Guest;
-CREATE OR MODIFY PAGE Storefront.CartDrawer (
-  Title: 'Cart',
-  Layout: Storefront.Popup
-) {
-  HTMLELEMENT div2 (tagName: 'div', tagContentMode: 'container', Class: 'scrim') {
-    event ev1 (eventName: 'onClick', eventAction: close page)
-  }
-  HTMLELEMENT aside12 (tagName: '__customTag__', tagNameCustom: 'aside', tagContentMode: 'container', Class: 'drawer') {
-    attribute at3 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''dialog''')
-    attribute at4 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cart''')
-    tagcontentcontainer c11 {
-      DYNAMICTEXT txt5 (Content: '{1}', ContentParams: ({1} = 'MANIFEST.LOCK'), RenderMode: H2)
-      HTMLELEMENT button10 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'icon-btn') {
-        attribute at6 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Close''')
-        event ev7 (eventName: 'onClick', eventAction: close page)
-        tagcontentcontainer c9 {
-          DYNAMICTEXT txt8 (Content: '×')
-        }
-      }
-    }
-  }
-};
-GRANT VIEW ON PAGE Storefront.CartDrawer TO Storefront.Guest;
 CREATE OR MODIFY PAGE Storefront.NotFound (
   Title: '404 — Git Pizza MxDev',
   Layout: Storefront.App,

@@ -738,6 +738,12 @@
     },
     {
       "rule": "CONV002",
+      "document": "Storefront.CartSheet",
+      "documentType": "Entity",
+      "message": "Attribute 'CartSheet.ItemCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
       "document": "Storefront.CartView",
       "documentType": "Entity",
       "message": "Attribute 'CartView.HiddenLines' has default value '0'. Use a BCR_ microflow to set defaults instead."
@@ -783,6 +789,12 @@
       "document": "Storefront.Configurator",
       "documentType": "Page",
       "message": "Page 'Configurator' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.ConfirmClear",
+      "documentType": "Page",
+      "message": "Page 'ConfirmClear' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
       "rule": "CONV003",
@@ -990,6 +1002,12 @@
     },
     {
       "rule": "CONV005",
+      "document": "Storefront.SN_Cart",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Cart' does not start with SNIPPET_ prefix"
+    },
+    {
+      "rule": "CONV005",
       "document": "Storefront.SN_Explorer",
       "documentType": "Snippet",
       "message": "Snippet 'SN_Explorer' does not start with SNIPPET_ prefix"
@@ -1044,6 +1062,18 @@
     },
     {
       "rule": "CONV009",
+      "document": "Ordering.SUB_LineSummary",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_LineSummary' has 16 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Ordering.SUB_LineUnavailable",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_LineUnavailable' has 19 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Ordering.SUB_ReplaceLine",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_ReplaceLine' has 22 activities (convention max: 15). Split into sub-microflows."
@@ -1068,9 +1098,15 @@
     },
     {
       "rule": "CONV009",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "Microflow 'ACT_RemoveLine' has 18 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Storefront.DS_Build",
       "documentType": "Microflow",
-      "message": "Microflow 'DS_Build' has 18 activities (convention max: 15). Split into sub-microflows."
+      "message": "Microflow 'DS_Build' has 20 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1083,6 +1119,48 @@
       "document": "Storefront.SUB_RefreshBuild",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshBuild' has 48 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Storefront.SUB_RefreshSheet",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_RefreshSheet' has 25 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ApplyCoupon' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1137,6 +1215,30 @@
       "document": "Storefront.ACT_Choose",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Choose' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ClearCart",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ClearCart' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ClearCart",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ClearCart' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ClearCart",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ClearCart' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ClearCart",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ClearCart' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1254,6 +1356,132 @@
     },
     {
       "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveCoupon",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveCoupon' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RemoveLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RestoreLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RestoreLine' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RestoreLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RestoreLine' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RestoreLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RestoreLine' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RestoreLine",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RestoreLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
       "document": "Storefront.ACT_ShowCategory",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ShowCategory' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
@@ -1317,6 +1545,13 @@
       "documentId": "87a622fa-4fe7-4c15-b989-6627b81e30fd",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_AddLine' is captioned with its whole condition ($Result/Outcome = 'LINE_FULL' or $Result/Outcome = 'CART_FULL'). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_ApplyCoupon",
+      "documentId": "7dff2e65-07c4-43ff-9641-dffdcca9800f",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_ApplyCoupon' is captioned with its whole condition ($Check/State != Ordering.CouponState.INVALID). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1397,6 +1632,41 @@
     },
     {
       "rule": "CONV012",
+      "document": "Ordering.SUB_LineSummary",
+      "documentId": "ae700f65-34fd-40c0-b274-d6ed09123896",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_LineSummary' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_LineUnavailable",
+      "documentId": "97cf4055-4521-4121-af1e-2eb9ee68772d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_LineUnavailable' is captioned with its whole condition ($Missing = '' and not($IsAvailable)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_LineUnavailable",
+      "documentId": "97cf4055-4521-4121-af1e-2eb9ee68772d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_LineUnavailable' is captioned with its whole condition ($Missing = '' and not($IsLeftOut)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_LineUnavailable",
+      "documentId": "97cf4055-4521-4121-af1e-2eb9ee68772d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_LineUnavailable' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_LineUnavailable",
+      "documentId": "97cf4055-4521-4121-af1e-2eb9ee68772d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_LineUnavailable' is captioned with its whole condition ($Product/Status != Catalog.ProductStatus.PUBLISHED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Ordering.SUB_RemovedFromCodes",
       "documentId": "ec5b8215-2e9e-4eed-ba1b-1eb10d3b689a",
       "documentType": "microflow",
@@ -1411,10 +1681,24 @@
     },
     {
       "rule": "CONV012",
+      "document": "Ordering.SUB_StepQuantity",
+      "documentId": "90085c32-12ed-4dbe-bc1f-eb7a574bdc9b",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_StepQuantity' is captioned with its whole condition ($Wanted \u003c 1 or $Wanted \u003e $Store/MaxQuantityPerLine or ($Step \u003e 0 and $Count + $Step \u003e $Store/MaxItemsPerOrder)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Ordering.SUB_UnitPrice",
       "documentId": "fa1bfce4-56bc-4862-9db3-a013314eb8ed",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_UnitPrice' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.ACT_ApplyCoupon",
+      "documentId": "5593424e-a167-4aa1-9096-7d969a9b3ba3",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.ACT_ApplyCoupon' is captioned with its whole condition ($Old != empty and $New != empty and $Old != $New). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1446,10 +1730,17 @@
     },
     {
       "rule": "CONV012",
-      "document": "Storefront.DS_Build",
-      "documentId": "91a1547c-502a-44e0-af80-f9113dcc3bc0",
+      "document": "Storefront.ACT_RemoveLine",
+      "documentId": "3819437d-a20d-473e-973c-32c9c3ae6f3d",
       "documentType": "microflow",
-      "message": "Exclusive split in 'Storefront.DS_Build' is captioned with its whole condition ($Edited = empty or $EditedProduct != $Product). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+      "message": "Exclusive split in 'Storefront.ACT_RemoveLine' is captioned with its whole condition ($Product/Kind = Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.ACT_StepLine",
+      "documentId": "48f5c0cb-aa22-4b0b-9723-b49228bb47c0",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.ACT_StepLine' is captioned with its whole condition ($Line != empty and ($Step = 1 or $Step = -1)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1485,6 +1776,13 @@
       "documentId": "cb42d929-16b7-4ae3-94fa-6fce921bc31c",
       "documentType": "microflow",
       "message": "Exclusive split in 'Storefront.SUB_RefreshBuild' is captioned with its whole condition (contains(',' + $Diet/Allergens + ',', ',' + $Allergen/AllergenKey + ',')). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshSheet",
+      "documentId": "e6e674e6-113a-44a7-8ff7-300635d6d01f",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshSheet' is captioned with its whole condition (not(contains($Numbers, ',' + $View/LineNumber + ','))). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1543,6 +1841,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ApplyCoupon",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ApplyCoupon' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_BuildOpened",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_BuildOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -1552,6 +1856,24 @@
       "document": "Storefront.NAV_Cart",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Cart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CartOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CartOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CartToCheckout",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CartToCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CartToMenu",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CartToMenu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1567,6 +1889,18 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ClearCart",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ClearCart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CloseCart",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CloseCart' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Configure",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Configure' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -1576,6 +1910,12 @@
       "document": "Storefront.NAV_Deploy",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Deploy' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_EditLine",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_EditLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1633,6 +1973,24 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PollSheet",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PollSheet' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_RemoveCoupon",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_RemoveCoupon' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_RemoveLine",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_RemoveLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_SearchMenu",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_SearchMenu' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -1642,6 +2000,12 @@
       "document": "Storefront.NAV_StartCarousel",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_StartCarousel' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_StepLine",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_StepLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1717,9 +2081,21 @@
     },
     {
       "rule": "DESIGN001",
+      "document": "Storefront.CartSheet",
+      "documentType": "Entity",
+      "message": "Entity 'CartSheet' has 16 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
       "document": "Storefront.HomeView",
       "documentType": "Entity",
       "message": "Entity 'HomeView' has 15 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Storefront.SheetLine",
+      "documentType": "Entity",
+      "message": "Entity 'SheetLine' has 18 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "MDL-FLOW01",
@@ -2296,6 +2672,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.ConfirmClear",
+      "documentType": "Page",
+      "message": "Page 'ConfirmClear' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.DS_MenuTabs",
       "documentType": "Microflow",
       "message": "Microflow 'DS_MenuTabs' has no documentation."
@@ -2365,6 +2747,12 @@
       "document": "Storefront.SN_Banner",
       "documentType": "Snippet",
       "message": "Snippet 'SN_Banner' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.SN_Cart",
+      "documentType": "Snippet",
+      "message": "Snippet 'SN_Cart' has no documentation."
     },
     {
       "rule": "QUAL002",

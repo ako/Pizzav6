@@ -11,7 +11,7 @@ import { Big } from "big.js";
 // END EXTRA CODE
 
 /**
- * Shows a toast. Success and info stay 4 s, warnings 6 s, errors until closed; at most 3 at a time. Returns true when the visitor uses the link; without a link it returns at once.
+ * Shows a toast. Success and info stay 4 s, warnings 6 s, errors until closed, toasts that wait for the visitor 6 s; at most 3 at a time. Returns true when the visitor uses the link; without a link it returns at once.
  * @param {string} message
  * @param {string} kind - ok, info, warn or error
  * @param {string} [linkText]
@@ -64,7 +64,7 @@ export async function ShowToast(message, kind, linkText, linkSelector) {
 	    toast.closeToast = close;
 	    box.append(toast);
 	    while (box.children.length > 3) box.firstElementChild.closeToast(false);
-	    if (kind !== "error") setTimeout(() => toast.isConnected && close(false), kind === "warn" ? 6000 : 4000);
+	    if (kind !== "error") setTimeout(() => toast.isConnected && close(false), kind === "warn" || (linkText && !linkSelector) ? 6000 : 4000);
 	});
 	// END USER CODE
 }

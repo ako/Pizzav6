@@ -1,0 +1,164 @@
+mdl 1;
+
+/** Why a cart line cannot be ordered any more, or an empty text (BR-CART-13). */
+create or modify microflow Ordering.SUB_LineUnavailable("Line": Ordering.CartLine) returns String as $Reason
+folder 'Cart'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  if $Product/Status != Catalog.ProductStatus.PUBLISHED then
+    return 'This module was withdrawn from the menu.';
+  end if;
+  $IsOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+  if not($IsOrderable) then
+    return 'Sold out today.';
+  elsif $Product/Kind != Catalog.ProductKind.PIZZA then
+    return '';
+  end if;
+  declare $Missing String = '';
+  $Options = create list of Catalog.PizzaOption;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  add $Crust to $Options;
+  add $Sauce to $Options;
+  add $Cheese to $Options;
+  loop $Extra in $Extras
+  begin
+    add $Extra to $Options;
+  end loop;
+  loop $Option in $Options
+  begin
+    $IsAvailable = call microflow Catalog.SUB_IsOptionAvailable("Option" = $Option);
+    if $Missing = '' and not($IsAvailable) then
+      set $Missing = $Option/Name;
+    end if;
+  end loop;
+  $OutOfStock = call microflow Catalog.SUB_MissingRemovable("Product" = $Product);
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  loop $Ingredient in $OutOfStock
+  begin
+    $IsLeftOut = contains $Ingredient in $Removed;
+    if $Missing = '' and not($IsLeftOut) then
+      set $Missing = $Ingredient/Name;
+    end if;
+  end loop;
+  return if $Missing = '' then '' else $Missing + ' is no longer available. Edit or remove this line.';
+end;
+
+/** Why this cart cannot go to checkout: the first failing check of BR-CART-19, or an empty text. */
+create or modify microflow Ordering.SUB_CheckoutProblem("Cart": Ordering.Cart) returns String as $Problem
+folder 'Cart'
+begin
+  $Store = call microflow Ordering.SUB_GetStore();
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+  declare $ItemCount Integer = 0;
+  declare $HasFood Boolean = false;
+  declare $HasUnavailable Boolean = false;
+  loop $Line in $Lines
+  begin
+    retrieve $Product from $Line/Ordering.CartLine_Product;
+    $Unavailable = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+    set $ItemCount = $ItemCount + $Line/Quantity;
+    set $HasFood = $HasFood or $Product/Kind != Catalog.ProductKind.DRINK;
+    set $HasUnavailable = $HasUnavailable or $Unavailable != '';
+  end loop;
+  return if $ItemCount = 0 then 'Your manifest is empty.'
+    else if $HasUnavailable then 'Remove unavailable items from your manifest first.'
+    else if not($HasFood) then 'Add at least one pizza, side or dessert. Drinks-only orders can''t be deployed.'
+    else if $ItemCount > $Store/MaxItemsPerOrder then 'Max ' + toString($Store/MaxItemsPerOrder) + ' items per order. Remove ' + toString($ItemCount - $Store/MaxItemsPerOrder) + ' to continue.'
+    else '';
+end;
+
+/** Changes the quantity of a line by a step; the result stays from 1 to 10 and the cart at most 30 (BR-CART-08). Returns false when nothing changed. */
+create or modify microflow Ordering.SUB_StepQuantity("Cart": Ordering.Cart, "Line": Ordering.CartLine, "Step": Integer) returns Boolean as $Changed
+folder 'Cart'
+begin
+  call microflow Ordering.SUB_LockCart("Cart" = $Cart);
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Count = call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  declare $Wanted Integer = $Line/Quantity + $Step;
+  if $Wanted < 1 or $Wanted > $Store/MaxQuantityPerLine or ($Step > 0 and $Count + $Step > $Store/MaxItemsPerOrder) then
+    return false;
+  end if;
+  change $Line ("Quantity" = $Wanted) commit;
+  call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  return true;
+end;
+
+/** Removes one line; the coupon goes with the last line (US-064). */
+create or modify microflow Ordering.SUB_RemoveLine("Cart": Ordering.Cart, "Line": Ordering.CartLine)
+folder 'Cart'
+begin
+  call microflow Ordering.SUB_LockCart("Cart" = $Cart);
+  delete $Line;
+  $Count = call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  if $Count = 0 then
+    change $Cart (Ordering.Cart_Coupon = empty) commit;
+  end if;
+end;
+
+/** Removes all lines and the coupon (BR-CART-10). */
+create or modify microflow Ordering.SUB_ClearCart("Cart": Ordering.Cart)
+folder 'Cart'
+begin
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+  delete $Lines;
+  change $Cart ("ItemCount" = 0, Ordering.Cart_Coupon = empty, "UpdatedAt" = [%CurrentDateTime%]) commit;
+end;
+
+/** Checks a code and attaches the coupon unless it is invalid; then the current coupon stays (BR-CART-14, BR-CART-15). */
+create or modify microflow Ordering.SUB_ApplyCoupon("Cart": Ordering.Cart, "Code": String) returns Ordering.CouponCheck as $Check
+folder 'Cart'
+begin
+  declare $Wanted String = if $Code = empty then '' else toUpperCase(trim($Code));
+  if $Wanted = '' then
+    $Nothing = create Ordering.CouponCheck ("State" = Ordering.CouponState.INVALID, "Message" = 'Enter a coupon code.');
+    return $Nothing;
+  end if;
+  retrieve $Coupon from Ordering.Coupon where Code = $Wanted first;
+  $Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+  $Check = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Coupon, "Code" = $Wanted, "OrderType" = $Cart/OrderType, "Subtotal" = $Subtotal, "Moment" = [%CurrentDateTime%]);
+  if $Check/State != Ordering.CouponState.INVALID then
+    change $Cart (Ordering.Cart_Coupon = $Coupon) commit;
+  end if;
+  return $Check;
+end;
+
+/** The configuration of a line in words: size, then what differs from the default build (TXT-CART-39); the serving for other products. */
+create or modify microflow Ordering.SUB_LineSummary("Line": Ordering.CartLine) returns String as $Summary
+folder 'Cart'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    return $Size/ServingDescription;
+  end if;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $DefaultSauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $DefaultCheese from $Product/Catalog.Product_DefaultCheese;
+  declare $Text String = getCaption($Size/SizeCode)
+    + (if $Crust/Code != $DefaultCrust/Code then ', ' + $Crust/Name else '')
+    + (if $Sauce/Code != $DefaultSauce/Code then ', ' + $Sauce/Name else '')
+    + (if $Cheese/Code != $DefaultCheese/Code then ', ' + $Cheese/Name else '');
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  $SortedExtras = sort $Extras by SortOrder asc;
+  loop $Extra in $SortedExtras
+  begin
+    set $Text = $Text + ', + ' + $Extra/Name;
+  end loop;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product sort by SortOrder asc;
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    $IsRemoved = contains $Ingredient in $Removed;
+    if $IsRemoved then
+      set $Text = $Text + ', − ' + $Ingredient/Name;
+    end if;
+  end loop;
+  return $Text;
+end;

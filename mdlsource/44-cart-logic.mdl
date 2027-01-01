@@ -1,0 +1,418 @@
+mdl 1;
+
+/** The cart as the cart screen shows it. Made once per visit and kept up to date by SUB_RefreshSheet, so the screen does not flicker. */
+create or modify non-persistent entity Storefront.CartSheet (
+  "ItemCount": Integer default 0,
+  "CountText": String(40),
+  "Subtotal": String(20),
+  "DiscountLabel": String(60),
+  /** Empty when there is no discount. */
+  "Discount": String(20),
+  "Total": String(20),
+  "CouponCode": String(30),
+  "IsCouponApplied": Boolean default false,
+  "CouponBadge": String(40),
+  "CouponMessage": String(200),
+  /** Why the code in the field was refused. */
+  "CouponError": String(200),
+  /** MINIMUM, ALMOST, FREE or empty: the delivery hint of BR-CART-18. */
+  "Hint": String(10),
+  "HintAmount": String(20),
+  "MinimumText": String(20),
+  "ThresholdText": String(20),
+  /** Why checkout is not possible, or empty. */
+  "Problem": String(200)
+);
+/** One line of the cart screen. */
+create or modify non-persistent entity Storefront.SheetLine (
+  /** The number of the cart line, also used in the address of the configurator. */
+  "LineNumber": String(20),
+  "SortOrder": Integer,
+  "ProductCode": String(5),
+  "Name": String(40),
+  "RealWorldName": String(40),
+  "ModulePath": String(80),
+  "ImageFile": String(100),
+  "ImageAlt": String(140),
+  "Summary": String(unlimited),
+  "AllergenText": String(600),
+  "UnitPrice": String(20),
+  "LineTotal": String(20),
+  "Quantity": Integer,
+  "IsPizza": Boolean default false,
+  "IsOrderable": Boolean default true,
+  /** Why there cannot be one more, or empty. */
+  "MaximumHint": String(30),
+  /** Why the line cannot be ordered, or empty. */
+  "Unavailable": String(200),
+  "IsGone": Boolean default false
+);
+create or modify association Storefront.SheetLine_CartSheet from Storefront.SheetLine to Storefront.CartSheet type Reference;
+/** A removed line that can be put back while the toast shows. */
+create or modify non-persistent entity Storefront.RemovedLine (
+  "ProductCode": String(5), "ProductName": String(40), "SizeCode": String(10), "CrustCode": String(5), "SauceCode": String(5), "CheeseCode": String(5),
+  "ExtraCodes": String(200), "RemovedCodes": String(400), "Quantity": Integer
+);
+grant read * on entity Storefront.CartSheet to Storefront.Guest;
+grant read * on entity Storefront.SheetLine to Storefront.Guest;
+grant read * on entity Storefront.RemovedLine to Storefront.Guest;
+
+/** The shown line with a number; a new one when the cart line is not on the screen yet. */
+create or modify microflow Storefront.SUB_SheetLine("Sheet": Storefront.CartSheet, "LineNumber": String) returns Storefront.SheetLine as $Shown
+folder 'Cart'
+begin
+  retrieve $All from $Sheet/Storefront.SheetLine_CartSheet;
+  $Same = filter $All by LineNumber = $LineNumber;
+  $Existing = head $Same;
+  if $Existing != empty then
+    return $Existing;
+  end if;
+  $Shown = create Storefront.SheetLine ("LineNumber" = $LineNumber, Storefront.SheetLine_CartSheet = $Sheet);
+  return $Shown;
+end;
+
+/** Fills the cart screen from the cart as it is now and updates the shell. */
+create or modify microflow Storefront.SUB_RefreshSheet("Sheet": Storefront.CartSheet)
+folder 'Cart'
+begin
+  $Session = call microflow Storefront.SUB_RefreshSession();
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Store = call microflow Ordering.SUB_GetStore();
+  declare $Numbers String = ',';
+  declare $Subtotal Decimal = 0;
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart sort by SortOrder asc;
+  loop $Line in $Lines
+  begin
+    declare $Number String = toString($Line/SortOrder);
+    set $Numbers = $Numbers + $Number + ',';
+    $Shown = call microflow Storefront.SUB_SheetLine("Sheet" = $Sheet, "LineNumber" = $Number);
+    retrieve $Product from $Line/Ordering.CartLine_Product;
+    $Price = call microflow Ordering.SUB_LineUnitPrice("Line" = $Line);
+    set $Subtotal = $Subtotal + $Price * $Line/Quantity;
+    $UnitText = call microflow Catalog.SUB_Money("Amount" = $Price);
+    $TotalText = call microflow Catalog.SUB_Money("Amount" = $Price * $Line/Quantity);
+    $Summary = call microflow Ordering.SUB_LineSummary("Line" = $Line);
+    $Diet = call microflow Ordering.SUB_LineDiet("Line" = $Line);
+    $Unavailable = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+    change $Shown ("SortOrder" = $Line/SortOrder, "ProductCode" = $Product/Code, "Name" = $Product/Name, "RealWorldName" = $Product/RealWorldName, "ModulePath" = substring($Product/ModulePath, 0, findLast($Product/ModulePath, '.')) + '.ts',
+      "ImageFile" = $Product/ImageFile, "ImageAlt" = $Product/ImageAlt, "Summary" = $Summary, "AllergenText" = $Diet/AllergenText, "UnitPrice" = $UnitText, "LineTotal" = $TotalText,
+      "Quantity" = $Line/Quantity, "IsPizza" = $Product/Kind = Catalog.ProductKind.PIZZA, "IsOrderable" = $Product/IsOrderable,
+      "MaximumHint" = if $Line/Quantity >= $Store/MaxQuantityPerLine then 'Max 10 per line' else if $Cart/ItemCount >= $Store/MaxItemsPerOrder then 'Max 30 items per order' else '', "Unavailable" = $Unavailable) refresh;
+  end loop;
+  retrieve $Views from $Sheet/Storefront.SheetLine_CartSheet;
+  loop $View in $Views
+  begin
+    if not(contains($Numbers, ',' + $View/LineNumber + ',')) then
+      change $View ("IsGone" = true);
+    end if;
+  end loop;
+  retrieve $Coupon from $Cart/Ordering.Cart_Coupon;
+  $Applied = call microflow Ordering.SUB_AppliedCoupon("Cart" = $Cart, "Subtotal" = $Subtotal);
+  $Discount = call microflow Ordering.SUB_Discount("AppliedCoupon" = $Applied, "Subtotal" = $Subtotal);
+  if $Coupon != empty then
+    $Check = call microflow Ordering.SUB_CheckCoupon("Coupon" = $Coupon, "Code" = $Coupon/Code, "OrderType" = $Cart/OrderType, "Subtotal" = $Subtotal, "Moment" = [%CurrentDateTime%]);
+    change $Sheet ("CouponCode" = $Coupon/Code, "CouponMessage" = $Check/Message);
+  else
+    change $Sheet ("CouponCode" = '', "CouponMessage" = '');
+  end if;
+  $SubtotalText = call microflow Catalog.SUB_Money("Amount" = $Subtotal);
+  $DiscountText = call microflow Catalog.SUB_Money("Amount" = 0 - $Discount);
+  $OutputText = call microflow Catalog.SUB_Money("Amount" = $Subtotal - $Discount);
+  $MinimumText = call microflow Catalog.SUB_Money("Amount" = $Store/MinDeliverySubtotal);
+  $ThresholdText = call microflow Catalog.SUB_Money("Amount" = $Store/FreeDeliveryThreshold);
+  declare $Hint String = if $Cart/OrderType = Ordering.OrderType.PICKUP then '' else if $Subtotal < $Store/MinDeliverySubtotal then 'MINIMUM' else if $Subtotal < $Store/FreeDeliveryThreshold then 'ALMOST' else 'FREE';
+  $HintAmount = call microflow Catalog.SUB_Money("Amount" = (if $Hint = 'MINIMUM' then $Store/MinDeliverySubtotal else $Store/FreeDeliveryThreshold) - $Subtotal);
+  $Problem = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+  change $Sheet (
+    "ItemCount" = $Cart/ItemCount,
+    "CountText" = toString($Cart/ItemCount) + (if $Cart/ItemCount = 1 then ' DEPENDENCY INSTALLED' else ' DEPENDENCIES INSTALLED'),
+    "Subtotal" = $SubtotalText, "Discount" = if $Discount > 0 then $DiscountText else '', "DiscountLabel" = 'Coupon Subsidy (' + $Sheet/CouponCode + ')', "Total" = $OutputText,
+    "IsCouponApplied" = $Applied != empty,
+    "CouponBadge" = if $Applied = empty then 'NOT_APPLIED' else 'VALIDATED (' + (if $Discount > 0 then $DiscountText else $Sheet/CouponCode) + ')',
+    "Hint" = $Hint, "HintAmount" = $HintAmount, "MinimumText" = $MinimumText, "ThresholdText" = $ThresholdText, "Problem" = $Problem) refresh;
+end;
+
+/** Data source of the cart screen. */
+create or modify microflow Storefront.DS_CartSheet() returns Storefront.CartSheet as $Sheet
+folder 'Cart'
+begin
+  $Sheet = create Storefront.CartSheet ();
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  return $Sheet;
+end;
+
+/** The lines on the cart screen, in the order they were added. */
+create or modify microflow Storefront.DS_SheetLines("Sheet": Storefront.CartSheet) returns List of Storefront.SheetLine as $Sorted
+folder 'Cart'
+begin
+  retrieve $All from $Sheet/Storefront.SheetLine_CartSheet;
+  $Present = filter $All by IsGone = false;
+  $Sorted = sort $Present by SortOrder asc;
+  return $Sorted;
+end;
+
+/** Shows what another tab changed. */
+create or modify microflow Storefront.ACT_PollSheet("Sheet": Storefront.CartSheet)
+folder 'Cart'
+begin
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+end;
+
+/** One more or one less of a line. */
+create or modify microflow Storefront.ACT_StepLine("Sheet": Storefront.CartSheet, "LineNumber": String, "Step": Integer)
+folder 'Cart'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Line = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $LineNumber);
+  if $Line != empty and ($Step = 1 or $Step = -1) then
+    $Changed = call microflow Ordering.SUB_StepQuantity("Cart" = $Cart, "Line" = $Line, "Step" = $Step);
+  end if;
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+end;
+
+/** Removes a line and returns what is needed to put it back; empty when another tab removed it already (BR-CART-09). */
+create or modify microflow Storefront.ACT_RemoveLine("Sheet": Storefront.CartSheet, "LineNumber": String) returns Storefront.RemovedLine as $Result
+folder 'Cart'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Line = call microflow Storefront.SUB_EditedLine("Cart" = $Cart, "LineNumber" = $LineNumber);
+  if $Line = empty then
+    call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+    return empty;
+  end if;
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  $Result = create Storefront.RemovedLine ("ProductCode" = $Product/Code, "ProductName" = $Product/Name, "SizeCode" = toString($Size/SizeCode), "Quantity" = $Line/Quantity, "ExtraCodes" = '', "RemovedCodes" = '');
+  if $Product/Kind = Catalog.ProductKind.PIZZA then
+    retrieve $Crust from $Line/Ordering.CartLine_Crust;
+    retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+    retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+    change $Result ("CrustCode" = $Crust/Code, "SauceCode" = $Sauce/Code, "CheeseCode" = $Cheese/Code);
+    retrieve $Extras from $Line/Ordering.CartLine_Extras;
+    loop $Extra in $Extras
+    begin
+      change $Result ("ExtraCodes" = $Result/ExtraCodes + $Extra/Code + ',');
+    end loop;
+    retrieve $Removed from $Line/Ordering.CartLine_Removed;
+    loop $Ingredient in $Removed
+    begin
+      change $Result ("RemovedCodes" = $Result/RemovedCodes + $Ingredient/Code + ',');
+    end loop;
+  end if;
+  call microflow Ordering.SUB_RemoveLine("Cart" = $Cart, "Line" = $Line);
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  return $Result;
+end;
+
+/** Puts a removed line back. */
+create or modify microflow Storefront.ACT_RestoreLine("Sheet": Storefront.CartSheet, "Removed": Storefront.RemovedLine) returns List of Storefront.Notice as $Notices
+folder 'Cart'
+begin
+  $Notices = create list of Storefront.Notice;
+  $Cart = call microflow Storefront.SUB_GetCart();
+  retrieve $Product from Catalog.Product where Code = $Removed/ProductCode first;
+  $Line = call microflow Ordering.SUB_LineFromCodes("Product" = $Product, "SizeCode" = $Removed/SizeCode, "CrustCode" = $Removed/CrustCode, "SauceCode" = $Removed/SauceCode, "CheeseCode" = $Removed/CheeseCode,
+    "ExtraCodes" = $Removed/ExtraCodes, "RemovedCodes" = $Removed/RemovedCodes, "Quantity" = $Removed/Quantity);
+  $Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+  if $Added/Added < $Removed/Quantity then
+    $Notice = call microflow Storefront.SUB_AddNotice("Result" = $Added, "Added" = '', "Merged" = '');
+    change $Notice ("LinkText" = empty);
+    add $Notice to $Notices;
+  end if;
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  return $Notices;
+end;
+
+/** Empties the cart after the confirmation. */
+create or modify microflow Storefront.ACT_ClearCart("Sheet": Storefront.CartSheet) returns List of Storefront.Notice as $Notices
+folder 'Cart'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  call microflow Ordering.SUB_ClearCart("Cart" = $Cart);
+  change $Sheet ("CouponError" = '');
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  $Notices = create list of Storefront.Notice;
+  $Notice = create Storefront.Notice ("Message" = 'MANIFEST.LOCK cleared.', "Kind" = 'info');
+  add $Notice to $Notices;
+  return $Notices;
+end;
+
+/** Applies the code in the field. */
+create or modify microflow Storefront.ACT_ApplyCoupon("Sheet": Storefront.CartSheet, "Code": String) returns List of Storefront.Notice as $Notices
+folder 'Cart'
+begin
+  $Notices = create list of Storefront.Notice;
+  $Cart = call microflow Storefront.SUB_GetCart();
+  retrieve $Old from $Cart/Ordering.Cart_Coupon;
+  $Check = call microflow Ordering.SUB_ApplyCoupon("Cart" = $Cart, "Code" = $Code);
+  retrieve $New from $Cart/Ordering.Cart_Coupon;
+  change $Sheet ("CouponError" = if $Check/State = Ordering.CouponState.INVALID then $Check/Message else '');
+  if $Old != empty and $New != empty and $Old != $New then
+    $Notice = create Storefront.Notice ("Message" = 'Coupon ' + $Old/Code + ' replaced by ' + $New/Code + '.', "Kind" = 'info');
+    add $Notice to $Notices;
+  end if;
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  return $Notices;
+end;
+
+/** Takes the coupon off the cart. */
+create or modify microflow Storefront.ACT_RemoveCoupon("Sheet": Storefront.CartSheet) returns List of Storefront.Notice as $Notices
+folder 'Cart'
+begin
+  $Notices = create list of Storefront.Notice;
+  $Cart = call microflow Storefront.SUB_GetCart();
+  retrieve $Old from $Cart/Ordering.Cart_Coupon;
+  if $Old != empty then
+    change $Cart (Ordering.Cart_Coupon = empty) commit;
+    $Notice = create Storefront.Notice ("Message" = 'Coupon ' + $Old/Code + ' removed.', "Kind" = 'info');
+    add $Notice to $Notices;
+  end if;
+  change $Sheet ("CouponError" = '');
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  return $Notices;
+end;
+
+/** Is a pop-up open? */
+create or modify javascript action Storefront.IsPopupOpen() returns Boolean platform Web as $$
+return !!document.querySelector(".mx-window");
+$$;
+
+/** Empties an input field. */
+create or modify javascript action Storefront.ClearField("FieldId": String not null) returns Boolean platform Web as $$
+const field = document.getElementById(fieldId);
+if (field) field.value = "";
+return !!field;
+$$;
+
+/** Lets Escape press a button, for a screen that looks like a drawer but is a page. */
+create or modify javascript action Storefront.EscapeClicks("Selector": String not null) returns Boolean platform Web as $$
+const onKey = e => {
+    const button = document.querySelector(selector);
+    if (!button) return document.removeEventListener("keydown", onKey);
+    if (e.key === "Escape" && !document.querySelector(".mx-window")) button.click();
+};
+document.addEventListener("keydown", onKey);
+return true;
+$$;
+
+/** Closes the cart; the page behind the drawer keeps its state. */
+create or modify nanoflow Storefront.NAV_CloseCart() folder 'Cart'
+begin
+  $IsPopup = call javascript action Storefront.IsPopupOpen();
+  if $IsPopup then
+    close page;
+  else
+    $WentBack = call javascript action Storefront.GoBack();
+    if not($WentBack) then
+      show page Storefront.Menu("Show" = 'PIZZAS');
+    end if;
+  end if;
+end;
+
+create or modify nanoflow Storefront.NAV_CartOpened() folder 'Cart'
+begin
+  call javascript action Storefront.MarkCurrentPage("NavKey" = 'cart');
+  call javascript action Storefront.EscapeClicks("Selector" = '#close');
+end;
+
+create or modify nanoflow Storefront.NAV_PollSheet("Sheet": Storefront.CartSheet) folder 'Cart'
+begin
+  call microflow Storefront.ACT_PollSheet("Sheet" = $Sheet);
+end;
+
+/** One step of a quantity; quick clicks wait for each other. */
+create or modify nanoflow Storefront.NAV_StepLine("Sheet": Storefront.CartSheet, "Line": Storefront.SheetLine, "Step": Integer) folder 'Cart'
+begin
+  call javascript action Storefront.TakeTurn("Queue" = 'cart');
+  call microflow Storefront.ACT_StepLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber, "Step" = $Step);
+  call javascript action Storefront.EndTurn("Queue" = 'cart');
+end;
+
+/** Removes a line and offers to undo that for six seconds. */
+create or modify nanoflow Storefront.NAV_RemoveLine("Sheet": Storefront.CartSheet, "Line": Storefront.SheetLine) folder 'Cart'
+begin
+  call javascript action Storefront.TakeTurn("Queue" = 'cart');
+  $Removed = call microflow Storefront.ACT_RemoveLine("Sheet" = $Sheet, "LineNumber" = $Line/LineNumber);
+  call javascript action Storefront.EndTurn("Queue" = 'cart');
+  if $Removed != empty then
+    $Undo = call javascript action Storefront.ShowToast("Message" = 'Removed ' + $Removed/ProductName + ' from MANIFEST.LOCK.', "Kind" = 'info', "LinkText" = 'Undo', "LinkSelector" = '');
+    if $Undo then
+      $Notices = call microflow Storefront.ACT_RestoreLine("Sheet" = $Sheet, "Removed" = $Removed);
+      call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+    end if;
+  end if;
+end;
+
+/** Closes the drawer before another screen opens; a cart page stays in the history. */
+create or modify nanoflow Storefront.SUB_LeaveDrawer() folder 'Cart'
+begin
+  $IsPopup = call javascript action Storefront.IsPopupOpen();
+  if $IsPopup then
+    close page;
+  end if;
+end;
+
+create or modify nanoflow Storefront.NAV_CartToCheckout() folder 'Cart'
+begin
+  call nanoflow Storefront.SUB_LeaveDrawer();
+  show page Storefront.Checkout;
+end;
+
+create or modify nanoflow Storefront.NAV_CartToMenu() folder 'Cart'
+begin
+  call nanoflow Storefront.SUB_LeaveDrawer();
+  show page Storefront.Menu("Show" = 'PIZZAS');
+end;
+
+/** Opens the configurator for a line of the cart. */
+create or modify nanoflow Storefront.NAV_EditLine("Line": Storefront.SheetLine) folder 'Cart'
+begin
+  call nanoflow Storefront.SUB_LeaveDrawer();
+  show page Storefront.Configurator("ProductCode" = $Line/ProductCode, "Line" = $Line/LineNumber);
+end;
+
+create or modify nanoflow Storefront.NAV_ApplyCoupon("Sheet": Storefront.CartSheet, "FieldId": String) folder 'Cart'
+begin
+  $Code = call javascript action Storefront.ReadField("FieldId" = $FieldId);
+  $Notices = call microflow Storefront.ACT_ApplyCoupon("Sheet" = $Sheet, "Code" = $Code);
+  if $Sheet/CouponError = '' then
+    call javascript action Storefront.ClearField("FieldId" = $FieldId);
+  end if;
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+create or modify nanoflow Storefront.NAV_RemoveCoupon("Sheet": Storefront.CartSheet) folder 'Cart'
+begin
+  $Notices = call microflow Storefront.ACT_RemoveCoupon("Sheet" = $Sheet);
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+/** Empties the cart from the confirmation, which then closes. */
+create or modify nanoflow Storefront.NAV_ClearCart("Sheet": Storefront.CartSheet) folder 'Cart'
+begin
+  $Notices = call microflow Storefront.ACT_ClearCart("Sheet" = $Sheet);
+  close page;
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
+end;
+
+grant execute on microflow Storefront.DS_CartSheet to Storefront.Guest;
+grant execute on microflow Storefront.DS_SheetLines to Storefront.Guest;
+grant execute on microflow Storefront.ACT_PollSheet to Storefront.Guest;
+grant execute on microflow Storefront.ACT_StepLine to Storefront.Guest;
+grant execute on microflow Storefront.ACT_RemoveLine to Storefront.Guest;
+grant execute on microflow Storefront.ACT_RestoreLine to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ClearCart to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ApplyCoupon to Storefront.Guest;
+grant execute on microflow Storefront.ACT_RemoveCoupon to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CloseCart to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CartOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PollSheet to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_StepLine to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_RemoveLine to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_EditLine to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ApplyCoupon to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_RemoveCoupon to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ClearCart to Storefront.Guest;
+grant execute on nanoflow Storefront.SUB_LeaveDrawer to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CartToCheckout to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CartToMenu to Storefront.Guest;

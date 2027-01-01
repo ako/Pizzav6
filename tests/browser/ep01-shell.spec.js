@@ -62,6 +62,7 @@ test('US-003 main: phone tab bar', async ({ page }) => {
   await expect(tabs.first()).toHaveAttribute('aria-current', 'page');
   await tabs.nth(1).click();
   await expect(page).toHaveURL(/p\/cart/);
+  await open(page, SCREENS.menu); // the cart covers the tab bar, as in the prototype
   await tabs.nth(2).click();
   await expect(page).toHaveURL(/p\/track/);
   await tabs.nth(0).click();

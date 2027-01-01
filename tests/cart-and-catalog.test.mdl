@@ -105,3 +105,93 @@ $DraftOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Draft);
 retrieve $Products from Catalog.Product where CardPrice = 0 or SearchText = empty;
 $Mismatches = count $Products;
 /
+
+/**
+ * @test BR-CART-08 a quantity stays from 1 to 10
+ * @expect $Less = false
+ * @expect $More = true
+ * @expect $TooMany = false
+ * @expect $Line/Quantity = 10
+ * @expect $Cart/ItemCount = 10
+ */
+$Cart = create Ordering.Cart ("UpdatedAt" = [%CurrentDateTime%]);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+$Line = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+$Less = call microflow Ordering.SUB_StepQuantity("Cart" = $Cart, "Line" = $Line, "Step" = -1);
+$More = call microflow Ordering.SUB_StepQuantity("Cart" = $Cart, "Line" = $Line, "Step" = 9);
+$TooMany = call microflow Ordering.SUB_StepQuantity("Cart" = $Cart, "Line" = $Line, "Step" = 1);
+/
+
+/**
+ * @test BR-CART-13 and 19 an unavailable line says why and blocks checkout
+ * @expect $Before = ''
+ * @expect $Option = 'Buffalo Mozzarella is no longer available. Edit or remove this line.'
+ * @expect $SoldOut = 'Sold out today.'
+ * @expect $Withdrawn = 'This module was withdrawn from the menu.'
+ * @expect $Problem = 'Remove unavailable items from your manifest first.'
+ */
+$Cart = create Ordering.Cart ("UpdatedAt" = [%CurrentDateTime%]);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Buffalo from Catalog.PizzaOption where Code = 'CH-02' first;
+$Line = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+change $Line (Ordering.CartLine_Cheese = $Buffalo);
+$Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+$Before = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+retrieve $Milk from Catalog.Ingredient where Code = 'buffalo_mozzarella' first;
+change $Milk ("IsInStock" = false);
+commit $Milk;
+$Option = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+$Problem = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+change $Root ("IsSoldOut" = true);
+$SoldOut = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+change $Root ("Status" = Catalog.ProductStatus.ARCHIVED);
+$Withdrawn = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+/
+
+/**
+ * @test BR-CART-19 and BR-ORD-03 an empty cart and drinks only cannot be ordered
+ * @expect $Empty = 'Your manifest is empty.'
+ * @expect $DrinksOnly = 'Add at least one pizza, side or dessert. Drinks-only orders can''t be deployed.'
+ * @expect $WithSide = ''
+ */
+$Cart = create Ordering.Cart ("UpdatedAt" = [%CurrentDateTime%]);
+commit $Cart;
+$Empty = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+retrieve $Drink from Catalog.Product where Code = 'DR-01' first;
+$DrinkLine = call microflow Ordering.SUB_DefaultLine("Product" = $Drink, "Quantity" = 4);
+$AddedDrink = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $DrinkLine);
+$DrinksOnly = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+retrieve $Side from Catalog.Product where Code = 'SD-01' first;
+$SideLine = call microflow Ordering.SUB_DefaultLine("Product" = $Side, "Quantity" = 1);
+$AddedSide = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $SideLine);
+$WithSide = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+/
+
+/**
+ * @test BR-CART-14 to 16 one coupon per cart; an invalid code keeps it, the state follows the cart
+ * @expect $First/State = Ordering.CouponState.APPLIED
+ * @expect $Bad/State = Ordering.CouponState.INVALID
+ * @expect $Kept/Code = 'FREE_DISPATCH'
+ * @expect $Student/State = Ordering.CouponState.NOT_APPLIED
+ * @expect $Attached/Code = 'GITHUB_STUDENT'
+ * @expect $NowApplied = empty
+ * @expect $Gone = empty
+ */
+$Cart = create Ordering.Cart ("UpdatedAt" = [%CurrentDateTime%]);
+commit $Cart;
+retrieve $Bbq from Catalog.Product where Code = 'PZ-04' first;
+$Line = call microflow Ordering.SUB_DefaultLine("Product" = $Bbq, "Quantity" = 1);
+$Added = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+$First = call microflow Ordering.SUB_ApplyCoupon("Cart" = $Cart, "Code" = ' free_dispatch ');
+$Bad = call microflow Ordering.SUB_ApplyCoupon("Cart" = $Cart, "Code" = 'PIZZA50');
+retrieve $Kept from $Cart/Ordering.Cart_Coupon;
+$Student = call microflow Ordering.SUB_ApplyCoupon("Cart" = $Cart, "Code" = 'GITHUB_STUDENT');
+retrieve $Attached from $Cart/Ordering.Cart_Coupon;
+$Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+$NowApplied = call microflow Ordering.SUB_AppliedCoupon("Cart" = $Cart, "Subtotal" = $Subtotal);
+call microflow Ordering.SUB_RemoveLine("Cart" = $Cart, "Line" = $Line);
+retrieve $Gone from $Cart/Ordering.Cart_Coupon;
+/
