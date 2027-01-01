@@ -1,3 +1,5 @@
+mdl 1;
+
 /** Keeps the log at its newest line, unless the reader scrolled up; then a button leads to the new lines (BR-TRK-08). */
 create or modify javascript action Storefront.FollowLog() returns Boolean platform Web as $$
 if (window.gitPizzaLog) return false;

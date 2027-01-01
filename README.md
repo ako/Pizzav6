@@ -21,6 +21,8 @@ The demo data is also restored every day at 04:00 of the store (America/Los_Ange
 
 A guest session ends 10 minutes after the last tab was closed (the default of Mendix).
 
+The only account with a name is Mendix's own administrator, MxAdmin. Set its password per environment when you deploy.
+
 To see the error page for an unexpected error, put something in the cart, take the product from the line in the database and reload:
 `update ordering$cartline set ordering$cartline_product = null;` The code on the page is in the log, next to the details.
 
@@ -40,7 +42,7 @@ Start the app first, with fresh demo data, a simulation that runs twice as fast 
 Speed with 10,000 orders, on a database that may be thrown away:
 
     psql -h localhost -U mendix -d gitpizza -f tests/performance/orders.sql
-    NODE_PATH=$(npm root -g) node tests/performance/steps.js
+    NODE_PATH=$(npm root -g) node tests/performance/steps.js     # fails when a step takes a second or more
 
 ## Where things are
 

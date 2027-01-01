@@ -1,9 +1,9 @@
-// Times the main steps of a guest, from the click to the moment the result is on the screen, five rounds after one to warm up.
+// Times the main steps of a guest, from the click to the moment the result is on the screen, ten rounds after one to warm up.
 // Usage, with the app running: psql ... -f tests/performance/orders.sql, then NODE_PATH=$(npm root -g) node tests/performance/steps.js
 const { chromium } = require('playwright');
 
 const BASE = (process.env.MXCLI_APP_URL || 'http://localhost:8080').replace(/\/$/, '');
-const ROUNDS = 5;
+const ROUNDS = 10;
 const times = new Map();
 
 (async () => {
@@ -11,7 +11,11 @@ const times = new Map();
   for (let round = 0; round <= ROUNDS; round++) {
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
-    const seen = (selector, options) => page.locator(selector, options).first().waitFor({ timeout: 30_000 });
+    // Looks every 10 ms; waitFor of Playwright looks only every 500 ms after a while.
+    const seen = async (selector, options) => {
+      const target = page.locator(selector, options).first(), end = Date.now() + 30_000;
+      while (!await target.isVisible()) { if (Date.now() > end) throw new Error(`not seen: ${selector}`); await new Promise(r => setTimeout(r, 10)); }
+    };
     const step = async (name, act, done) => {
       const start = performance.now();
       await act();
