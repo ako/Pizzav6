@@ -104,3 +104,10 @@ The courier group (EP-13) is commit eeb5a11: it was pushed without a title by mi
 - The print style of the prototype hides the navigation but not the "Skip to main content" link, which would print on top of the receipt. The app hides it in print.
 - `window.print()` stops the page until the dialog closes. Called directly from a nanoflow it also holds the click that started it, so it opens 50 ms later.
 - A browser page that is closed before its first answer arrives leaves a session behind that nobody can end, for ten minutes. On a busy machine that filled the six sessions of the trial licence and made 24 tests fail. The tests now wait for a quiet page and end every session they were given.
+- Now and then the runtime keeps a session although the logout succeeded. It writes the last activity of its sessions every 20 seconds (`SessionManagement.SessionKeepAliveUpdate.Interval`), and that can bring back a session that was just ended. The trial licence has six sessions and keeps one that was left for ten minutes. Every 7 seconds instead of 20 made about 40 tests fail; the browser tests run with every four minutes.
+
+## EP-14 Simulation
+
+- `mxcli test` runs every test in one transaction at a time but the simulation clock keeps running in the test app. Two writers on the same order end in "serialization failure", so a test that needs a fixed order number takes the next one instead.
+- The housekeeping removes simulated orders 24 hours after they ended, and checks every 5 minutes (the story allows 15).
+- No screen and no address starts a reset. The browser tests that need one use the database, or the restart of the app.

@@ -12,13 +12,25 @@ Where story and prototype disagree, the story decides behaviour and the prototyp
 
 The app is for guests only. Payments, kitchen and delivery are simulated; the seed is loaded on the first start.
 
+| Constant | Meaning | Default |
+|---|---|---|
+| `Simulation.SpeedFactor` | 1, 2, 5 or 10: how many times faster payments, kitchen, couriers and customers run | 1 |
+| `Simulation.ResetOnStartup` | restores the demo data at every start | false |
+
+The demo data is also restored every day at 04:00 of the store (America/Los_Angeles).
+
 ## Verify
 
-    ./mxcli verify -p GitPizza.mpr --through report
+Start the app first, with fresh demo data, a simulation that runs twice as fast and a runtime that writes its sessions every four minutes (see `FINDINGS.md`):
 
-runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the build, the browser tests in
-`tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`. The browser tests expect fresh demo data
-and a simulation that runs twice as fast: add `--journeys-constant Simulation.ResetOnStartup=true --journeys-constant Simulation.SpeedFactor=2`.
+    ./mxcli run --local --watch --detach -p GitPizza.mpr \
+      --constant Simulation.ResetOnStartup=true --constant Simulation.SpeedFactor=2 \
+      --runtime-setting SessionManagement.SessionKeepAliveUpdate.Interval=240000 --runtime-setting ClusterManagerActionInterval=600000
+    ./mxcli verify -p GitPizza.mpr --through report \
+      --journeys-constant Simulation.ResetOnStartup=true --journeys-constant Simulation.SpeedFactor=2
+
+`verify` runs everything: lint, Mendix's check, the unit tests in `tests/*.test.mdl`, the build, the browser tests in
+`tests/browser` (Playwright) and the quality report, and compares them with `verify-baseline/`.
 
 ## Where things are
 

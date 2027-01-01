@@ -28,13 +28,28 @@ public class StartClock extends UserAction<java.lang.Boolean>
 	{
 		// BEGIN USER CODE
 
-		String[] steps = {"Simulation.ACT_TickPayments", "Simulation.ACT_TickKitchen", "Simulation.ACT_TickCouriers", "Simulation.ACT_TickPickups"};
+		String[] steps = {"Simulation.ACT_TickPayments", "Simulation.ACT_TickKitchen", "Simulation.ACT_TickCouriers", "Simulation.ACT_TickPickups", "Simulation.ACT_TickTraffic"};
 		String id = java.util.UUID.randomUUID().toString();
 		System.setProperty("simulation.clock", id);
 		com.mendix.logging.ILogNode log = Core.getLogger("Simulation");
 		java.util.concurrent.ScheduledExecutorService clock = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "simulation-clock"); t.setDaemon(true); return t; });
+		// The daily reset and the housekeeping run on this clock too, so that no step changes an order at the same moment.
+		long[] due = {0, System.currentTimeMillis()};
 		clock.scheduleWithFixedDelay(() -> {
 		    if (!id.equals(System.getProperty("simulation.clock"))) { clock.shutdown(); return; }
+		    try {
+		        long now = System.currentTimeMillis();
+		        if (due[0] > 0 && now >= due[0]) {
+		            System.setProperty("simulation.resetting", "true");
+		            try { Core.microflowCall("Simulation.ACT_ScheduledReset").execute(Core.createSystemContext()); }
+		            finally { System.clearProperty("simulation.resetting"); due[0] = 0; }
+		        }
+		        if (due[0] == 0) due[0] = ((java.util.Date) Core.userActionCall("Simulation.NextResetAt").withParams(new java.util.Date()).execute(Core.createSystemContext())).getTime();
+		        if (now >= due[1]) {
+		            due[1] = now + 5 * 60_000;
+		            Core.microflowCall("Simulation.ACT_Housekeeping").execute(Core.createSystemContext());
+		        }
+		    } catch (Throwable e) { log.error("The daily reset or the housekeeping failed. Nothing was changed; it is tried again when it is due.", e); }
 		    for (String step : steps) {
 		        try { Core.microflowCall(step).execute(Core.createSystemContext()); }
 		        catch (Throwable e) { log.error("The simulation step " + step + " failed; it is tried again in the next second.", e); }

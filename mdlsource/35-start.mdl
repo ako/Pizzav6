@@ -10,7 +10,11 @@ begin
     call microflow Simulation.SUB_ResetDemoData("Trigger" = 'initial-seed');
   end if;
   $Settings = call microflow Simulation.SUB_GetSettings();
-  change $Settings ("SpeedFactor" = if @Simulation.SpeedFactor = 2 or @Simulation.SpeedFactor = 5 or @Simulation.SpeedFactor = 10 then @Simulation.SpeedFactor else 1) commit;
+  declare $IsValid Boolean = @Simulation.SpeedFactor = 1 or @Simulation.SpeedFactor = 2 or @Simulation.SpeedFactor = 5 or @Simulation.SpeedFactor = 10;
+  if not($IsValid) then
+    log warning node 'Simulation' 'CONFIG invalid SpeedFactor={1}, using 1' with ({1} = toString(@Simulation.SpeedFactor));
+  end if;
+  call microflow Simulation.SUB_ChangeSpeed("Settings" = $Settings, "NewFactor" = if $IsValid then @Simulation.SpeedFactor else 1);
   log info node 'Simulation' 'CONFIG SpeedFactor={1} ResetOnStartup={2}' with ({1} = toString($Settings/SpeedFactor), {2} = toString(@Simulation.ResetOnStartup));
   $Started = call java action Simulation.StartClock();
   return true;

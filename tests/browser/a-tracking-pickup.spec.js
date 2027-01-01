@@ -5,7 +5,7 @@ const { statePictures } = require('./tracking');
 
 const ITEMS = [{ code: 'PZ-05', size: 'LARGE', extras: ['EX-21'] }, { code: 'DR-01' }];
 
-test('US-132 main: a pickup order is ready at the counter and is collected; each state looks like the prototype', async ({ page }, info) => {
+test('US-132 US-272 main: a pickup order is ready at the counter and is collected; each state looks like the prototype', async ({ page }, info) => {
   test.setTimeout(900_000);
   const path = await track(page, ITEMS, { type: 'PICKUP', line1: null, line2: null, zip: null, notes: null });
   const pictures = statePictures(page, path, info);
@@ -19,6 +19,7 @@ test('US-132 main: a pickup order is ready at the counter and is collected; each
   await expect(page.locator('.pipe-step[aria-current=step]')).toContainText('4. READY_TO_PULL');
   await expect(page.getByText('Ready at the counter: 2140 Folsom Street')).toBeVisible();
   await expect(page.getByText(/Show your commit hash #[0-9a-f]{7} at the counter\./)).toBeVisible();
+  await expect(page.getByRole('button', { name: /picked|collect/i })).toHaveCount(0); // only the simulated customer collects
   await pictures.take('READY_FOR_PICKUP');
   await status(page, 'PULLED', 90_000);
   expect(Math.abs(Date.now() - ready - 90_000 / SPEED)).toBeLessThan(10_000);

@@ -237,7 +237,7 @@ begin
   commit $Event;
   retrieve $AllOrders from Ordering.Order;
   $Orders = count $AllOrders;
-  log info node 'Simulation' 'RESET end orders={1} duration={2}s' with ({1} = toString($Orders), {2} = formatDecimal(secondsBetween($Start, [%CurrentDateTime%]), '0.0'));
+  log info node 'Simulation' 'RESET end orders={1} duration={2}s' with ({1} = toString($Removed), {2} = toString(round(secondsBetween($Start, [%CurrentDateTime%]))));
   return $Orders;
 end;
 

@@ -19,7 +19,9 @@ create or modify persistent entity Storefront.GuestSession (
   "LatestStatusPlain": String(40),
   "LatestStatusClass": String(40),
   "FooterYear": String(4),
-  "SeenResetAt": DateTime
+  "SeenResetAt": DateTime,
+  /** True when a reset took the cart or the orders of this visitor and the visitor was not told yet. */
+  "LostData": Boolean default false
 );
 
 /** A message for the visitor after a server action: Kind is ok, info, warn or error. */
@@ -71,6 +73,10 @@ folder 'Session'
 begin
   $Cart = call microflow Storefront.SUB_GetCart();
   retrieve $Session from Storefront.GuestSession where Storefront.GuestSession_User = $currentUser first;
+  $Simulation = call microflow Simulation.SUB_GetSettings();
+  if $Simulation/LastResetAt > $Session/SeenResetAt and ($Session/CartCount > 0 or $Session/TrackToken != empty) then
+    change $Session ("LostData" = true);
+  end if;
   retrieve $Access from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser and IsPlacedHere = true() sort by GrantedAt desc first;
   retrieve $LastOpened from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser sort by OpenedAt desc first;
   if $LastOpened != empty then
@@ -105,12 +111,25 @@ begin
   return $Session;
 end;
 
-/** Keeps the shell of an open tab up to date. */
-create or modify microflow Storefront.ACT_PollSession() returns Boolean as $Done
+/** Keeps the shell of an open tab up to date. Returns what the visitor must know about a reset of the demo data, once. */
+create or modify microflow Storefront.ACT_PollSession() returns List of Storefront.Notice as $Notices
 folder 'Session'
 begin
+  $Notices = create list of Storefront.Notice;
   $Session = call microflow Storefront.SUB_RefreshSession();
-  return true;
+  $Simulation = call microflow Simulation.SUB_GetSettings();
+  if $Simulation/LastResetAt = empty or $Simulation/LastResetAt <= $Session/SeenResetAt then
+    return $Notices;
+  end if;
+  $Time = call java action Ordering.FormatStoreTime("Moment" = $Simulation/LastResetAt, "Pattern" = 'HH:mm');
+  $Reset = create Storefront.Notice ("Message" = 'Demo data was reset by the system at ' + $Time + '.', "Kind" = 'info');
+  add $Reset to $Notices;
+  if $Session/LostData then
+    $Lost = create Storefront.Notice ("Message" = 'The demo was reset. Your cart and session data were cleared.', "Kind" = 'warn');
+    add $Lost to $Notices;
+  end if;
+  change $Session ("SeenResetAt" = $Simulation/LastResetAt, "LostData" = false) commit;
+  return $Notices;
 end;
 
 grant read * on entity Storefront.GuestSession to Storefront.Guest where [Storefront.GuestSession_User = '[%CurrentUser%]'];

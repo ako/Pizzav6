@@ -159,7 +159,8 @@ begin
 end;
 create or modify nanoflow Storefront.NAV_PollSession() folder 'Session'
 begin
-  call microflow Storefront.ACT_PollSession();
+  $Notices = call microflow Storefront.ACT_PollSession();
+  call nanoflow Storefront.SUB_ShowNotices("Notices" = $Notices);
 end;
 grant execute on nanoflow Storefront.NAV_Home to Storefront.Guest;
 grant execute on nanoflow Storefront.NAV_Menu to Storefront.Guest;

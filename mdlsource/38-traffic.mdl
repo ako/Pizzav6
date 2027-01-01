@@ -1,0 +1,275 @@
+mdl 1;
+
+/** Draws one of the weighted choices, such as SMALL=15,MEDIUM=50. With a list of allowed keys the others are dropped first. Empty text when nothing is left. */
+create or modify java action Simulation.Draw("Choices": String not null, "Allowed": String) returns String as $$
+java.util.Set<String> keys = Allowed == null ? null : new java.util.HashSet<>(java.util.Arrays.asList(Allowed.split(",")));
+java.util.Map<String, Integer> weights = new java.util.LinkedHashMap<>();
+int total = 0;
+for (String choice : Choices.split(",")) {
+    int i = choice.indexOf('=');
+    if (i < 1 || keys != null && !keys.contains(choice.substring(0, i))) continue;
+    int weight = Integer.parseInt(choice.substring(i + 1));
+    weights.put(choice.substring(0, i), weight);
+    total += weight;
+}
+if (total == 0) return "";
+int drawn = new java.security.SecureRandom().nextInt(total);
+for (java.util.Map.Entry<String, Integer> choice : weights.entrySet())
+    if ((drawn -= choice.getValue()) < 0) return choice.getKey();
+return "";
+$$;
+
+/** The codes of all products that can be ordered now. */
+create or modify microflow Simulation.SUB_OrderableCodes() returns String as $Codes
+folder 'Traffic'
+begin
+  declare $All String = '';
+  retrieve $Products from Catalog.Product where Status = 'PUBLISHED' and IsSoldOut = false();
+  loop $Product in $Products
+  begin
+    $IsOrderable = call microflow Catalog.SUB_IsOrderable("Product" = $Product);
+    if $IsOrderable then
+      set $All = $All + $Product/Code + ',';
+    end if;
+  end loop;
+  return $All;
+end;
+
+/** One available option of a group for a size, all equally likely; the codes in Except are not drawn. */
+create or modify microflow Simulation.SUB_DrawOption("GroupName": String, "SizeCode": String, "Except": String) returns String as $Code
+folder 'Traffic'
+begin
+  declare $Choices String = '';
+  retrieve $Options from Catalog.PizzaOption;
+  loop $Option in $Options
+  begin
+    if toString($Option/OptionGroup) = $GroupName and not(contains($Except, $Option/Code)) then
+      $Problem = call microflow Ordering.SUB_OptionProblem("Option" = $Option, "SizeCode" = $SizeCode, "GroupName" = $GroupName);
+      if $Problem = '' then
+        set $Choices = $Choices + $Option/Code + '=1,';
+      end if;
+    end if;
+  end loop;
+  $Code = call java action Simulation.Draw("Choices" = $Choices, "Allowed" = empty);
+  return $Code;
+end;
+
+/** One removable ingredient that is in stock, or nothing for nine out of ten pizzas. */
+create or modify microflow Simulation.SUB_DrawRemoval("Product": Catalog.Product) returns String as $Code
+folder 'Traffic'
+begin
+  declare $Choices String = '';
+  $Removes = call java action Simulation.Draw("Choices" = 'YES=10,NO=90', "Allowed" = empty);
+  if $Removes = 'NO' then
+    return '';
+  end if;
+  retrieve $Recipe from Catalog.RecipeItem where Catalog.RecipeItem_Product = $Product and IsRemovable = true() and Catalog.RecipeItem_Ingredient/Catalog.Ingredient/IsInStock = true();
+  loop $Item in $Recipe
+  begin
+    retrieve $Ingredient from $Item/Catalog.RecipeItem_Ingredient;
+    set $Choices = $Choices + $Ingredient/Code + '=1,';
+  end loop;
+  $Code = call java action Simulation.Draw("Choices" = $Choices, "Allowed" = empty);
+  return $Code;
+end;
+
+/** The crust of a generated pizza: the default for 80 %, else another that fits. */
+create or modify microflow Simulation.SUB_DrawCrust("Product": Catalog.Product, "SizeCode": String) returns String as $Code
+folder 'Traffic'
+begin
+  retrieve $Default from $Product/Catalog.Product_DefaultCrust;
+  $Kind = call java action Simulation.Draw("Choices" = 'DEFAULT=80,OTHER=20', "Allowed" = empty);
+  if $Kind = 'DEFAULT' or not($Product/CrustSelectable) then
+    return $Default/Code;
+  end if;
+  $Other = call microflow Simulation.SUB_DrawOption("GroupName" = 'CRUST', "SizeCode" = $SizeCode, "Except" = $Default/Code);
+  return if $Other = '' then $Default/Code else $Other;
+end;
+
+/** The cheese of a generated pizza: the default for 92 %. */
+create or modify microflow Simulation.SUB_DrawCheese("Product": Catalog.Product, "SizeCode": String) returns String as $Code
+folder 'Traffic'
+begin
+  retrieve $Default from $Product/Catalog.Product_DefaultCheese;
+  $Drawn = call java action Simulation.Draw("Choices" = 'DEFAULT=92,CH-02=5,CH-03=3', "Allowed" = empty);
+  if $Drawn = 'DEFAULT' then
+    return $Default/Code;
+  end if;
+  retrieve $Option from Catalog.PizzaOption where Code = $Drawn first;
+  $Problem = call microflow Ordering.SUB_OptionProblem("Option" = $Option, "SizeCode" = $SizeCode, "GroupName" = 'cheese');
+  return if $Problem = '' then $Drawn else $Default/Code;
+end;
+
+/** Adds one pizza to the cart of a simulated customer (SIM-05 4.2). False when no pizza can be ordered. */
+create or modify microflow Simulation.SUB_AddPizza("Cart": Ordering.Cart, "Orderable": String) returns Boolean as $Added
+folder 'Traffic'
+begin
+  $ProductCode = call java action Simulation.Draw("Choices" = 'PZ-02=18,PZ-01=15,PZ-05=12,PZ-04=10,PZ-03=9,PZ-06=8,PZ-10=6,PZ-08=6,PZ-07=5,PZ-09=5,PZ-11=4,PZ-12=2', "Allowed" = $Orderable);
+  if $ProductCode = '' then
+    return false;
+  end if;
+  retrieve $Product from Catalog.Product where Code = $ProductCode first;
+  declare $SizeCodes String = '';
+  retrieve $Sizes from Catalog.ProductSize where Catalog.ProductSize_Product = $Product;
+  loop $Size in $Sizes
+  begin
+    set $SizeCodes = $SizeCodes + toString($Size/SizeCode) + ',';
+  end loop;
+  $SizeCode = call java action Simulation.Draw("Choices" = 'SMALL=15,MEDIUM=50,LARGE=35', "Allowed" = $SizeCodes);
+  $Crust = call microflow Simulation.SUB_DrawCrust("Product" = $Product, "SizeCode" = $SizeCode);
+  $Cheese = call microflow Simulation.SUB_DrawCheese("Product" = $Product, "SizeCode" = $SizeCode);
+  retrieve $Sauce from $Product/Catalog.Product_DefaultSauce;
+  $ExtraCount = call java action Simulation.Draw("Choices" = '0=60,1=28,2=12', "Allowed" = empty);
+  $FirstExtra = call microflow Simulation.SUB_DrawOption("GroupName" = 'EXTRA', "SizeCode" = $SizeCode, "Except" = '');
+  $SecondExtra = call microflow Simulation.SUB_DrawOption("GroupName" = 'EXTRA', "SizeCode" = $SizeCode, "Except" = $FirstExtra);
+  $Removal = call microflow Simulation.SUB_DrawRemoval("Product" = $Product);
+  $Line = call microflow Ordering.SUB_LineFromCodes("Product" = $Product, "SizeCode" = $SizeCode, "CrustCode" = $Crust, "SauceCode" = $Sauce/Code, "CheeseCode" = $Cheese,
+    "ExtraCodes" = if $ExtraCount = '0' then '' else if $ExtraCount = '1' then $FirstExtra else $FirstExtra + ',' + $SecondExtra, "RemovedCodes" = $Removal, "Quantity" = 1);
+  $Result = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+  return true;
+end;
+
+/** Adds a number of sides, drinks or desserts; what cannot be ordered is never drawn. */
+create or modify microflow Simulation.SUB_AddOthers("Cart": Ordering.Cart, "Orderable": String, "Choices": String, "Number": Integer)
+folder 'Traffic'
+begin
+  declare $Done Integer = 0;
+  while $Done < $Number begin
+    set $Done = $Done + 1;
+    $ProductCode = call java action Simulation.Draw("Choices" = $Choices, "Allowed" = $Orderable);
+    if $ProductCode != '' then
+      retrieve $Product from Catalog.Product where Code = $ProductCode first;
+      $Line = call microflow Ordering.SUB_DefaultLine("Product" = $Product, "Quantity" = 1);
+      $Result = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $Line);
+    end if;
+  end while;
+end;
+
+/** Fills the cart: pizzas, sides, drinks and desserts, and more pizza until a delivery reaches its minimum (SIM-05 4.2 to 4.4). */
+create or modify microflow Simulation.SUB_FillCart("Cart": Ordering.Cart)
+folder 'Traffic'
+begin
+  $Orderable = call microflow Simulation.SUB_OrderableCodes();
+  $Pizzas = call java action Simulation.Draw("Choices" = '1=45,2=35,3=15,4=5', "Allowed" = empty);
+  declare $Number Integer = parseInteger($Pizzas);
+  declare $Done Integer = 0;
+  while $Done < $Number begin
+    set $Done = $Done + 1;
+    $Added = call microflow Simulation.SUB_AddPizza("Cart" = $Cart, "Orderable" = $Orderable);
+  end while;
+  $Sides = call java action Simulation.Draw("Choices" = '0=50,1=35,2=15', "Allowed" = empty);
+  call microflow Simulation.SUB_AddOthers("Cart" = $Cart, "Orderable" = $Orderable, "Choices" = 'SD-01=30,SD-03=25,SD-02=20,SD-04=15,SD-05=10', "Number" = parseInteger($Sides));
+  $HasDrinks = call java action Simulation.Draw("Choices" = 'NO=30,YES=70', "Allowed" = empty);
+  call microflow Simulation.SUB_AddOthers("Cart" = $Cart, "Orderable" = $Orderable, "Choices" = 'DR-01=30,DR-03=25,DR-02=15,DR-04=15,DR-05=15', "Number" = if $HasDrinks = 'NO' then 0 else 1 + floor(random() * ($Number + 1)));
+  $Desserts = call java action Simulation.Draw("Choices" = '0=75,1=20,2=5', "Allowed" = empty);
+  call microflow Simulation.SUB_AddOthers("Cart" = $Cart, "Orderable" = $Orderable, "Choices" = 'DS-01=1,DS-02=1,DS-03=1', "Number" = parseInteger($Desserts));
+  declare $Tries Integer = 0;
+  $Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+  declare $Sum Decimal = $Subtotal;
+  while $Cart/OrderType = Ordering.OrderType.DELIVERY and $Sum < 15 and $Tries < 5 begin
+    set $Tries = $Tries + 1;
+    $TopUp = call microflow Simulation.SUB_AddPizza("Cart" = $Cart, "Orderable" = $Orderable);
+    $NewSubtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+    set $Sum = $NewSubtotal;
+  end while;
+end;
+
+/** One fictional customer, all equally likely. For a delivery only people who live in an active zone. */
+create or modify microflow Simulation.SUB_DrawCustomer("OrderType": String) returns Simulation.SimulatedCustomer as $Customer
+folder 'Traffic'
+begin
+  declare $Choices String = '';
+  retrieve $Zones from Ordering.DeliveryZone where IsActive = true();
+  retrieve $People from Simulation.SimulatedCustomer;
+  loop $Person in $People
+  begin
+    $Zone = find $Zones by Zip = $Person/Zip;
+    if $OrderType = 'PICKUP' or ($Person/InDeliveryZone and $Zone != empty) then
+      set $Choices = $Choices + $Person/Code + '=1,';
+    end if;
+  end loop;
+  $Code = call java action Simulation.Draw("Choices" = $Choices, "Allowed" = empty);
+  retrieve $Customer from Simulation.SimulatedCustomer where Code = $Code first;
+  return $Customer;
+end;
+
+/** The cart of a simulated customer, with contact, address, tip, payment and sometimes a coupon (SIM-05 4.1 and 4.5). Empty when there is nobody to order. */
+create or modify microflow Simulation.SUB_ComposeCart("OrderType": Enumeration(Ordering.OrderType)) returns Ordering.Cart as $Cart
+folder 'Traffic'
+begin
+  declare $IsDelivery Boolean = $OrderType = Ordering.OrderType.DELIVERY;
+  $Person = call microflow Simulation.SUB_DrawCustomer("OrderType" = toString($OrderType));
+  if $Person = empty then
+    return empty;
+  end if;
+  $Tip = call java action Simulation.Draw("Choices" = 'NONE=10,TEN=25,FIFTEEN=45,TWENTY=20', "Allowed" = empty);
+  $Payment = call java action Simulation.Draw("Choices" = 'VISA=35,MASTERCARD=15,APPLE=30,GOOGLE=20', "Allowed" = empty);
+  $Cart = create Ordering.Cart ("OrderType" = $OrderType, "UpdatedAt" = [%CurrentDateTime%], "ContactName" = $Person/FirstName + ' ' + $Person/LastName, "ContactEmail" = $Person/Email, "ContactPhone" = $Person/Phone,
+    "TipOption" = if not($IsDelivery) or $Tip = 'NONE' then Ordering.TipOption.NONE else if $Tip = 'TEN' then Ordering.TipOption.TEN else if $Tip = 'FIFTEEN' then Ordering.TipOption.FIFTEEN else Ordering.TipOption.TWENTY,
+    "PaymentMethod" = if $Payment = 'APPLE' then Ordering.PaymentMethod.APPLE_PAY else if $Payment = 'GOOGLE' then Ordering.PaymentMethod.GOOGLE_PAY else Ordering.PaymentMethod.CARD,
+    "TestCard" = if $Payment = 'VISA' then Ordering.TestCard.VISA_4242 else if $Payment = 'MASTERCARD' then Ordering.TestCard.MASTERCARD_4444 else empty);
+  if $IsDelivery then
+    change $Cart ("AddressLine1" = $Person/Line1, "AddressLine2" = $Person/Line2, "City" = $Person/City, "State" = $Person/State, "Zip" = $Person/Zip, "DeliveryNotes" = $Person/DeliveryNotes);
+  end if;
+  commit $Cart;
+  call microflow Simulation.SUB_FillCart("Cart" = $Cart);
+  $Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+  $Store = call microflow Ordering.SUB_GetStore();
+  $CouponCode = call java action Simulation.Draw("Choices" = 'NONE=87,GITHUB_STUDENT=8,FREE_DISPATCH=5',
+    "Allowed" = if $IsDelivery and $Subtotal < $Store/FreeDeliveryThreshold then 'NONE,GITHUB_STUDENT,FREE_DISPATCH' else 'NONE,GITHUB_STUDENT');
+  retrieve $Coupon from Ordering.Coupon where Code = $CouponCode first;
+  if $Coupon != empty then
+    change $Cart (Ordering.Cart_Coupon = $Coupon) commit;
+  end if;
+  return $Cart;
+end;
+
+/** A simulated customer places an order, with the same checks and prices as a visitor (BR-SIM-30, 31). Returns empty when that was not possible. */
+create or modify microflow Simulation.SUB_Spawn() returns Ordering.Order as $Order
+folder 'Traffic'
+begin
+  $Type = call java action Simulation.Draw("Choices" = 'DELIVERY=70,PICKUP=30', "Allowed" = empty);
+  $Zones = call microflow Simulation.SUB_DrawCustomer("OrderType" = 'DELIVERY');
+  -- Nobody of the pool lives in an active zone: the order is collected.
+  $Cart = call microflow Simulation.SUB_ComposeCart("OrderType" = if $Type = 'DELIVERY' and $Zones != empty then Ordering.OrderType.DELIVERY else Ordering.OrderType.PICKUP);
+  if $Cart = empty then
+    return empty;
+  end if;
+  $Amounts = call microflow Ordering.SUB_CartAmounts("Cart" = $Cart);
+  $Key = call java action Ordering.RandomText("Length" = 20, "Characters" = '0123456789abcdef');
+  $Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = $Amounts/Total, "Source" = Ordering.OrderSource.SIMULATOR, "CheckoutKey" = $Key);
+  $Items = call microflow Ordering.SUB_CountItems("Cart" = $Cart);
+  retrieve $Order from $Result/Ordering.PlaceResult_Order;
+  if $Order = empty then
+    log debug node 'Simulation' 'No order spawned: {1}' with ({1} = $Result/Message);
+  else
+    declare $Where String = if $Order/OrderType = Ordering.OrderType.DELIVERY then $Order/Zip else 'COUNTER';
+    change $Order (Ordering.Order_Cart = empty) commit;
+    call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.ORDER_SPAWNED, "Message" = 'Spawned MX-' + toString($Order/OrderNumber) + ' (' + toString($Order/OrderType) + (if $Where = 'COUNTER' then '' else ', ' + $Where) + ', ' + toString($Items) + (if $Items = 1 then ' item)' else ' items)'));
+    log info node 'Simulation' 'SPAWN MX-{1} {2} {3} items={4}' with ({1} = toString($Order/OrderNumber), {2} = toString($Order/OrderType), {3} = $Where, {4} = toString($Items));
+  end if;
+  delete $Cart;
+  return $Order;
+end;
+
+/** Every second: a new simulated order when it is time and fewer than the maximum are open (BR-SIM-28). */
+create or modify microflow Simulation.ACT_TickTraffic()
+folder 'Clock'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  $Interval = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/SpawnDelaySeconds, "SpeedFactor" = $Settings/SpeedFactor);
+  $Progress = call microflow Simulation.SUB_Progress("Progress" = $Settings/SpawnProgress, "AnchorAt" = $Settings/SpawnAnchorAt, "EffectiveSeconds" = $Interval);
+  if not($Settings/TrafficEnabled) or $Progress < 1 then
+    return;
+  end if;
+  retrieve $Open from Ordering.Order where Source = 'SIMULATOR' and Status != 'DELIVERED' and Status != 'PICKED_UP' and Status != 'CANCELLED';
+  $OpenCount = count $Open;
+  if $OpenCount >= $Settings/TrafficMaxActiveOrders then
+    return;
+  end if;
+  $Order = call microflow Simulation.SUB_Spawn();
+  if $Order != empty then
+    -- The next one comes after the interval, 20 % earlier or later.
+    change $Settings ("SpawnProgress" = 0, "SpawnAnchorAt" = [%CurrentDateTime%], "SpawnDelaySeconds" = round($Settings/TrafficIntervalSeconds * (0.8 + 0.4 * random()))) commit;
+  end if;
+end;

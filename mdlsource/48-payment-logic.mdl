@@ -81,7 +81,11 @@ begin
     call javascript action Storefront.EndJob("Job" = 'poll-payment');
     return;
   end error;
-  if $View/Sheet = 'SUCCESS' then
+  if not($View/IsFound) then
+    -- The order is gone: the demo data was reset.
+    close page;
+    call nanoflow Storefront.NAV_PollSession();
+  elsif $View/Sheet = 'SUCCESS' then
     call microflow Storefront.ACT_PollSession();
     call javascript action Storefront.Wait("Milliseconds" = 700);
     close page;

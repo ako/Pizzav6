@@ -233,6 +233,7 @@ test('US-113 main: retry and cancel from the tracking page', async ({ page }) =>
 // Without an answer of the server nothing is charged and nothing is lost.
 test('Lost connection while executing: a message, and the next try works', async ({ page, context }) => {
   await checkout(page, EXAMPLE_B);
+  await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   await execute(page);
   await expect(page.locator('.toast.error')).toContainText('Could not execute the order. Nothing was charged. Please try again.');

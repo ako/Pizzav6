@@ -1,0 +1,103 @@
+mdl 1;
+
+/** The next 04:00 in the time of the store after a moment, also when the clock is changed that night (A-42). */
+create or modify java action Simulation.NextResetAt("Moment": DateTime not null) returns DateTime as $$
+java.time.ZoneId store = java.time.ZoneId.of("America/Los_Angeles");
+java.time.LocalDate day = java.time.ZonedDateTime.ofInstant(Moment.toInstant(), store).toLocalDate();
+java.time.Instant next = day.atTime(4, 0).atZone(store).toInstant();
+if (!next.isAfter(Moment.toInstant())) next = day.plusDays(1).atTime(4, 0).atZone(store).toInstant();
+return java.util.Date.from(next);
+$$;
+
+/** True while the daily reset runs: the clock that runs it says so to the rest of the app. */
+create or modify java action Simulation.IsResetting() returns Boolean as $$
+return Boolean.getBoolean("simulation.resetting");
+$$;
+
+/** The daily reset. It is one transaction: when it fails, all data stays as it was (BR-SIM-38). */
+create or modify microflow Simulation.ACT_ScheduledReset()
+folder 'Clock'
+begin
+  $Orders = call microflow Simulation.SUB_ResetDemoData("Trigger" = 'scheduled');
+end;
+
+/** Every 5 minutes (a story allows 15): removes simulated orders that ended long ago and old events (SIM-08, section 7). Orders of visitors and open orders stay. Returns what it removed. */
+create or modify microflow Simulation.SUB_Housekeeping() returns String as $Message
+folder 'Housekeeping'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  declare $Before DateTime = addHours([%CurrentDateTime%], -$Settings/RetentionHours);
+  retrieve $Orders from Ordering.Order where Source = 'SIMULATOR' and ((Status = 'CANCELLED' and CancelledAt < $Before) or ((Status = 'DELIVERED' or Status = 'PICKED_UP') and CompletedAt < $Before));
+  retrieve $Events from Simulation.SimulationEvent where OccurredAt < $Before;
+  $OrderCount = count $Orders;
+  $EventCount = count $Events;
+  if $OrderCount = 0 and $EventCount = 0 then
+    return '';
+  end if;
+  delete $Events;
+  delete $Orders;
+  declare $Text String = 'Housekeeping removed ' + toString($OrderCount) + ' simulated orders and ' + toString($EventCount) + ' events older than ' + toString($Settings/RetentionHours) + ' h.';
+  $Event = create Simulation.SimulationEvent ("OccurredAt" = [%CurrentDateTime%], "EventType" = Simulation.EventType.HOUSEKEEPING, "Message" = $Text);
+  commit $Event;
+  return $Text;
+end;
+
+create or modify microflow Simulation.ACT_Housekeeping()
+folder 'Clock'
+begin
+  $Message = call microflow Simulation.SUB_Housekeeping();
+end;
+
+/** Seconds at speed 1 of the step an order is in; 0 when no timer runs. */
+create or modify microflow Simulation.SUB_StageSeconds("Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Decimal as $Seconds
+folder 'Clock'
+begin
+  return if $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED then $Settings/PaymentFailedTimeout
+    else if $Order/Status = Ordering.OrderStatus.QUEUED then $Settings/QueueWait
+    else if $Order/Status = Ordering.OrderStatus.BAKING then $Settings/Bake
+    else if $Order/Status = Ordering.OrderStatus.QA_CHECK then $Settings/Qa
+    else if $Order/Status = Ordering.OrderStatus.READY_FOR_PICKUP then $Settings/PickupArrival
+    else if $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then $Settings/TravelBase + $Settings/TravelPerMile * $Order/DistanceMiles
+    else 0;
+end;
+
+/** Changes the speed: every running timer keeps the progress it made at the old speed, and the new speed counts for the rest (BR-ORD-21, BR-SIM-46). */
+create or modify microflow Simulation.SUB_ChangeSpeed("Settings": Simulation.SimulationSettings, "NewFactor": Integer)
+folder 'Clock'
+begin
+  if $Settings/SpeedFactor = $NewFactor then
+    return;
+  end if;
+  declare $Now DateTime = [%CurrentDateTime%];
+  retrieve $Orders from Ordering.Order where Status != 'DELIVERED' and Status != 'PICKED_UP' and Status != 'CANCELLED';
+  loop $Order in $Orders
+  begin
+    $Stage = call microflow Simulation.SUB_StageSeconds("Order" = $Order, "Settings" = $Settings);
+    if $Stage > 0 then
+      $Effective = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Stage, "SpeedFactor" = $Settings/SpeedFactor);
+      $Done = call microflow Simulation.SUB_Progress("Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "EffectiveSeconds" = $Effective);
+      change $Order ("TimerProgress" = $Done, "TimerAnchorAt" = $Now);
+    end if;
+  end loop;
+  commit $Orders;
+  retrieve $Couriers from Ordering.Courier where Status != 'AVAILABLE' and Status != 'OFF_DUTY';
+  loop $Courier in $Couriers
+  begin
+    retrieve $Ride from $Courier/Ordering.Courier_CurrentOrder;
+    $RideSeconds = call microflow Simulation.SUB_RideSeconds("Courier" = $Courier, "Order" = $Ride, "Settings" = $Settings);
+    $RideDone = call microflow Simulation.SUB_Progress("Progress" = $Courier/TimerProgress, "AnchorAt" = $Courier/TimerAnchorAt, "EffectiveSeconds" = $RideSeconds);
+    change $Courier ("TimerProgress" = $RideDone, "TimerAnchorAt" = $Now);
+  end loop;
+  commit $Couriers;
+  $SpawnSeconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/SpawnDelaySeconds, "SpeedFactor" = $Settings/SpeedFactor);
+  $SpawnDone = call microflow Simulation.SUB_Progress("Progress" = $Settings/SpawnProgress, "AnchorAt" = $Settings/SpawnAnchorAt, "EffectiveSeconds" = $SpawnSeconds);
+  declare $OldFactor Integer = $Settings/SpeedFactor;
+  change $Settings ("SpeedFactor" = $NewFactor, "SpawnProgress" = $SpawnDone, "SpawnAnchorAt" = $Now) commit;
+  -- A payment has a start and no timer: its start moves, so that the same part of the answer time is over.
+  retrieve $Attempts from Ordering.PaymentAttempt where Status = 'PROCESSING';
+  loop $Attempt in $Attempts
+  begin
+    change $Attempt ("StartedAt" = addMilliseconds($Now, -round(millisecondsBetween($Attempt/StartedAt, $Now) * $OldFactor div $NewFactor)));
+  end loop;
+  commit $Attempts;
+end;

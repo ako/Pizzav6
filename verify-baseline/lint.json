@@ -324,6 +324,12 @@
     },
     {
       "rule": "CONV001",
+      "document": "Storefront.GuestSession",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'GuestSession.LostData' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
       "document": "Storefront.MenuView",
       "documentType": "Entity",
       "message": "Boolean attribute 'MenuView.OnlySpicy' should start with Is, Has, Can, Should, Was, or Will"
@@ -1152,9 +1158,27 @@
     },
     {
       "rule": "CONV009",
+      "document": "Simulation.SUB_AddPizza",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_AddPizza' has 16 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Simulation.SUB_AdvanceCourier",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_AdvanceCourier' has 17 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Simulation.SUB_ComposeCart",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_ComposeCart' has 16 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Simulation.SUB_Spawn",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_Spawn' has 16 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1167,6 +1191,12 @@
       "document": "Storefront.ACT_Deploy",
       "documentType": "Microflow",
       "message": "Microflow 'ACT_Deploy' has 29 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "Microflow 'ACT_ExecuteOrder' has 18 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1226,7 +1256,7 @@
       "rule": "CONV009",
       "document": "Storefront.SUB_RefreshSession",
       "documentType": "Microflow",
-      "message": "Microflow 'SUB_RefreshSession' has 16 activities (convention max: 15). Split into sub-microflows."
+      "message": "Microflow 'SUB_RefreshSession' has 19 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1293,6 +1323,24 @@
       "document": "Simulation.ACT_TickPickups",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_TickPickups' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickTraffic",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickTraffic' contains 'AggregateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickTraffic",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickTraffic' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickTraffic",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickTraffic' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1544,6 +1592,18 @@
       "rule": "CONV010",
       "document": "Storefront.ACT_ExecuteOrder",
       "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'JavaActionCallAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -1635,6 +1695,48 @@
       "document": "Storefront.ACT_Import",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Import' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'CreateListAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_PollSession",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_PollSession' contains 'JavaActionCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1761,6 +1863,12 @@
       "document": "Storefront.ACT_RestoreLine",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_RestoreLine' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_RetryPayment",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_RetryPayment' contains 'JavaActionCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -2063,6 +2171,20 @@
     },
     {
       "rule": "CONV012",
+      "document": "Simulation.ACT_TickTraffic",
+      "documentId": "edfa188b-6723-4c2a-92b2-6bee29210c4b",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.ACT_TickTraffic' is captioned with its whole condition ($OpenCount \u003e= $Settings/TrafficMaxActiveOrders). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.ACT_TickTraffic",
+      "documentId": "edfa188b-6723-4c2a-92b2-6bee29210c4b",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.ACT_TickTraffic' is captioned with its whole condition (not($Settings/TrafficEnabled) or $Progress \u003c 1). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Simulation.SUB_AdvanceCourier",
       "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
       "documentType": "microflow",
@@ -2133,6 +2255,27 @@
     },
     {
       "rule": "CONV012",
+      "document": "Simulation.SUB_DrawCrust",
+      "documentId": "9d7d72c1-1e5f-497e-890c-ed38cd691820",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_DrawCrust' is captioned with its whole condition ($Kind = 'DEFAULT' or not($Product/CrustSelectable)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_DrawCustomer",
+      "documentId": "c9dd82d9-5851-4ef9-8a08-3e9e973e0d41",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_DrawCustomer' is captioned with its whole condition ($OrderType = 'PICKUP' or ($Person/InDeliveryZone and $Zone != empty)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_DrawOption",
+      "documentId": "95ddb007-980a-48ad-a0c9-32ef753cb8c6",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_DrawOption' is captioned with its whole condition (toString($Option/OptionGroup) = $GroupName and not(contains($Except, $Option/Code))). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Simulation.SUB_EtaSeconds",
       "documentId": "d53136d0-856b-453d-8ed9-33897ad7c5b9",
       "documentType": "microflow",
@@ -2151,6 +2294,13 @@
       "documentId": "bbe06503-2ede-41ff-b269-5305dcb070de",
       "documentType": "microflow",
       "message": "Exclusive split in 'Simulation.SUB_HandOver' is captioned with its whole condition ($Courier/Status != Ordering.CourierStatus.AT_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_Housekeeping",
+      "documentId": "7f9fa68a-2768-4ff9-bf7e-9db38d727293",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_Housekeeping' is captioned with its whole condition ($OrderCount = 0 and $EventCount = 0). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2249,6 +2399,13 @@
       "documentId": "7d21b4ba-84f9-46ab-af79-9e0b04a65902",
       "documentType": "microflow",
       "message": "Exclusive split in 'Storefront.ACT_Import' is captioned with its whole condition (not($IsOrderable) or $Quantity \u003c 1). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.ACT_PollSession",
+      "documentId": "f6626a37-ef23-41fe-baa7-4814c0f5a2fb",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.ACT_PollSession' is captioned with its whole condition ($Simulation/LastResetAt = empty or $Simulation/LastResetAt \u003c= $Session/SeenResetAt). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2413,6 +2570,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshSession",
+      "documentId": "0faedc02-7e6e-4420-98d0-9fd30f71e713",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshSession' is captioned with its whole condition ($Simulation/LastResetAt \u003e $Session/SeenResetAt and ($Session/CartCount \u003e 0 or $Session/TrackToken != empty)). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_RefreshSheet",
       "documentId": "e6e674e6-113a-44a7-8ff7-300635d6d01f",
       "documentType": "microflow",
@@ -2497,10 +2661,122 @@
     },
     {
       "rule": "CONV013",
+      "document": "Simulation.SUB_AddPizza",
+      "documentId": "3c7de8e8-25f9-4ce6-b132-6499277dbf94",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_AddPizza' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_AddPizza",
+      "documentId": "3c7de8e8-25f9-4ce6-b132-6499277dbf94",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_AddPizza' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_AddPizza",
+      "documentId": "3c7de8e8-25f9-4ce6-b132-6499277dbf94",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_AddPizza' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
       "document": "Simulation.SUB_AdvancePayment",
       "documentId": "dfd66b36-e292-4f8a-971e-793e5882f1d6",
       "documentType": "microflow",
       "message": "Java action call in 'Simulation.SUB_AdvancePayment' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_ComposeCart",
+      "documentId": "5a4438f7-965f-440e-9873-96e88edcfb89",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_ComposeCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_ComposeCart",
+      "documentId": "5a4438f7-965f-440e-9873-96e88edcfb89",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_ComposeCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_ComposeCart",
+      "documentId": "5a4438f7-965f-440e-9873-96e88edcfb89",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_ComposeCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawCheese",
+      "documentId": "0862816a-a5cb-4dba-b08f-7e324061e139",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawCheese' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawCrust",
+      "documentId": "9d7d72c1-1e5f-497e-890c-ed38cd691820",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawCrust' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawCustomer",
+      "documentId": "c9dd82d9-5851-4ef9-8a08-3e9e973e0d41",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawCustomer' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawOption",
+      "documentId": "95ddb007-980a-48ad-a0c9-32ef753cb8c6",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawOption' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawRemoval",
+      "documentId": "f278db11-6ed0-4d33-89cb-630853701ce8",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawRemoval' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_DrawRemoval",
+      "documentId": "f278db11-6ed0-4d33-89cb-630853701ce8",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_DrawRemoval' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_FillCart",
+      "documentId": "2a075761-113b-4842-a73d-d9330adf5de5",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_FillCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_FillCart",
+      "documentId": "2a075761-113b-4842-a73d-d9330adf5de5",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_FillCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_FillCart",
+      "documentId": "2a075761-113b-4842-a73d-d9330adf5de5",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_FillCart' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_FillCart",
+      "documentId": "2a075761-113b-4842-a73d-d9330adf5de5",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_FillCart' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -2515,6 +2791,41 @@
       "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
       "documentType": "microflow",
       "message": "Java action call in 'Simulation.SUB_ResetDemoData' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_Spawn",
+      "documentId": "d2d14ca1-06de-4449-bfd8-a4158197b288",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_Spawn' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Simulation.SUB_Spawn",
+      "documentId": "d2d14ca1-06de-4449-bfd8-a4158197b288",
+      "documentType": "microflow",
+      "message": "Java action call in 'Simulation.SUB_Spawn' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentId": "a11de899-7a02-453f-bc7c-35779a1bb515",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.ACT_ExecuteOrder' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.ACT_PollSession",
+      "documentId": "f6626a37-ef23-41fe-baa7-4814c0f5a2fb",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.ACT_PollSession' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.ACT_RetryPayment",
+      "documentId": "3fa87977-bb45-40d8-9cfd-b25fabec2712",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.ACT_RetryPayment' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -2648,6 +2959,13 @@
       "documentId": "037db303-20d2-4c2a-83c5-f7af92aeb794",
       "documentType": "microflow",
       "message": "Microflow 'Simulation.SUB_GetSettings' creates $NewSettings and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Simulation.SUB_Housekeeping",
+      "documentId": "7f9fa68a-2768-4ff9-bf7e-9db38d727293",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_Housekeeping' creates $Event and commits it in the very next activity: one Create object activity with Commit set does both."
     },
     {
       "rule": "CONV021",
@@ -3113,7 +3431,7 @@
       "rule": "DESIGN001",
       "document": "Storefront.GuestSession",
       "documentType": "Entity",
-      "message": "Entity 'GuestSession' has 13 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'GuestSession' has 14 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -3329,6 +3647,20 @@
     },
     {
       "rule": "MPR017",
+      "document": "Simulation.SimulatedCustomer",
+      "documentId": "a16ca499-50c6-450a-b21d-d823a8ae6481",
+      "documentType": "entity",
+      "message": "Attribute 'Simulation.SimulatedCustomer.InDeliveryZone' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
+      "document": "Simulation.SimulationSettings",
+      "documentId": "ff9ad41e-b37c-4c66-b588-66126d0aebd8",
+      "documentType": "entity",
+      "message": "Attribute 'Simulation.SimulationSettings.TrafficEnabled' is tested by a decision but can only ever be true, so the branch it guards is unreachable."
+    },
+    {
+      "rule": "MPR017",
       "document": "Storefront.CheckoutForm",
       "documentId": "6586f45c-05dc-4bbc-b791-98d3ef98ee3c",
       "documentType": "entity",
@@ -3363,6 +3695,12 @@
       "document": "Catalog.Product",
       "documentType": "entity",
       "message": "'Catalog.Product.IsOrderable' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Catalog.Product",
+      "documentType": "entity",
+      "message": "'Catalog.Product.IsSoldOut' is filtered on by an XPath constraint (retrieve action in Simulation.SUB_OrderableCodes) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -3423,6 +3761,12 @@
       "document": "Ordering.DeliveryZone",
       "documentType": "entity",
       "message": "'Ordering.DeliveryZone.IsActive' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_CheckDetails) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.Order",
+      "documentType": "entity",
+      "message": "'Ordering.Order.CancelledAt' is filtered on by an XPath constraint (retrieve action in Simulation.SUB_Housekeeping) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -3489,6 +3833,13 @@
       "document": "Ordering.PaymentAttempt",
       "documentType": "entity",
       "message": "'Ordering.PaymentAttempt.Status' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_Refund) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "PERF002",
+      "document": "Simulation.SUB_AddOthers",
+      "documentId": "275c1866-12d3-4219-863a-86b456bc9463",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_AddOthers' retrieves Catalog.Product from the database inside the loop over a while loop: one query per item."
     },
     {
       "rule": "PERF002",
@@ -3793,9 +4144,27 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Simulation.Draw",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'Draw.Allowed' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Simulation.Draw",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'Draw.Choices' has no description."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Simulation.EventType",
       "documentType": "Enumeration",
       "message": "Enumeration 'EventType' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Simulation.NextResetAt",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'NextResetAt.Moment' has no description."
     },
     {
       "rule": "QUAL002",
@@ -4036,6 +4405,12 @@
       "document": "Storefront.SUB_RefreshCheckout",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshCheckout' has 28 activities (max: 25). Consider splitting into smaller microflows."
+    },
+    {
+      "rule": "QUAL004",
+      "document": "Simulation.NextResetAt",
+      "documentType": "Java action",
+      "message": "Java action 'NextResetAt' is not called from anywhere in the model."
     },
     {
       "rule": "SEC001",

@@ -1,6 +1,7 @@
 // One delivery from the payment to the door, which takes a few minutes: every state next to the prototype, and what moves in between.
 const { test, expect, SPEED } = require('./app');
 const { track, status } = require('./orders');
+const { serverLog } = require('./server');
 const { statePictures } = require('./tracking');
 
 const seconds = text => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
@@ -57,6 +58,9 @@ test('US-122 US-124 US-125 US-126 US-127 US-130 US-137 US-247 main: a delivery p
   await expect(page.getByRole('status')).toContainText(/DEPLOYED \/\/ Delivered at \d\d:\d\d\. Enjoy your build!/);
   await expect(page.locator('.pipe-step.done')).toHaveCount(5);
   await expect(page.locator('.eta-row')).toHaveCount(0);
+  const number = (await page.locator('.trk-head').textContent()).match(/MX-\d+/)[0];
+  expect(serverLog(`ORDER ${number} `)).toEqual(['NEW -> PAYMENT_PENDING by guest', 'PAYMENT_PENDING -> QUEUED by sim/payment-gateway', 'QUEUED -> BAKING by sim/kitchen-auto', 'BAKING -> QA_CHECK by sim/kitchen-auto',
+    'QA_CHECK -> READY_FOR_DISPATCH by sim/kitchen-auto', 'READY_FOR_DISPATCH -> OUT_FOR_DELIVERY by sim/dispatch', 'OUT_FOR_DELIVERY -> DELIVERED by sim/courier'].map(step => `ORDER ${number} ${step}`));
   await expect(rollback).toHaveCount(0);
   await pictures.take('DELIVERED');
   await pictures.compare();

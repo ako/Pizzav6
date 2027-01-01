@@ -242,6 +242,10 @@ end;
 create or modify microflow Storefront.ACT_RetryPayment("View": Storefront.OrderView) returns String as $Message
 folder 'Orders'
 begin
+  $IsResetting = call java action Simulation.IsResetting();
+  if $IsResetting then
+    return 'Demo data is being reset. Try again in a few seconds.';
+  end if;
   $Order = call microflow Storefront.SUB_AccessibleOrder("OrderNumber" = $View/OrderNumber);
   if $Order = empty then
     return 'This order no longer exists.';

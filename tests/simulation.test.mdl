@@ -1,0 +1,229 @@
+mdl 1;
+
+/**
+ * @test SIM-05 a draw follows its weights and never gives what is not allowed
+ * @expect $One = 'B'
+ * @expect $None = ''
+ * @expect $Hits > 250 and $Hits < 450
+ */
+$One = call java action Simulation.Draw("Choices" = 'A=70,B=30', "Allowed" = 'B,C');
+$None = call java action Simulation.Draw("Choices" = 'A=70,B=30', "Allowed" = 'X');
+declare $Hits Integer = 0;
+declare $Done Integer = 0;
+while $Done < 1000 begin
+  set $Done = $Done + 1;
+  $Drawn = call java action Simulation.Draw("Choices" = 'SMALL=15,MEDIUM=50,LARGE=35', "Allowed" = empty);
+  if $Drawn = 'LARGE' then
+    set $Hits = $Hits + 1;
+  end if;
+end while;
+/
+
+/**
+ * @test US-265 100 simulated orders: valid builds, prices that add up, active zones, a delivery of at least $15.00
+ * @expect $Count = 100
+ * @expect $Wrong = 0
+ * @expect $DeliveryCount >= 55 and $DeliveryCount <= 85
+ * @expect $BadLineCount = 0
+ * @expect $BadModifierCount = 0
+ * @expect $EventCount = 100
+ * @expect $LeftCount = 0
+ */
+$Next = call microflow Ordering.SUB_NextOrderNumber();
+declare $Highest Integer = $Next - 1;
+retrieve $EarlierEvents from Simulation.SimulationEvent;
+delete $EarlierEvents;
+declare $Done Integer = 0;
+declare $Wrong Integer = 0;
+while $Done < 100 begin
+  set $Done = $Done + 1;
+  $Spawned = call microflow Simulation.SUB_Spawn();
+  declare $Ok Boolean = $Spawned != empty and $Spawned/Status = Ordering.OrderStatus.PAYMENT_PENDING and $Spawned/Source = Ordering.OrderSource.SIMULATOR
+    and $Spawned/Total = $Spawned/Subtotal - $Spawned/DiscountAmount + $Spawned/DeliveryFee + $Spawned/TaxAmount + $Spawned/TipAmount
+    and $Spawned/TaxAmount = round(($Spawned/Subtotal - $Spawned/DiscountAmount) * 0.08625, 2)
+    and ($Spawned/OrderType = Ordering.OrderType.PICKUP or ($Spawned/Subtotal >= 15 and $Spawned/DistanceMiles > 0));
+  retrieve $SpawnedLines from Ordering.OrderLine where Ordering.OrderLine_Order = $Spawned;
+  $LineSum = sum $SpawnedLines by LineTotal;
+  retrieve $Person from Simulation.SimulatedCustomer where Email = $Spawned/ContactEmail and Phone = $Spawned/ContactPhone first;
+  if not($Ok) or $LineSum != $Spawned/Subtotal or $Person = empty or ($Spawned/OrderType = Ordering.OrderType.DELIVERY and $Person/Line1 != $Spawned/AddressLine1) then
+    set $Wrong = $Wrong + 1;
+  end if;
+end while;
+retrieve $Orders from Ordering.Order where OrderNumber > $Highest;
+$Count = count $Orders;
+$Deliveries = filter $Orders by OrderType = Ordering.OrderType.DELIVERY;
+$DeliveryCount = count $Deliveries;
+retrieve $BadLines from Ordering.OrderLine where ProductCode = 'DS-01' and Ordering.OrderLine_Order/Ordering.Order/OrderNumber > $Highest;
+$BadLineCount = count $BadLines;
+retrieve $BadModifiers from Ordering.OrderLineModifier where ItemKey = 'jalapeno' and ModifierType = 'ADD' and Ordering.OrderLineModifier_OrderLine/Ordering.OrderLine/Ordering.OrderLine_Order/Ordering.Order/OrderNumber > $Highest;
+$BadModifierCount = count $BadModifiers;
+retrieve $Events from Simulation.SimulationEvent where EventType = 'ORDER_SPAWNED';
+$EventCount = count $Events;
+retrieve $LeftCarts from Ordering.CartLine;
+$LeftCount = count $LeftCarts;
+/
+
+/**
+ * @test BR-SIM-28 at 8 open simulated orders there is no new one; when one finishes there is, and the next comes after 96 to 144 seconds
+ * @expect $AtCap = empty
+ * @expect $Spawned/OrderNumber = $Highest + 1
+ * @expect $Early = empty
+ * @expect $After/SpawnDelaySeconds >= 96 and $After/SpawnDelaySeconds <= 144
+ */
+$Next = call microflow Ordering.SUB_NextOrderNumber();
+declare $Highest Integer = $Next - 1;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpawnProgress" = 0, "SpawnAnchorAt" = addHours([%CurrentDateTime%], -1)) commit;
+call microflow Simulation.ACT_TickTraffic();
+retrieve $AtCap from Ordering.Order where OrderNumber = $Highest + 1 first;
+retrieve $One from Ordering.Order where Source = 'SIMULATOR' and Status = 'QUEUED' first;
+change $One ("Status" = Ordering.OrderStatus.CANCELLED) commit;
+call microflow Simulation.ACT_TickTraffic();
+retrieve $Spawned from Ordering.Order where OrderNumber = $Highest + 1 first;
+retrieve $Two from Ordering.Order where Source = 'SIMULATOR' and Status = 'QUEUED' first;
+change $Two ("Status" = Ordering.OrderStatus.CANCELLED) commit;
+call microflow Simulation.ACT_TickTraffic();
+retrieve $Early from Ordering.Order where OrderNumber = $Highest + 2 first;
+retrieve $After from Simulation.SimulationSettings first;
+/
+
+/**
+ * @test US-265 at speed 10 the interval of 120 seconds is 12 seconds
+ * @expect $Seconds = 12
+ */
+$Seconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 120, "SpeedFactor" = 10);
+/
+
+/**
+ * @test US-270 a reset restores the seed, twice the same, and numbers go on after the highest seed order
+ * @expect $OrderCount = 46
+ * @expect $Again = 46
+ * @expect $SoldOutCount = 1
+ * @expect $CourierCount = 5
+ * @expect $Gone = empty
+ * @expect $Next = 1047
+ * @expect $Settings/LastResetBy = 'SYSTEM (scheduled)'
+ * @expect $EventCount = 1
+ * @expect $Event/Message = 'Demo data reset by SYSTEM (scheduled). 46 orders removed. Seed restored.'
+ */
+$Extra = create Ordering.Order ("OrderNumber" = 99501, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.DELIVERED);
+commit $Extra;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+change $Root ("IsSoldOut" = true) commit;
+call microflow Simulation.ACT_ScheduledReset();
+retrieve $Orders from Ordering.Order;
+$OrderCount = count $Orders;
+call microflow Simulation.ACT_ScheduledReset();
+retrieve $SecondOrders from Ordering.Order;
+$Again = count $SecondOrders;
+retrieve $SoldOut from Catalog.Product where IsSoldOut = true();
+$SoldOutCount = count $SoldOut;
+retrieve $Couriers from Ordering.Courier;
+$CourierCount = count $Couriers;
+retrieve $Gone from Ordering.Order where OrderNumber = 99501 first;
+$Next = call microflow Ordering.SUB_NextOrderNumber();
+retrieve $Settings from Simulation.SimulationSettings first;
+retrieve $Events from Simulation.SimulationEvent;
+$EventCount = count $Events;
+$Event = head $Events;
+/
+
+/**
+ * @test A-42 the daily reset is at 04:00 of the store, also in the nights when the clock changes
+ * @expect $Winter = '2027-01-15 12:00'
+ * @expect $SameTime = '2027-01-16 12:00'
+ * @expect $SpringForward = '2027-03-14 11:00'
+ * @expect $FallBack = '2027-11-07 12:00'
+ */
+$A = call java action Simulation.NextResetAt("Moment" = parseDateTimeUTC('2027-01-15 11:59', 'yyyy-MM-dd HH:mm'));
+$B = call java action Simulation.NextResetAt("Moment" = parseDateTimeUTC('2027-01-15 12:00', 'yyyy-MM-dd HH:mm'));
+$C = call java action Simulation.NextResetAt("Moment" = parseDateTimeUTC('2027-03-13 20:00', 'yyyy-MM-dd HH:mm'));
+$D = call java action Simulation.NextResetAt("Moment" = parseDateTimeUTC('2027-11-06 20:00', 'yyyy-MM-dd HH:mm'));
+declare $Winter String = formatDateTimeUTC($A, 'yyyy-MM-dd HH:mm');
+declare $SameTime String = formatDateTimeUTC($B, 'yyyy-MM-dd HH:mm');
+declare $SpringForward String = formatDateTimeUTC($C, 'yyyy-MM-dd HH:mm');
+declare $FallBack String = formatDateTimeUTC($D, 'yyyy-MM-dd HH:mm');
+/
+
+/**
+ * @test US-273 housekeeping removes only simulated orders that ended more than 24 hours ago, with everything that belongs to them
+ * @expect $First = 'Housekeeping removed 1 simulated orders and 1 events older than 24 h.'
+ * @expect $Old = empty
+ * @expect $OldLine = empty
+ * @expect $Young != empty
+ * @expect $Guest != empty
+ * @expect $Open != empty
+ * @expect $Second = ''
+ * @expect $EventCount = 1
+ */
+$Clean = call microflow Simulation.SUB_Housekeeping();
+retrieve $AllEvents from Simulation.SimulationEvent;
+delete $AllEvents;
+$A = create Ordering.Order ("OrderNumber" = 99601, "Source" = Ordering.OrderSource.SIMULATOR, "Status" = Ordering.OrderStatus.DELIVERED, "CompletedAt" = addHours([%CurrentDateTime%], -25));
+$B = create Ordering.Order ("OrderNumber" = 99602, "Source" = Ordering.OrderSource.SIMULATOR, "Status" = Ordering.OrderStatus.PICKED_UP, "CompletedAt" = addHours([%CurrentDateTime%], -23));
+$C = create Ordering.Order ("OrderNumber" = 99603, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.CANCELLED, "CancelledAt" = addHours([%CurrentDateTime%], -250));
+$D = create Ordering.Order ("OrderNumber" = 99604, "Source" = Ordering.OrderSource.SIMULATOR, "Status" = Ordering.OrderStatus.QUEUED, "PlacedAt" = addHours([%CurrentDateTime%], -250));
+commit $A;
+commit $B;
+commit $C;
+commit $D;
+$Line = create Ordering.OrderLine ("ProductCode" = 'OLD-1', Ordering.OrderLine_Order = $A);
+commit $Line;
+$OldEvent = create Simulation.SimulationEvent ("OccurredAt" = addHours([%CurrentDateTime%], -25), "Message" = 'old');
+commit $OldEvent;
+$First = call microflow Simulation.SUB_Housekeeping();
+$Second = call microflow Simulation.SUB_Housekeeping();
+retrieve $Old from Ordering.Order where OrderNumber = 99601 first;
+retrieve $OldLine from Ordering.OrderLine where ProductCode = 'OLD-1' first;
+retrieve $Young from Ordering.Order where OrderNumber = 99602 first;
+retrieve $Guest from Ordering.Order where OrderNumber = 99603 first;
+retrieve $Open from Ordering.Order where OrderNumber = 99604 first;
+retrieve $Events from Simulation.SimulationEvent where EventType = 'HOUSEKEEPING';
+$EventCount = count $Events;
+/
+
+/**
+ * @test BR-SIM-46 a timer keeps its progress at another speed: 30 of 90 seconds stays one third
+ * @expect round($Order/TimerProgress * 100) = 33
+ * @expect round($Courier/TimerProgress * 100) = 50
+ * @expect $Settings/SpeedFactor = 2
+ * @expect $Left >= 28 and $Left <= 30
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1) commit;
+$New = create Ordering.Order ("OrderNumber" = 99701, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.BAKING, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -30));
+commit $New;
+retrieve $Rider from Ordering.Courier where Code = 'CU-05' first;
+change $Rider ("Status" = Ordering.CourierStatus.TO_STORE, "TimerProgress" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -15), Ordering.Courier_CurrentOrder = $New) commit;
+call microflow Simulation.SUB_ChangeSpeed("Settings" = $Settings, "NewFactor" = 2);
+retrieve $Order from Ordering.Order where OrderNumber = 99701 first;
+retrieve $Courier from Ordering.Courier where Code = 'CU-05' first;
+$Left = call microflow Simulation.SUB_Remaining("Seconds" = 90, "Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "SpeedFactor" = 2);
+/
+
+/**
+ * @test US-270 a reset empties every cart, and the tracking link of an order that was removed shows nothing
+ * @expect $LineCount = 0
+ * @expect $View/IsFound = false
+ */
+$Cart = create Ordering.Cart ("ItemCount" = 1);
+commit $Cart;
+$CartLine = create Ordering.CartLine ("Quantity" = 1, Ordering.CartLine_Cart = $Cart);
+commit $CartLine;
+$Mine = create Ordering.Order ("OrderNumber" = 99502, "TrackingToken" = 'abcdefghijklmnopqrstuvwxyz012345', "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.QUEUED);
+commit $Mine;
+call microflow Simulation.ACT_ScheduledReset();
+retrieve $Lines from Ordering.CartLine;
+$LineCount = count $Lines;
+$View = call microflow Storefront.DS_OrderByToken("Token" = 'abcdefghijklmnopqrstuvwxyz012345');
+/
+
+/**
+ * @test US-270 a start without ResetOnStartup leaves the data of a filled database alone
+ * @expect $Kept != empty
+ */
+$Mine = create Ordering.Order ("OrderNumber" = 99503, "Source" = Ordering.OrderSource.GUEST, "Status" = Ordering.OrderStatus.DELIVERED);
+commit $Mine;
+$Ok = call microflow Simulation.ASU_Start();
+retrieve $Kept from Ordering.Order where OrderNumber = 99503 first;
+/
