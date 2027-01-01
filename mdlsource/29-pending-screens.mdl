@@ -1,16 +1,4 @@
 mdl 1;
-CREATE OR MODIFY PAGE Storefront.Checkout (
-  Title: 'Checkout — Git Pizza MxDev',
-  Layout: Storefront.App,
-  Url: 'checkout',
-  Class: 'scr-06'
-) {
-  CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Checkout', RenderMode: H1, Class: 't-display')
-  }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'checkout'))
-};
-GRANT VIEW ON PAGE Storefront.Checkout TO Storefront.Guest;
 CREATE OR MODIFY PAGE Storefront.OrderLookup (
   Title: 'Track an order — Git Pizza MxDev',
   Layout: Storefront.App,
@@ -47,3 +35,19 @@ CREATE OR MODIFY PAGE Storefront.NotFound (
   }
 };
 GRANT VIEW ON PAGE Storefront.NotFound TO Storefront.Guest;
+CREATE OR MODIFY PAGE Storefront.PaymentSheet FOLDER 'Checkout' (
+  Params: ($Execution: Storefront.Execution),
+  Title: 'Payment',
+  Layout: Storefront.Popup
+) {
+  CONTAINER div1 (Class: 'scrim') {
+  }
+  DATAVIEW dvPay (DataSource: $Execution, Class: 'dc') {
+    CONTAINER div4 (Class: 'modal sheet') {
+      CONTAINER div3 (Class: 'modal-body') {
+        DYNAMICTEXT txt2 (Content: '{1}', ContentParams: ({1} = OrderNumber))
+      }
+    }
+  }
+};
+GRANT VIEW ON PAGE Storefront.PaymentSheet TO Storefront.Guest;

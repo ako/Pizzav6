@@ -1,0 +1,309 @@
+mdl 1;
+
+/** Random text of the given characters, from a secure source. */
+create or modify java action Ordering.RandomText("Length": Integer not null, "Characters": String not null) returns String as $$
+java.security.SecureRandom random = new java.security.SecureRandom();
+StringBuilder text = new StringBuilder();
+for (int i = 0; i < Length; i++) text.append(Characters.charAt(random.nextInt(Characters.length())));
+return text.toString();
+$$;
+
+/** Holds the row of an order until the end of the transaction and reads it again: a visitor and the simulator cannot both change it. Empty when the order is gone. */
+create or modify java action Ordering.LockOrder("OrderNumber": Integer not null) returns Ordering.Order as $$
+IContext ctx = getContext();
+Core.createOqlStatement("UPDATE Ordering.\"Order\" SET RemakeCount = RemakeCount WHERE OrderNumber = $no").setVariable("no", OrderNumber).execute(ctx);
+java.util.List<com.mendix.systemwideinterfaces.core.IMendixObject> found = Core.createXPathQuery("//Ordering.Order[OrderNumber=$no]").setVariable("no", OrderNumber).execute(ctx);
+return found.isEmpty() ? null : found.get(0);
+$$;
+
+/** A US phone number as (415) 555-0117; text that is no such number stays as it is (BR-DATA-06). */
+create or modify microflow Ordering.SUB_FormatPhone("Text": String) returns String as $Phone
+folder 'Checkout'
+begin
+  declare $Input String = if $Text = empty then '' else trim($Text);
+  declare $Digits String = replaceAll($Input, '[^0-9]', '');
+  declare $Local String = if length($Digits) = 11 and startsWith($Digits, '1') then substring($Digits, 1) else $Digits;
+  return if length($Local) = 10 and isMatch($Input, '[+]?[0-9 ()-]+') then '(' + substring($Local, 0, 3) + ') ' + substring($Local, 3, 3) + '-' + substring($Local, 6, 4) else $Input;
+end;
+
+/** Adds a message to the list of errors. */
+create or modify microflow Ordering.SUB_CountError("Errors": Ordering.DetailErrors, "Message": String)
+folder 'Checkout'
+begin
+  if $Message != empty and $Message != '' then
+    change $Errors ("AllMessages" = (if $Errors/ErrorCount = 0 then '' else $Errors/AllMessages + ' · ') + $Message, "ErrorCount" = $Errors/ErrorCount + 1);
+  end if;
+end;
+
+/** Checks the details of a checkout (BR-CHK-04 to 10, BR-DATA-06 to 08). */
+create or modify microflow Ordering.SUB_CheckDetails("Cart": Ordering.Cart) returns Ordering.DetailErrors as $Errors
+folder 'Checkout'
+begin
+  $Errors = create Ordering.DetailErrors ("Line1" = '', "City" = '', "State" = '', "Zip" = '', "Zone" = '', "AllMessages" = '',
+    "ContactName" = if $Cart/ContactName = empty or trim($Cart/ContactName) = '' then 'CONTACT_NAME is required' else if length(trim($Cart/ContactName)) < 2 then 'CONTACT_NAME must be at least 2 characters' else '',
+    "ContactEmail" = if $Cart/ContactEmail = empty or trim($Cart/ContactEmail) = '' then 'CONTACT_EMAIL is required' else if not(isMatch(trim($Cart/ContactEmail), '[^ @]+@[^ @]+[.][^ @.]{2,}')) then 'CONTACT_EMAIL is not a valid email address' else '',
+    "ContactPhone" = if $Cart/ContactPhone = empty or trim($Cart/ContactPhone) = '' then 'CONTACT_PHONE is required' else if not(isMatch($Cart/ContactPhone, '[(][0-9]{3}[)] [0-9]{3}-[0-9]{4}')) then 'CONTACT_PHONE must be a 10-digit US phone number' else '',
+    "Payment" = if $Cart/PaymentMethod = empty then 'Choose a payment method.' else if $Cart/PaymentMethod = Ordering.PaymentMethod.CARD and $Cart/TestCard = empty then 'Choose a test card.' else '');
+  if $Cart/OrderType = Ordering.OrderType.DELIVERY then
+    change $Errors (
+      "Line1" = if $Cart/AddressLine1 = empty or trim($Cart/AddressLine1) = '' then 'ADDRESS_LINE_1 is required' else '',
+      "City" = if $Cart/City = empty or trim($Cart/City) = '' then 'CITY is required' else '',
+      "State" = if $Cart/State = empty or trim($Cart/State) = '' then 'STATE is required' else if not(isMatch($Cart/State, '[A-Z]{2}')) then 'STATE must be a 2-letter state code, e.g. CA' else '',
+      "Zip" = if $Cart/Zip = empty or trim($Cart/Zip) = '' then 'ZIP_CODE is required' else if not(isMatch($Cart/Zip, '[0-9]{5}')) then 'ZIP_CODE must be 5 digits' else '');
+    if $Errors/Zip = '' then
+      retrieve $Zone from Ordering.DeliveryZone where Zip = $Cart/Zip and IsActive = true() first;
+      if $Zone = empty then
+        change $Errors ("Zone" = 'ZIP ' + $Cart/Zip + ' is outside our delivery zone.');
+      end if;
+    end if;
+  end if;
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/Line1);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/City);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/State);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/Zip);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/Zone);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/ContactName);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/ContactEmail);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/ContactPhone);
+  call microflow Ordering.SUB_CountError("Errors" = $Errors, "Message" = $Errors/Payment);
+  return $Errors;
+end;
+
+/** Which status may follow which (order lifecycle, section 4; BR-ORD-01). Empty as the first status is a new order. */
+create or modify microflow Ordering.SUB_IsTransition("FromStatus": Enumeration(Ordering.OrderStatus), "ToStatus": Enumeration(Ordering.OrderStatus)) returns Boolean as $Allowed
+folder 'Status'
+begin
+  return if $FromStatus = empty then $ToStatus = Ordering.OrderStatus.PAYMENT_PENDING
+    else if $FromStatus = Ordering.OrderStatus.PAYMENT_PENDING then $ToStatus = Ordering.OrderStatus.QUEUED or $ToStatus = Ordering.OrderStatus.PAYMENT_FAILED or $ToStatus = Ordering.OrderStatus.CANCELLED
+    else if $FromStatus = Ordering.OrderStatus.PAYMENT_FAILED then $ToStatus = Ordering.OrderStatus.PAYMENT_PENDING or $ToStatus = Ordering.OrderStatus.CANCELLED
+    else if $FromStatus = Ordering.OrderStatus.QUEUED then $ToStatus = Ordering.OrderStatus.BAKING or $ToStatus = Ordering.OrderStatus.CANCELLED
+    else if $FromStatus = Ordering.OrderStatus.BAKING then $ToStatus = Ordering.OrderStatus.QA_CHECK
+    else if $FromStatus = Ordering.OrderStatus.QA_CHECK then $ToStatus = Ordering.OrderStatus.READY_FOR_DISPATCH or $ToStatus = Ordering.OrderStatus.READY_FOR_PICKUP
+    else if $FromStatus = Ordering.OrderStatus.READY_FOR_DISPATCH then $ToStatus = Ordering.OrderStatus.OUT_FOR_DELIVERY
+    else if $FromStatus = Ordering.OrderStatus.READY_FOR_PICKUP then $ToStatus = Ordering.OrderStatus.PICKED_UP
+    else if $FromStatus = Ordering.OrderStatus.OUT_FOR_DELIVERY then $ToStatus = Ordering.OrderStatus.DELIVERED
+    else false;
+end;
+
+/** Writes one line of the order log. */
+create or modify microflow Ordering.SUB_Log("Order": Ordering.Order, "Level": Enumeration(Ordering.LogLevel), "Tag": String, "Message": String)
+folder 'Status'
+begin
+  retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+  $Entry = create Ordering.OrderLogEntry ("LoggedAt" = [%CurrentDateTime%], "Level" = $Level, "Tag" = $Tag, "Message" = $Message, "Seq" = if $Last = empty then 1 else $Last/Seq + 1, Ordering.OrderLogEntry_Order = $Order);
+  commit $Entry;
+end;
+
+/** Moves an order to another status, restarts its timer and records the change (BR-ORD-02, LITE-CFG-04). Returns false and changes nothing when the step is not allowed. */
+create or modify microflow Ordering.SUB_ChangeStatus("Order": Ordering.Order, "ToStatus": Enumeration(Ordering.OrderStatus), "ActorType": Enumeration(Ordering.ActorType), "ActorName": String, "Reason": String) returns Boolean as $Done
+folder 'Status'
+begin
+  $Allowed = call microflow Ordering.SUB_IsTransition("FromStatus" = $Order/Status, "ToStatus" = $ToStatus);
+  if not($Allowed) then
+    return false;
+  end if;
+  declare $Now DateTime = [%CurrentDateTime%];
+  retrieve $Last from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+  $Change = create Ordering.OrderStatusChange ("FromStatus" = $Order/Status, "ToStatus" = $ToStatus, "ChangedAt" = $Now, "ActorType" = $ActorType, "ActorName" = $ActorName, "Reason" = $Reason,
+    "Seq" = if $Last = empty then 1 else $Last/Seq + 1, Ordering.OrderStatusChange_Order = $Order);
+  log info node 'Simulation' 'ORDER MX-{1} {2} -> {3} by {4}' with ({1} = toString($Order/OrderNumber), {2} = if $Order/Status = empty then 'NEW' else toString($Order/Status), {3} = toString($ToStatus), {4} = $ActorName);
+  change $Order ("Status" = $ToStatus, "StatusChangedAt" = $Now, "TimerProgress" = 0, "TimerAnchorAt" = $Now,
+    "QueuedAt" = if $ToStatus = Ordering.OrderStatus.QUEUED then $Now else $Order/QueuedAt,
+    "BakingStartedAt" = if $ToStatus = Ordering.OrderStatus.BAKING then $Now else $Order/BakingStartedAt,
+    "QaStartedAt" = if $ToStatus = Ordering.OrderStatus.QA_CHECK then $Now else $Order/QaStartedAt,
+    "ReadyAt" = if $ToStatus = Ordering.OrderStatus.READY_FOR_DISPATCH or $ToStatus = Ordering.OrderStatus.READY_FOR_PICKUP then $Now else $Order/ReadyAt,
+    "DispatchedAt" = if $ToStatus = Ordering.OrderStatus.OUT_FOR_DELIVERY then $Now else $Order/DispatchedAt,
+    "CompletedAt" = if $ToStatus = Ordering.OrderStatus.DELIVERED or $ToStatus = Ordering.OrderStatus.PICKED_UP then $Now else $Order/CompletedAt,
+    "CancelledAt" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $Now else $Order/CancelledAt,
+    "CancelledBy" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $ActorType else $Order/CancelledBy,
+    "CancelReason" = if $ToStatus = Ordering.OrderStatus.CANCELLED then $Reason else $Order/CancelReason);
+  commit $Change;
+  commit $Order;
+  return true;
+end;
+
+/** Starts the next payment attempt for the full total (BR-ORD-05, BR-PRICE-12). */
+create or modify microflow Ordering.SUB_StartAttempt("Order": Ordering.Order, "Method": Enumeration(Ordering.PaymentMethod), "TestCard": Enumeration(Ordering.TestCard)) returns Ordering.PaymentAttempt as $Attempt
+folder 'Payment'
+begin
+  retrieve $Last from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order sort by AttemptNumber desc first;
+  $Attempt = create Ordering.PaymentAttempt ("AttemptNumber" = if $Last = empty then 1 else $Last/AttemptNumber + 1, "Method" = $Method, "TestCard" = if $Method = Ordering.PaymentMethod.CARD then $TestCard else empty,
+    "Amount" = $Order/Total, "Status" = Ordering.AttemptStatus.PROCESSING, "StartedAt" = [%CurrentDateTime%], Ordering.PaymentAttempt_Order = $Order);
+  commit $Attempt;
+  return $Attempt;
+end;
+
+/** One option of an order line; a crust, sauce or cheese costs nothing when it is the default. */
+create or modify microflow Ordering.SUB_SnapshotOption("OrderLine": Ordering.OrderLine, "Option": Catalog.PizzaOption, "DefaultOption": Catalog.PizzaOption, "ModifierType": Enumeration(Ordering.ModifierType), "Price": Decimal, "SortOrder": Integer)
+folder 'Checkout'
+begin
+  $Modifier = create Ordering.OrderLineModifier ("ModifierType" = $ModifierType, "ItemKey" = $Option/OptionKey, "Name" = $Option/Name, "Price" = $Price,
+    "IsDefault" = $DefaultOption != empty and $DefaultOption/Code = $Option/Code, "SortOrder" = $SortOrder, Ordering.OrderLineModifier_OrderLine = $OrderLine);
+  commit $Modifier;
+end;
+
+/** Copies a cart line with its prices, allergens and build to the order (BR-PRICE-12, BR-DATA-03). */
+create or modify microflow Ordering.SUB_SnapshotLine("Order": Ordering.Order, "Line": Ordering.CartLine, "SortOrder": Integer)
+folder 'Checkout'
+begin
+  retrieve $Product from $Line/Ordering.CartLine_Product;
+  retrieve $Size from $Line/Ordering.CartLine_ProductSize;
+  $UnitPrice = call microflow Ordering.SUB_LineUnitPrice("Line" = $Line);
+  $Diet = call microflow Ordering.SUB_LineDiet("Line" = $Line);
+  $OrderLine = create Ordering.OrderLine ("ProductCode" = $Product/Code, "ProductName" = $Product/Name, "RealWorldName" = $Product/RealWorldName, "ModuleKey" = $Product/ModuleKey, "Kind" = $Product/Kind,
+    "SizeCode" = $Size/SizeCode, "SizeLabel" = getCaption($Size/SizeCode), "Quantity" = $Line/Quantity, "UnitPrice" = $UnitPrice, "LineTotal" = $UnitPrice * $Line/Quantity,
+    "Allergens" = $Diet/Allergens, "IsVegetarian" = $Diet/IsVegetarian, "IsVegan" = $Diet/IsVegan, "SortOrder" = $SortOrder, Ordering.OrderLine_Order = $Order);
+  commit $OrderLine;
+  if $Product/Kind != Catalog.ProductKind.PIZZA then
+    return;
+  end if;
+  retrieve $Crust from $Line/Ordering.CartLine_Crust;
+  retrieve $Sauce from $Line/Ordering.CartLine_Sauce;
+  retrieve $Cheese from $Line/Ordering.CartLine_Cheese;
+  retrieve $DefaultCrust from $Product/Catalog.Product_DefaultCrust;
+  retrieve $DefaultSauce from $Product/Catalog.Product_DefaultSauce;
+  retrieve $DefaultCheese from $Product/Catalog.Product_DefaultCheese;
+  $CrustPrice = call microflow Ordering.SUB_Surcharge("Option" = $Crust, "DefaultOption" = $DefaultCrust);
+  $SaucePrice = call microflow Ordering.SUB_Surcharge("Option" = $Sauce, "DefaultOption" = $DefaultSauce);
+  $CheesePrice = call microflow Ordering.SUB_Surcharge("Option" = $Cheese, "DefaultOption" = $DefaultCheese);
+  call microflow Ordering.SUB_SnapshotOption("OrderLine" = $OrderLine, "Option" = $Crust, "DefaultOption" = $DefaultCrust, "ModifierType" = Ordering.ModifierType.CRUST, "Price" = $CrustPrice, "SortOrder" = 1);
+  call microflow Ordering.SUB_SnapshotOption("OrderLine" = $OrderLine, "Option" = $Sauce, "DefaultOption" = $DefaultSauce, "ModifierType" = Ordering.ModifierType.SAUCE, "Price" = $SaucePrice, "SortOrder" = 2);
+  call microflow Ordering.SUB_SnapshotOption("OrderLine" = $OrderLine, "Option" = $Cheese, "DefaultOption" = $DefaultCheese, "ModifierType" = Ordering.ModifierType.CHEESE, "Price" = $CheesePrice, "SortOrder" = 3);
+  declare $Number Integer = 3;
+  retrieve $Extras from $Line/Ordering.CartLine_Extras;
+  $SortedExtras = sort $Extras by SortOrder asc;
+  loop $Extra in $SortedExtras
+  begin
+    set $Number = $Number + 1;
+    $ExtraPrice = call microflow Ordering.SUB_ExtraPrice("Option" = $Extra, "SizeCode" = $Size/SizeCode);
+    call microflow Ordering.SUB_SnapshotOption("OrderLine" = $OrderLine, "Option" = $Extra, "DefaultOption" = empty, "ModifierType" = Ordering.ModifierType.ADD, "Price" = $ExtraPrice, "SortOrder" = $Number);
+  end loop;
+  retrieve $Removed from $Line/Ordering.CartLine_Removed;
+  $SortedRemoved = sort $Removed by SortOrder asc;
+  $LeftOutList = create list of Ordering.OrderLineModifier;
+  loop $Ingredient in $SortedRemoved
+  begin
+    set $Number = $Number + 1;
+    $LeftOut = create Ordering.OrderLineModifier ("ModifierType" = Ordering.ModifierType.REMOVE, "ItemKey" = $Ingredient/Code, "Name" = $Ingredient/Name, "Price" = 0, "SortOrder" = $Number, Ordering.OrderLineModifier_OrderLine = $OrderLine);
+    add $LeftOut to $LeftOutList;
+  end loop;
+  commit $LeftOutList;
+end;
+
+/** The next free order number; other new orders wait until this one is stored. */
+create or modify microflow Ordering.SUB_NextOrderNumber() returns Integer as $Number
+folder 'Checkout'
+begin
+  $Store = call microflow Ordering.SUB_GetStore();
+  change $Store ("LastOrderAt" = [%CurrentDateTime%]) commit;
+  retrieve $Last from Ordering.Order sort by OrderNumber desc first;
+  return if $Last = empty then 1001 else $Last/OrderNumber + 1;
+end;
+
+/** Creates the order with its snapshots, first payment attempt and log: transition T-01. The cart stays as it is (BR-ORD-07). */
+create or modify microflow Ordering.SUB_CreateOrder("Cart": Ordering.Cart, "Amounts": Ordering.Amounts, "Source": Enumeration(Ordering.OrderSource), "CheckoutKey": String) returns Ordering.Order as $Order
+folder 'Checkout'
+begin
+  declare $IsDelivery Boolean = $Cart/OrderType = Ordering.OrderType.DELIVERY;
+  $Number = call microflow Ordering.SUB_NextOrderNumber();
+  $Hash = call java action Ordering.RandomText("Length" = 7, "Characters" = '0123456789abcdef');
+  $Token = call java action Ordering.RandomText("Length" = 32, "Characters" = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_');
+  $Store = call microflow Ordering.SUB_GetStore();
+  $Coupon = call microflow Ordering.SUB_AppliedCoupon("Cart" = $Cart, "Subtotal" = $Amounts/Subtotal);
+  $Order = create Ordering.Order ("OrderNumber" = $Number, "CommitHash" = $Hash, "TrackingToken" = $Token, "CheckoutKey" = $CheckoutKey, "Source" = $Source, "OrderType" = $Cart/OrderType, "PaymentStatus" = Ordering.PaymentStatus.UNPAID,
+    "ContactName" = trim($Cart/ContactName), "ContactEmail" = trim($Cart/ContactEmail), "ContactPhone" = $Cart/ContactPhone, "PlacedAt" = [%CurrentDateTime%],
+    "Subtotal" = $Amounts/Subtotal, "DiscountAmount" = $Amounts/Discount, "DeliveryFee" = $Amounts/DeliveryFee, "DeliveryFeeWaivedBy" = $Amounts/FeeWaiver, "TaxRatePercent" = $Store/TaxRatePercent,
+    "TaxAmount" = $Amounts/Tax, "TipOption" = if $IsDelivery then $Cart/TipOption else Ordering.TipOption.NONE, "TipAmount" = $Amounts/Tip, "Total" = $Amounts/Total, Ordering.Order_Cart = $Cart);
+  if $Coupon != empty then
+    change $Order ("CouponCode" = $Coupon/Code);
+  end if;
+  if $IsDelivery then
+    retrieve $Zone from Ordering.DeliveryZone where Zip = $Cart/Zip first;
+    change $Order ("AddressLine1" = trim($Cart/AddressLine1), "AddressLine2" = $Cart/AddressLine2, "City" = trim($Cart/City), "State" = $Cart/State, "Zip" = $Cart/Zip, "DeliveryNotes" = $Cart/DeliveryNotes, "DistanceMiles" = $Zone/DistanceMiles);
+  end if;
+  commit $Order;
+  declare $LineNumber Integer = 0;
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart sort by SortOrder asc;
+  loop $Line in $Lines
+  begin
+    set $LineNumber = $LineNumber + 1;
+    call microflow Ordering.SUB_SnapshotLine("Order" = $Order, "Line" = $Line, "SortOrder" = $LineNumber);
+  end loop;
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING,
+    "ActorType" = if $Source = Ordering.OrderSource.GUEST then Ordering.ActorType.GUEST else Ordering.ActorType.SIMULATOR, "ActorName" = if $Source = Ordering.OrderSource.GUEST then 'guest' else 'sim/traffic', "Reason" = empty);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'INIT', "Message" = 'Order MX-' + toString($Number) + ' staged. Commit #' + $Hash + ' signed.');
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'PAYMENT', "Message" = 'Handshake with payment gateway (simulated)…');
+  $Attempt = call microflow Ordering.SUB_StartAttempt("Order" = $Order, "Method" = $Cart/PaymentMethod, "TestCard" = $Cart/TestCard);
+  return $Order;
+end;
+
+/** The names of the products in the cart that cannot be ordered any more, separated by commas. */
+create or modify microflow Ordering.SUB_UnavailableNames("Cart": Ordering.Cart) returns String as $Names
+folder 'Checkout'
+begin
+  declare $List String = '';
+  retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart sort by SortOrder asc;
+  loop $Line in $Lines
+  begin
+    $Reason = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
+    if $Reason != '' then
+      retrieve $Product from $Line/Ordering.CartLine_Product;
+      set $List = $List + (if $List = '' then '' else ', ') + $Product/Name;
+    end if;
+  end loop;
+  return $List;
+end;
+
+/** All amounts of a cart as it would be ordered now. */
+create or modify microflow Ordering.SUB_CartAmounts("Cart": Ordering.Cart) returns Ordering.Amounts as $Amounts
+folder 'Checkout'
+begin
+  $Subtotal = call microflow Ordering.SUB_Subtotal("Cart" = $Cart);
+  $Coupon = call microflow Ordering.SUB_AppliedCoupon("Cart" = $Cart, "Subtotal" = $Subtotal);
+  $Amounts = call microflow Ordering.SUB_CalculateAmounts("Subtotal" = $Subtotal, "AppliedCoupon" = $Coupon, "OrderType" = $Cart/OrderType, "TipOption" = $Cart/TipOption);
+  return $Amounts;
+end;
+
+/**
+ * Places the order of a cart when every check of BR-ORD-03 passes and the total is the one that was shown (BR-CHK-16).
+ * Asking again from the same checkout screen while its order is being paid returns that order (BR-CHK-18).
+ */
+create or modify microflow Ordering.SUB_PlaceOrder("Cart": Ordering.Cart, "ShownTotal": Decimal, "Source": Enumeration(Ordering.OrderSource), "CheckoutKey": String) returns Ordering.PlaceResult as $Result
+folder 'Checkout'
+begin
+  call microflow Ordering.SUB_LockCart("Cart" = $Cart);
+  $Result = create Ordering.PlaceResult ("Outcome" = 'PLACED', "Message" = '');
+  retrieve $Earlier from Ordering.Order where Ordering.Order_Cart = $Cart and CheckoutKey = $CheckoutKey and Status = 'PAYMENT_PENDING' first;
+  if $Earlier != empty then
+    change $Result (Ordering.PlaceResult_Order = $Earlier);
+    return $Result;
+  end if;
+  $Unavailable = call microflow Ordering.SUB_UnavailableNames("Cart" = $Cart);
+  if $Unavailable != '' then
+    change $Result ("Outcome" = 'UNAVAILABLE', "Message" = 'Some modules became unavailable: ' + $Unavailable + '. Review your manifest.');
+    return $Result;
+  end if;
+  $Problem = call microflow Ordering.SUB_CheckoutProblem("Cart" = $Cart);
+  if $Problem != '' then
+    change $Result ("Outcome" = 'BLOCKED', "Message" = $Problem);
+    return $Result;
+  end if;
+  $Errors = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+  if $Errors/ErrorCount > 0 then
+    change $Result ("Outcome" = 'INVALID', "Message" = $Errors/AllMessages);
+    return $Result;
+  end if;
+  $Amounts = call microflow Ordering.SUB_CartAmounts("Cart" = $Cart);
+  $MeetsMinimum = call microflow Ordering.SUB_MeetsMinimum("Subtotal" = $Amounts/Subtotal, "OrderType" = $Cart/OrderType);
+  if not($MeetsMinimum) then
+    change $Result ("Outcome" = 'BLOCKED', "Message" = 'The subtotal is below the delivery minimum.');
+    return $Result;
+  end if;
+  if $Amounts/Total != $ShownTotal then
+    change $Result ("Outcome" = 'CHANGED', "Message" = 'Prices changed since you opened checkout. Review the new total and execute again.');
+    return $Result;
+  end if;
+  $Order = call microflow Ordering.SUB_CreateOrder("Cart" = $Cart, "Amounts" = $Amounts, "Source" = $Source, "CheckoutKey" = $CheckoutKey);
+  change $Result (Ordering.PlaceResult_Order = $Order);
+  return $Result;
+end;

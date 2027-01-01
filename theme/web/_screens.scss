@@ -210,3 +210,29 @@
   table.ref th { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; background: var(--surface-container); }
   .tw { overflow-x: auto; }
 }
+:where(.scr-06) {
+  .co { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; margin-top: 28px; align-items: start; }
+  .co-right { position: sticky; top: calc(var(--header-h) + var(--banner-h) + 16px); display: grid; gap: 16px; }
+  .fgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .s6 { grid-column: span 6; } .s4 { grid-column: span 4; } .s3 { grid-column: span 3; } .s2 { grid-column: span 2; } .s1 { grid-column: span 1; }
+  .method { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .method .opt { align-items: center; text-align: center; min-height: 96px; }
+  .method .opt .ms { font-size: 32px; }
+  .addr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .pay-list { display: grid; gap: 8px; }
+  .pay-list .opt { flex-direction: row; align-items: center; gap: 12px; }
+  .pay-list .opt .ms { color: var(--primary-light); }
+  .tips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tips .opt { align-items: center; text-align: center; }
+  .sum-line { display: flex; gap: 10px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border-subtle); }
+  .sum-line .q { color: var(--success-text); font-weight: 700; flex-shrink: 0; }
+  .phone-exec { display: none; }
+  @media (max-width: 1023px) { .co { grid-template-columns: 1fr; } .co-right { position: static; } }
+  @media (max-width: 767px) {
+    .fgrid .s4, .fgrid .s3 { grid-column: span 6; } .fgrid .s1 { grid-column: span 2; } .fgrid .s2 { grid-column: span 4; }
+    .tips { grid-template-columns: repeat(2, 1fr); }
+    .phone-exec { display: flex; position: fixed; left: 0; right: 0; bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom)); z-index: 95; gap: 12px; align-items: center; padding: 10px 16px; background: var(--surface-container); border-top: 1px solid var(--border-strong); box-shadow: var(--shadow-top); }
+    .phone-exec .btn { flex: 1; }
+    .page { padding-bottom: 120px; }
+  }
+}

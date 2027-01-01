@@ -11,12 +11,12 @@ import { Big } from "big.js";
 // END EXTRA CODE
 
 /**
- * Is this screen open now? NavKey as in MarkCurrentPage.
+ * Is this screen open now? NavKey is the first part of its address. The address changes at once; the mark of MarkCurrentPage comes only when the page has loaded.
  * @param {string} navKey
  * @returns {Promise.<boolean>}
  */
 export async function IsCurrentPage(navKey) {
 	// BEGIN USER CODE
-	return window.gitPizzaNav === navKey;
+	return new RegExp(`/(p|#)/${navKey}(/|$)`).test(location.pathname + location.hash);
 	// END USER CODE
 }

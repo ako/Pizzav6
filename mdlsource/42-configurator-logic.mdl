@@ -487,9 +487,9 @@ await new Promise(r => setTimeout(r, 50));
 return location.href !== from;
 $$;
 
-/** Is this screen open now? NavKey as in MarkCurrentPage. */
+/** Is this screen open now? NavKey is the first part of its address. The address changes at once; the mark of MarkCurrentPage comes only when the page has loaded. */
 create or modify javascript action Storefront.IsCurrentPage("NavKey": String not null) returns Boolean platform Web as $$
-return window.gitPizzaNav === navKey;
+return new RegExp(`/(p|#)/${navKey}(/|$)`).test(location.pathname + location.hash);
 $$;
 
 /** One change on the configurator; quick clicks wait for each other. */

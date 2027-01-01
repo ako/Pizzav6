@@ -1,0 +1,37 @@
+mdl 1;
+
+/** Seconds a step takes at the current speed: rounded up and at least 1 (order lifecycle 7.2). */
+create or modify microflow Simulation.SUB_EffectiveSeconds("Seconds": Decimal, "SpeedFactor": Integer) returns Integer as $Effective
+folder 'Clock'
+begin
+  declare $Scaled Integer = ceil($Seconds div $SpeedFactor);
+  return if $Scaled < 1 then 1 else $Scaled;
+end;
+
+/** Seconds from payment until an order without a wait is packed: queue, bake and quality check (order lifecycle 7.3). */
+create or modify microflow Simulation.SUB_KitchenSeconds("Settings": Simulation.SimulationSettings) returns Integer as $Seconds
+folder 'Clock'
+begin
+  $QueueWait = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/QueueWait, "SpeedFactor" = $Settings/SpeedFactor);
+  $Bake = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Bake, "SpeedFactor" = $Settings/SpeedFactor);
+  $Qa = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Qa, "SpeedFactor" = $Settings/SpeedFactor);
+  return $QueueWait + $Bake + $Qa;
+end;
+
+/** Seconds a courier drives for a distance, one way. */
+create or modify microflow Simulation.SUB_TripSeconds("Settings": Simulation.SimulationSettings, "DistanceMiles": Decimal) returns Integer as $Seconds
+folder 'Clock'
+begin
+  $Trip = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/TravelBase + $Settings/TravelPerMile * $DistanceMiles, "SpeedFactor" = $Settings/SpeedFactor);
+  return $Trip;
+end;
+
+/** Seconds from packed to delivered when no courier is assigned yet. */
+create or modify microflow Simulation.SUB_DeliverySeconds("Settings": Simulation.SimulationSettings, "DistanceMiles": Decimal) returns Integer as $Seconds
+folder 'Clock'
+begin
+  $ToStore = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/CourierToStore, "SpeedFactor" = $Settings/SpeedFactor);
+  $Handover = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Handover, "SpeedFactor" = $Settings/SpeedFactor);
+  $Trip = call microflow Simulation.SUB_TripSeconds("Settings" = $Settings, "DistanceMiles" = $DistanceMiles);
+  return $ToStore + $Handover + $Trip;
+end;

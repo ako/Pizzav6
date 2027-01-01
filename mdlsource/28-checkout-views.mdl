@@ -1,0 +1,48 @@
+mdl 1;
+
+/** The checkout screen. Made once per visit and kept up to date by SUB_RefreshCheckout. */
+create or modify non-persistent entity Storefront.CheckoutForm (
+  /** Identifies this screen: executing twice here gives one order. */
+  "CheckoutKey": String(32),
+  "IsEmpty": Boolean default false,
+  "IsDelivery": Boolean default true,
+  "MethodName": String(10),
+  "ShowErrors": Boolean default false,
+  /** True while the order is being placed; set by the browser. */
+  "IsBusy": Boolean default false,
+  "Line1": String(80), "Line2": String(80), "City": String(40), "State": String(2), "Zip": String(5), "Notes": String(140),
+  "ContactName": String(80), "ContactEmail": String(254), "ContactPhone": String(20),
+  "ErrLine1": String(100), "ErrCity": String(100), "ErrState": String(100), "ErrZip": String(100), "ErrName": String(100), "ErrEmail": String(100), "ErrPhone": String(100), "ErrPayment": String(100),
+  /** How many details are wrong; more than one also gives a summary (BR-ERR-05). */
+  "ErrorCount": Integer default 0,
+  "AllMessages": String(1000),
+  /** OK, OUTSIDE or empty while the ZIP code is not complete. */
+  "ZoneState": String(10),
+  "ZoneText": String(200),
+  "ServedZips": String(200),
+  "PinHtml": String(600),
+  "EtaText": String(60),
+  "ReadyText": String(200),
+  "Payment": String(20), "TestCard": String(20), "Tip": String(10),
+  "Tip0": String(20), "Tip10": String(20), "Tip15": String(20), "Tip20": String(20),
+  "FeeText": String(20), "ThresholdText": String(20), "MinimumText": String(20),
+  "MissingForMinimum": String(20),
+  "CouponLine": String(300), "IsCouponApplied": Boolean default false,
+  "Subtotal": String(20), "DiscountLabel": String(60), "Discount": String(20), "DeliveryFee": String(20), "IsFeeWaived": Boolean default false, "TaxLabel": String(40), "Tax": String(20),
+  "TipLabel": String(40), "TipAmount": String(20), "Total": String(20), "TotalAmount": Decimal default 0,
+  "HasUnavailable": Boolean default false,
+  /** Why the order cannot be placed now, or empty. */
+  "Problem": String(300),
+  "StoreName": String(60), "StoreAddress": String(120), "StorePhone": String(20)
+);
+create or modify association Storefront.CheckoutForm_CartSheet from Storefront.CheckoutForm to Storefront.CartSheet type Reference;
+/** What the browser gets back after Execute: the order to pay, or a message. */
+create or modify non-persistent entity Storefront.Execution (
+  "OrderNumber": String(10),
+  "TrackingToken": String(32),
+  "Message": String(400),
+  "Kind": String(5),
+  "LinkText": String(40)
+);
+grant read *, write ("IsBusy") on entity Storefront.CheckoutForm to Storefront.Guest;
+grant read * on entity Storefront.Execution to Storefront.Guest;

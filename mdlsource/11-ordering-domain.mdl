@@ -53,12 +53,23 @@ create or modify persistent entity Ordering.Oven (
   "Status": Enumeration(Ordering.OvenStatus)
 );
 
-/** One cart per guest session; the owner is the anonymous user of the session. */
+/** One cart per guest session; the owner is the anonymous user of the session. It also keeps what was entered at checkout (BR-CHK-21). */
 create or modify persistent entity Ordering.Cart (
   "ItemCount": Integer default 0,
   "OrderType": Enumeration(Ordering.OrderType) default DELIVERY,
   "TipOption": Enumeration(Ordering.TipOption) default FIFTEEN,
-  "UpdatedAt": DateTime
+  "UpdatedAt": DateTime,
+  "PaymentMethod": Enumeration(Ordering.PaymentMethod) default CARD,
+  "TestCard": Enumeration(Ordering.TestCard) default VISA_4242,
+  "ContactName": String(80),
+  "ContactEmail": String(254),
+  "ContactPhone": String(20),
+  "AddressLine1": String(80),
+  "AddressLine2": String(80),
+  "City": String(40) default 'San Francisco',
+  "State": String(2) default 'CA',
+  "Zip": String(5),
+  "DeliveryNotes": String(140)
 );
 
 create or modify persistent entity Ordering.CartLine (
@@ -117,7 +128,9 @@ create or modify persistent entity Ordering.Order (
   "RemakeCount": Integer default 0,
   "IsPriority": Boolean default false,
   "CancelReason": String(200),
-  "CancelledBy": Enumeration(Ordering.ActorType)
+  "CancelledBy": Enumeration(Ordering.ActorType),
+  /** The open checkout screen this order came from: executing twice there gives one order (BR-CHK-18). */
+  "CheckoutKey": String(32)
 )
 index ("TrackingToken")
 index ("Status", "Source")
@@ -227,6 +240,29 @@ create or modify non-persistent entity Ordering.AddResult (
   "Quantity": Integer default 0
 );
 
+/** What is wrong with the details entered at checkout; an empty text means correct. */
+create or modify non-persistent entity Ordering.DetailErrors (
+  "Line1": String(100),
+  "City": String(100),
+  "State": String(100),
+  "Zip": String(100),
+  "Zone": String(100),
+  "ContactName": String(100),
+  "ContactEmail": String(100),
+  "ContactPhone": String(100),
+  "Payment": String(100),
+  "ErrorCount": Integer default 0,
+  /** All messages in the order of the form. */
+  "AllMessages": String(1000)
+);
+
+/** Outcome of placing an order: PLACED, UNAVAILABLE, INVALID, BLOCKED or CHANGED. */
+create or modify non-persistent entity Ordering.PlaceResult (
+  "Outcome": String(20),
+  "Message": String(400)
+);
+
+create or modify association Ordering.PlaceResult_Order from Ordering.PlaceResult to Ordering.Order type Reference;
 create or modify association Ordering.Cart_User from Ordering.Cart to System.User type Reference on delete cascade;
 create or modify association Ordering.Cart_Coupon from Ordering.Cart to Ordering.Coupon type Reference;
 create or modify association Ordering.CartLine_Cart from Ordering.CartLine to Ordering.Cart type Reference on delete cascade;

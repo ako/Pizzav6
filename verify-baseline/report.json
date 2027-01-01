@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "overallScore": 24.5,
+  "overallScore": 21.2,
   "categories": [
     {
       "name": "Security",
-      "score": 20
+      "score": 17
     },
     {
       "name": "Quality",
@@ -24,11 +24,11 @@
     },
     {
       "name": "Design",
-      "score": 49
+      "score": 25
     },
     {
       "name": "Other",
-      "score": 13
+      "score": 9
     }
   ],
   "accepted": 0

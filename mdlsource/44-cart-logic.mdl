@@ -35,6 +35,8 @@ create or modify non-persistent entity Storefront.SheetLine (
   "ImageFile": String(100),
   "ImageAlt": String(140),
   "Summary": String(unlimited),
+  /** The same as the checkout shows it, with dots between the parts. */
+  "ShortSummary": String(unlimited),
   "AllergenText": String(600),
   "UnitPrice": String(20),
   "LineTotal": String(20),
@@ -95,7 +97,7 @@ begin
     $Diet = call microflow Ordering.SUB_LineDiet("Line" = $Line);
     $Unavailable = call microflow Ordering.SUB_LineUnavailable("Line" = $Line);
     change $Shown ("SortOrder" = $Line/SortOrder, "ProductCode" = $Product/Code, "Name" = $Product/Name, "RealWorldName" = $Product/RealWorldName, "ModulePath" = substring($Product/ModulePath, 0, findLast($Product/ModulePath, '.')) + '.ts',
-      "ImageFile" = $Product/ImageFile, "ImageAlt" = $Product/ImageAlt, "Summary" = $Summary, "AllergenText" = $Diet/AllergenText, "UnitPrice" = $UnitText, "LineTotal" = $TotalText,
+      "ImageFile" = $Product/ImageFile, "ImageAlt" = $Product/ImageAlt, "Summary" = $Summary, "ShortSummary" = replaceAll($Summary, ', ', ' · '), "AllergenText" = $Diet/AllergenText, "UnitPrice" = $UnitText, "LineTotal" = $TotalText,
       "Quantity" = $Line/Quantity, "IsPizza" = $Product/Kind = Catalog.ProductKind.PIZZA, "IsOrderable" = $Product/IsOrderable,
       "MaximumHint" = if $Line/Quantity >= $Store/MaxQuantityPerLine then 'Max 10 per line' else if $Cart/ItemCount >= $Store/MaxItemsPerOrder then 'Max 30 items per order' else '', "Unavailable" = $Unavailable) refresh;
   end loop;

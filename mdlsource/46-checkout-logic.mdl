@@ -1,0 +1,344 @@
+mdl 1;
+
+/** Stores the fields of the checkout form in the cart. Values is a JSON object with the fields that are on the screen. */
+create or modify java action Storefront.StoreCheckoutFields("Cart": Ordering.Cart not null, "Values": String) returns Boolean as $$
+if (Values == null || Values.isBlank()) return false;
+org.json.JSONObject json = new org.json.JSONObject(Values);
+String[][] fields = {{"line1", "AddressLine1", "80"}, {"line2", "AddressLine2", "80"}, {"city", "City", "40"}, {"state", "State", "2"}, {"zip", "Zip", "5"}, {"notes", "DeliveryNotes", "140"},
+    {"name", "ContactName", "80"}, {"email", "ContactEmail", "254"}, {"phone", "ContactPhone", "20"}};
+for (String[] f : fields) {
+    if (!json.has(f[0])) continue;
+    String value = json.optString(f[0]).replaceAll("\\p{Cntrl}", "").trim();
+    int max = Integer.parseInt(f[2]);
+    if (value.length() > max) value = value.substring(0, max);
+    if (f[0].equals("state")) value = value.toUpperCase(java.util.Locale.ROOT);
+    Cart.getMendixObject().setValue(getContext(), f[1], value);
+}
+return true;
+$$;
+
+/** An amount as text, e.g. $3.99. */
+create or modify microflow Storefront.SUB_TipText("Base": Decimal, "Percent": Integer) returns String as $Text
+folder 'Checkout'
+begin
+  $Text = call microflow Catalog.SUB_Money("Amount" = round($Base * $Percent div 100, 2));
+  return $Text;
+end;
+
+/** Destination on the map, delivery time and the texts of the ZIP code check. */
+create or modify microflow Storefront.SUB_RefreshZone("Form": Storefront.CheckoutForm, "Cart": Ordering.Cart)
+folder 'Checkout'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  $Kitchen = call microflow Simulation.SUB_KitchenSeconds("Settings" = $Settings);
+  $ReadyAt = call java action Ordering.FormatStoreTime("Moment" = addSeconds([%CurrentDateTime%], $Kitchen), "Pattern" = 'HH:mm');
+  $KitchenText = call microflow Ordering.SUB_MinutesSeconds("Seconds" = $Kitchen);
+  change $Form ("ReadyText" = 'Ready at ~' + $ReadyAt + ', about ' + $KitchenText + ' min after payment', "ZoneState" = '', "ZoneText" = '', "PinHtml" = '', "EtaText" = 'enter a ZIP in the zone');
+  if $Cart/Zip = empty or not(isMatch($Cart/Zip, '[0-9]{5}')) then
+    return;
+  end if;
+  retrieve $Zone from Ordering.DeliveryZone where Zip = $Cart/Zip and IsActive = true() first;
+  if $Zone = empty then
+    change $Form ("ZoneState" = 'OUTSIDE');
+    return;
+  end if;
+  $Delivery = call microflow Simulation.SUB_DeliverySeconds("Settings" = $Settings, "DistanceMiles" = $Zone/DistanceMiles);
+  declare $Distance String = formatDecimal($Zone/DistanceMiles, '0.0');
+  change $Form ("ZoneState" = 'OK', "ZoneText" = 'ZIP ' + $Zone/Zip + ' · ' + $Zone/Neighborhood + ' · ' + $Distance + ' mi from the kitchen — in delivery zone',
+    "EtaText" = '~' + toString(round(($Kitchen + $Delivery) div 60)) + ' min after payment',
+    "PinHtml" = '<div class="map-pin dest" title="' + $Zone/Neighborhood + ' · ' + $Distance + ' mi" style="left:' + formatDecimal(30 + $Zone/DistanceMiles * 18, '0.0') + '%;top:' + formatDecimal(62 - $Zone/DistanceMiles * 12, '0.0')
+      + '%"><span class="mk"><span class="ms md" aria-hidden="true">location_on</span></span><span class="nm">DESTINATION_LOCK</span></div>');
+end;
+
+/** Shows the errors of the details once the visitor has tried to execute the order. */
+create or modify microflow Storefront.SUB_RefreshErrors("Form": Storefront.CheckoutForm, "Cart": Ordering.Cart)
+folder 'Checkout'
+begin
+  if not($Form/ShowErrors) then
+    return;
+  end if;
+  $Errors = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+  change $Form ("ErrLine1" = $Errors/Line1, "ErrCity" = $Errors/City, "ErrState" = $Errors/State, "ErrZip" = $Errors/Zip, "ErrName" = $Errors/ContactName, "ErrEmail" = $Errors/ContactEmail,
+    "ErrPhone" = $Errors/ContactPhone, "ErrPayment" = $Errors/Payment, "ErrorCount" = $Errors/ErrorCount, "AllMessages" = $Errors/AllMessages);
+end;
+
+/** Fills the checkout screen from the cart as it is now. */
+create or modify microflow Storefront.SUB_RefreshCheckout("Form": Storefront.CheckoutForm)
+folder 'Checkout'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  $Store = call microflow Ordering.SUB_GetStore();
+  retrieve $Sheet from $Form/Storefront.CheckoutForm_CartSheet;
+  call microflow Storefront.SUB_RefreshSheet("Sheet" = $Sheet);
+  $Amounts = call microflow Ordering.SUB_CartAmounts("Cart" = $Cart);
+  $Unavailable = call microflow Ordering.SUB_UnavailableNames("Cart" = $Cart);
+  $MeetsMinimum = call microflow Ordering.SUB_MeetsMinimum("Subtotal" = $Amounts/Subtotal, "OrderType" = $Cart/OrderType);
+  declare $IsDelivery Boolean = $Cart/OrderType = Ordering.OrderType.DELIVERY;
+  change $Form ("IsEmpty" = $Cart/ItemCount = 0, "IsDelivery" = $IsDelivery, "MethodName" = if $IsDelivery then 'delivery' else 'pickup', "IsBusy" = false,
+    "Line1" = $Cart/AddressLine1, "Line2" = $Cart/AddressLine2, "City" = $Cart/City, "State" = $Cart/State, "Zip" = $Cart/Zip, "Notes" = $Cart/DeliveryNotes,
+    "ContactName" = $Cart/ContactName, "ContactEmail" = $Cart/ContactEmail, "ContactPhone" = $Cart/ContactPhone,
+    "Payment" = toString($Cart/PaymentMethod), "TestCard" = toString($Cart/TestCard), "Tip" = toString($Cart/TipOption));
+  call microflow Storefront.SUB_RefreshZone("Form" = $Form, "Cart" = $Cart);
+  call microflow Storefront.SUB_RefreshErrors("Form" = $Form, "Cart" = $Cart);
+  $Zones = call microflow Storefront.SUB_ServedZips();
+  declare $TipBase Decimal = $Amounts/Subtotal - $Amounts/Discount;
+  $Tip0 = call microflow Storefront.SUB_TipText("Base" = $TipBase, "Percent" = 0);
+  $Tip10 = call microflow Storefront.SUB_TipText("Base" = $TipBase, "Percent" = 10);
+  $Tip15 = call microflow Storefront.SUB_TipText("Base" = $TipBase, "Percent" = 15);
+  $Tip20 = call microflow Storefront.SUB_TipText("Base" = $TipBase, "Percent" = 20);
+  $FeeText = call microflow Catalog.SUB_Money("Amount" = $Store/DeliveryFee);
+  $ThresholdText = call microflow Catalog.SUB_Money("Amount" = $Store/FreeDeliveryThreshold);
+  $MinimumText = call microflow Catalog.SUB_Money("Amount" = $Store/MinDeliverySubtotal);
+  $MissingText = call microflow Catalog.SUB_Money("Amount" = $Store/MinDeliverySubtotal - $Amounts/Subtotal);
+  $SubtotalText = call microflow Catalog.SUB_Money("Amount" = $Amounts/Subtotal);
+  $DiscountText = call microflow Catalog.SUB_Money("Amount" = 0 - $Amounts/Discount);
+  $DeliveryText = call microflow Catalog.SUB_Money("Amount" = $Amounts/DeliveryFee);
+  $TaxText = call microflow Catalog.SUB_Money("Amount" = $Amounts/Tax);
+  $TipText = call microflow Catalog.SUB_Money("Amount" = $Amounts/Tip);
+  $TotalText = call microflow Catalog.SUB_Money("Amount" = $Amounts/Total);
+  change $Form ("ServedZips" = $Zones, "Tip0" = $Tip0, "Tip10" = $Tip10, "Tip15" = $Tip15, "Tip20" = $Tip20, "FeeText" = $FeeText, "ThresholdText" = $ThresholdText, "MinimumText" = $MinimumText,
+    "MissingForMinimum" = if $MeetsMinimum then '' else $MissingText,
+    "CouponLine" = if $Sheet/CouponCode = '' then '' else 'Coupon ' + $Sheet/CouponCode + ': ' + $Sheet/CouponMessage, "IsCouponApplied" = $Sheet/IsCouponApplied,
+    "Subtotal" = $SubtotalText, "DiscountLabel" = 'DISCOUNT (' + $Sheet/CouponCode + ')', "Discount" = if $Amounts/Discount > 0 then $DiscountText else '',
+    "DeliveryFee" = $DeliveryText, "IsFeeWaived" = $Amounts/FeeWaiver != empty, "TaxLabel" = 'SALES_TAX (' + formatDecimal($Store/TaxRatePercent, '0.###') + '%)', "Tax" = $TaxText,
+    "TipLabel" = 'COURIER_TIP (' + getCaption($Cart/TipOption) + ')', "TipAmount" = $TipText, "Total" = $TotalText, "TotalAmount" = $Amounts/Total,
+    "HasUnavailable" = $Unavailable != '', "StoreName" = $Store/StoreName, "StoreAddress" = $Store/AddressLine, "StorePhone" = $Store/Phone,
+    "Problem" = if $Sheet/Problem != '' then $Sheet/Problem
+      else if not($MeetsMinimum) then 'Delivery minimum is ' + $MinimumText + ' (subtotal). Add ' + $MissingText + ' or switch to pickup.'
+      else if $IsDelivery and $Form/ZoneState = 'OUTSIDE' then 'Choose an address inside the delivery zone, or switch to pickup.' else '') refresh;
+end;
+
+/** The ZIP codes of the delivery zone, e.g. 94102, 94103. */
+create or modify microflow Storefront.SUB_ServedZips() returns String as $Text
+folder 'Checkout'
+begin
+  declare $List String = '';
+  retrieve $Zones from Ordering.DeliveryZone where IsActive = true() sort by Zip asc;
+  loop $Zone in $Zones
+  begin
+    set $List = $List + (if $List = '' then '' else ', ') + $Zone/Zip;
+  end loop;
+  return $List;
+end;
+
+/** Data source of the checkout. */
+create or modify microflow Storefront.DS_Checkout() returns Storefront.CheckoutForm as $Form
+folder 'Checkout'
+begin
+  $Key = call java action Ordering.RandomText("Length" = 32, "Characters" = '0123456789abcdef');
+  $Sheet = create Storefront.CartSheet ();
+  $Form = create Storefront.CheckoutForm ("CheckoutKey" = $Key, Storefront.CheckoutForm_CartSheet = $Sheet);
+  call microflow Storefront.SUB_RefreshCheckout("Form" = $Form);
+  return $Form;
+end;
+
+/** The lines in the summary. */
+create or modify microflow Storefront.DS_CheckoutLines("Form": Storefront.CheckoutForm) returns List of Storefront.SheetLine as $Lines
+folder 'Checkout'
+begin
+  retrieve $Sheet from $Form/Storefront.CheckoutForm_CartSheet;
+  $Lines = call microflow Storefront.DS_SheetLines("Sheet" = $Sheet);
+  return $Lines;
+end;
+
+/** Stores what is typed, applies one choice (TYPE, METHOD, CARD or TIP) and recalculates. */
+create or modify microflow Storefront.ACT_UpdateCheckout("Form": Storefront.CheckoutForm, "Values": String, "Choice": String, "Value": String)
+folder 'Checkout'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  call microflow Storefront.SUB_StoreCheckout("Cart" = $Cart, "Values" = $Values);
+  if $Choice = 'TYPE' then
+    change $Cart ("OrderType" = if $Value = 'PICKUP' then Ordering.OrderType.PICKUP else Ordering.OrderType.DELIVERY);
+  elsif $Choice = 'METHOD' then
+    change $Cart ("PaymentMethod" = if $Value = 'APPLE_PAY' then Ordering.PaymentMethod.APPLE_PAY else if $Value = 'GOOGLE_PAY' then Ordering.PaymentMethod.GOOGLE_PAY else Ordering.PaymentMethod.CARD);
+  elsif $Choice = 'CARD' then
+    $Card = call microflow Ordering.SUB_TestCard("Code" = $Value);
+    change $Cart ("TestCard" = $Card);
+  elsif $Choice = 'TIP' then
+    change $Cart ("TipOption" = if $Value = 'NONE' then Ordering.TipOption.NONE else if $Value = 'TEN' then Ordering.TipOption.TEN else if $Value = 'TWENTY' then Ordering.TipOption.TWENTY else Ordering.TipOption.FIFTEEN);
+  end if;
+  commit $Cart;
+  call microflow Storefront.SUB_RefreshCheckout("Form" = $Form);
+end;
+
+/** The test card with a code; empty for any other text. */
+create or modify microflow Ordering.SUB_TestCard("Code": String) returns Enumeration(Ordering.TestCard) as $Card
+folder 'Payment'
+begin
+  return if $Code = 'VISA_4242' then Ordering.TestCard.VISA_4242 else if $Code = 'MASTERCARD_4444' then Ordering.TestCard.MASTERCARD_4444 else if $Code = 'VISA_0002' then Ordering.TestCard.VISA_0002
+    else if $Code = 'VISA_9995' then Ordering.TestCard.VISA_9995 else if $Code = 'AMEX_0005' then Ordering.TestCard.AMEX_0005 else empty;
+end;
+
+/** Stores the typed fields, with the phone number in its usual form. */
+create or modify microflow Storefront.SUB_StoreCheckout("Cart": Ordering.Cart, "Values": String)
+folder 'Checkout'
+begin
+  call java action Storefront.StoreCheckoutFields("Cart" = $Cart, "Values" = $Values);
+  $Phone = call microflow Ordering.SUB_FormatPhone("Text" = $Cart/ContactPhone);
+  change $Cart ("ContactPhone" = $Phone) commit;
+end;
+
+/** Places the order and gives this session access to it. */
+create or modify microflow Storefront.ACT_ExecuteOrder("Form": Storefront.CheckoutForm, "Values": String) returns Storefront.Execution as $Execution
+folder 'Checkout'
+begin
+  $Cart = call microflow Storefront.SUB_GetCart();
+  call microflow Storefront.SUB_StoreCheckout("Cart" = $Cart, "Values" = $Values);
+  $Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = $Form/TotalAmount, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = $Form/CheckoutKey);
+  $Execution = create Storefront.Execution ("Message" = '', "Kind" = 'error');
+  if $Result/Outcome = 'PLACED' then
+    retrieve $Order from $Result/Ordering.PlaceResult_Order;
+    call microflow Storefront.SUB_GrantAccess("Order" = $Order, "IsPlacedHere" = true);
+    change $Execution ("OrderNumber" = 'MX-' + toString($Order/OrderNumber), "TrackingToken" = $Order/TrackingToken);
+    change $Form ("ShowErrors" = false);
+  elsif $Result/Outcome = 'UNAVAILABLE' then
+    change $Execution ("Message" = $Result/Message, "LinkText" = 'Review the cart');
+  elsif $Result/Outcome = 'CHANGED' then
+    change $Execution ("Message" = $Result/Message, "Kind" = 'warn');
+  else
+    change $Form ("ShowErrors" = true);
+  end if;
+  call microflow Storefront.SUB_RefreshCheckout("Form" = $Form);
+  return $Execution;
+end;
+
+/** Lets the current session open an order. */
+create or modify microflow Storefront.SUB_GrantAccess("Order": Ordering.Order, "IsPlacedHere": Boolean)
+folder 'Session'
+begin
+  retrieve $Existing from Ordering.OrderAccess where Ordering.OrderAccess_Order = $Order and Ordering.OrderAccess_User = $currentUser first;
+  if $Existing != empty then
+    return;
+  end if;
+  $Access = create Ordering.OrderAccess ("GrantedAt" = [%CurrentDateTime%], "IsPlacedHere" = $IsPlacedHere, Ordering.OrderAccess_Order = $Order, Ordering.OrderAccess_User = $currentUser);
+  commit $Access;
+end;
+
+/** All fields with a data-f attribute as a JSON object. */
+create or modify javascript action Storefront.ReadFields() returns String platform Web as $$
+return JSON.stringify(Object.fromEntries([...document.querySelectorAll("[data-f]")].map(f => [f.dataset.f, f.value])));
+$$;
+
+/** Shows the stored form of a value, unless the visitor is in the field or has typed something else since the values were sent. */
+create or modify javascript action Storefront.ShowStored("FieldId": String not null, "Value": String, "Sent": String) returns Boolean platform Web as $$
+const field = document.getElementById(fieldId);
+if (!field || field === document.activeElement || field.value === (value || "") || JSON.parse(sent || "{}")[field.dataset.f] !== field.value) return false;
+field.value = value || "";
+return true;
+$$;
+
+/** Starts a job that may run only once at a time; false when it is running already. */
+create or modify javascript action Storefront.TryStart("Job": String not null) returns Boolean platform Web as $$
+const jobs = (window.gitPizzaJobs ??= new Set());
+if (jobs.has(job)) return false;
+jobs.add(job);
+return true;
+$$;
+
+create or modify javascript action Storefront.EndJob("Job": String not null) returns Boolean platform Web as $$
+return !!window.gitPizzaJobs?.delete(job);
+$$;
+
+/** Puts the focus on the first field with an error, or else on the first message. */
+create or modify javascript action Storefront.FocusFirstError() returns Boolean platform Web as $$
+await new Promise(r => setTimeout(r, 100));
+const target = document.querySelector(".field.invalid input, .pay-list.invalid button") ?? document.querySelector(".page .notice.error, .page .notice.warn");
+if (!target) return false;
+if (!target.matches("input, button")) target.tabIndex = -1;
+target.focus({ preventScroll: true });
+target.scrollIntoView({ block: "center" });
+return true;
+$$;
+
+create or modify javascript action Storefront.Wait("Milliseconds": Integer not null) returns Boolean platform Web as $$
+return new Promise(done => setTimeout(() => done(true), Number(milliseconds)));
+$$;
+
+/** Stores the fields and recalculates; with a choice it applies that too. Calls wait for each other. */
+create or modify nanoflow Storefront.NAV_UpdateCheckout("Form": Storefront.CheckoutForm, "Choice": String, "Value": String) folder 'Checkout'
+begin
+  call javascript action Storefront.TakeTurn("Queue" = 'checkout');
+  $Values = call javascript action Storefront.ReadFields();
+  call microflow Storefront.ACT_UpdateCheckout("Form" = $Form, "Values" = $Values, "Choice" = $Choice, "Value" = $Value) on error without rollback begin
+    call javascript action Storefront.EndTurn("Queue" = 'checkout');
+    return;
+  end error;
+  call javascript action Storefront.ShowStored("FieldId" = 'f-phone', "Value" = $Form/ContactPhone, "Sent" = $Values);
+  call javascript action Storefront.ShowStored("FieldId" = 'f-state', "Value" = $Form/State, "Sent" = $Values);
+  call javascript action Storefront.EndTurn("Queue" = 'checkout');
+end;
+
+/** While typing: a complete ZIP code is checked at once, and errors disappear as soon as a field is right. */
+create or modify nanoflow Storefront.NAV_TypedCheckout("Form": Storefront.CheckoutForm, "FieldId": String) folder 'Checkout'
+begin
+  $Text = call javascript action Storefront.ReadField("FieldId" = $FieldId);
+  if $Form/ShowErrors or ($FieldId = 'f-zip' and length($Text) = 5) then
+    call nanoflow Storefront.NAV_UpdateCheckout("Form" = $Form, "Choice" = '', "Value" = '');
+  end if;
+end;
+
+/** An empty cart has nothing to check out: back to the menu (BR-CHK-01). */
+create or modify nanoflow Storefront.SUB_LeaveEmptyCheckout("Form": Storefront.CheckoutForm) folder 'Checkout'
+begin
+  $IsPopup = call javascript action Storefront.IsPopupOpen();
+  if $Form/IsEmpty and not($IsPopup) then
+    show page Storefront.Menu("Show" = 'PIZZAS');
+    call javascript action Storefront.ShowToast("Message" = 'MANIFEST.LOCK is empty. Import a module first.', "Kind" = 'info', "LinkText" = '', "LinkSelector" = '');
+  end if;
+end;
+
+create or modify nanoflow Storefront.NAV_CheckoutOpened("Form": Storefront.CheckoutForm) folder 'Checkout'
+begin
+  call javascript action Storefront.MarkCurrentPage("NavKey" = 'checkout');
+  if $Form/IsEmpty then
+    call javascript action Storefront.Wait("Milliseconds" = 3000);
+    call nanoflow Storefront.SUB_LeaveEmptyCheckout("Form" = $Form);
+  end if;
+end;
+
+/** Shows what another tab changed. */
+create or modify nanoflow Storefront.NAV_PollCheckout("Form": Storefront.CheckoutForm) folder 'Checkout'
+begin
+  if not($Form/IsBusy) then
+    call nanoflow Storefront.NAV_UpdateCheckout("Form" = $Form, "Choice" = '', "Value" = '');
+  end if;
+end;
+
+/** Places the order once and opens the payment sheet. */
+create or modify nanoflow Storefront.NAV_ExecuteOrder("Form": Storefront.CheckoutForm) folder 'Checkout'
+begin
+  $IsFirst = call javascript action Storefront.TryStart("Job" = 'execute');
+  if not($IsFirst) then
+    return;
+  end if;
+  change $Form ("IsBusy" = true) refresh;
+  call javascript action Storefront.TakeTurn("Queue" = 'checkout');
+  $Values = call javascript action Storefront.ReadFields();
+  $Execution = call microflow Storefront.ACT_ExecuteOrder("Form" = $Form, "Values" = $Values) on error without rollback begin
+    change $Form ("IsBusy" = false) refresh;
+    call javascript action Storefront.EndTurn("Queue" = 'checkout');
+    call javascript action Storefront.EndJob("Job" = 'execute');
+    call javascript action Storefront.ShowToast("Message" = 'Could not execute the order. Nothing was charged. Please try again.', "Kind" = 'error', "LinkText" = '', "LinkSelector" = '');
+    return;
+  end error;
+  call javascript action Storefront.EndTurn("Queue" = 'checkout');
+  call javascript action Storefront.EndJob("Job" = 'execute');
+  if $Execution/OrderNumber != empty then
+    show page Storefront.PaymentSheet("Execution" = $Execution);
+  elsif $Execution/Message != '' then
+    call javascript action Storefront.ShowToast("Message" = $Execution/Message, "Kind" = $Execution/Kind, "LinkText" = $Execution/LinkText, "LinkSelector" = '[data-cart]');
+  else
+    call javascript action Storefront.FocusFirstError();
+  end if;
+end;
+
+grant execute on microflow Storefront.DS_Checkout to Storefront.Guest;
+grant execute on microflow Storefront.DS_CheckoutLines to Storefront.Guest;
+grant execute on microflow Storefront.ACT_UpdateCheckout to Storefront.Guest;
+grant execute on microflow Storefront.ACT_ExecuteOrder to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_UpdateCheckout to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_TypedCheckout to Storefront.Guest;
+grant execute on nanoflow Storefront.SUB_LeaveEmptyCheckout to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_CheckoutOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_PollCheckout to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_ExecuteOrder to Storefront.Guest;

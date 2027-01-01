@@ -1,0 +1,579 @@
+mdl 1;
+
+/**
+ * @test T-01 a complete cart becomes an order waiting for its first payment; the cart stays (BR-ORD-03, BR-ORD-07)
+ * @expect $Result/Outcome = 'PLACED'
+ * @expect $Order/Status = Ordering.OrderStatus.PAYMENT_PENDING
+ * @expect $Order/PaymentStatus = Ordering.PaymentStatus.UNPAID
+ * @expect $Order/OrderNumber = $Last/OrderNumber + 1
+ * @expect length($Order/CommitHash) = 7
+ * @expect length($Order/TrackingToken) = 32
+ * @expect $Attempt/AttemptNumber = 1
+ * @expect $Attempt/Amount = 26.58
+ * @expect $Attempt/Status = Ordering.AttemptStatus.PROCESSING
+ * @expect $Change/Seq = 1
+ * @expect $Change/ActorName = 'guest'
+ * @expect $LogCount = 2
+ * @expect $LineCount = 2
+ */
+retrieve $Last from Ordering.Order sort by OrderNumber desc first;
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+retrieve $Order from $Result/Ordering.PlaceResult_Order;
+retrieve $Attempt from Ordering.PaymentAttempt where Ordering.PaymentAttempt_Order = $Order first;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order first;
+retrieve $Log from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order;
+$LogCount = count $Log;
+retrieve $Lines from Ordering.CartLine where Ordering.CartLine_Cart = $Cart;
+$LineCount = count $Lines;
+/
+
+/**
+ * @test BR-PRICE-12 an order keeps its prices, names and discount when the menu changes afterwards
+ * @expect $Order/Subtotal = 21.49
+ * @expect $Order/DiscountAmount = 3.22
+ * @expect $Order/CouponCode = 'GITHUB_STUDENT'
+ * @expect $Order/DeliveryFee = 3.99
+ * @expect $Order/TaxRatePercent = 8.625
+ * @expect $Order/TaxAmount = 1.58
+ * @expect $Order/TipAmount = 2.74
+ * @expect $Order/Total = 26.58
+ * @expect $Order/DistanceMiles = 0.8
+ * @expect $Line/ProductName = 'The Root Pizza'
+ * @expect $Line/UnitPrice = 14.99
+ * @expect $Line/LineTotal = 14.99
+ * @expect $Line/SizeLabel = 'Medium 12"'
+ * @expect $OptionCount = 3
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+retrieve $Price from Catalog.ProductSize where Catalog.ProductSize_Product = $Root and SizeCode = 'MEDIUM' first;
+change $Price ("Price" = 99) commit;
+change $Root ("Name" = 'Renamed') commit;
+retrieve $Order from $Result/Ordering.PlaceResult_Order;
+retrieve $Line from Ordering.OrderLine where Ordering.OrderLine_Order = $Order sort by SortOrder asc first;
+retrieve $Options from Ordering.OrderLineModifier where Ordering.OrderLineModifier_OrderLine = $Line;
+$OptionCount = count $Options;
+/
+
+/**
+ * @test BR-CHK-18 executing twice from the same checkout gives one order, from a new checkout a second one
+ * @expect $First/OrderNumber = $Again/OrderNumber
+ * @expect $Other/OrderNumber = $First/OrderNumber + 1
+ * @expect $Count = 2
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$R1 = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+$R2 = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+$R3 = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'b');
+retrieve $First from $R1/Ordering.PlaceResult_Order;
+retrieve $Again from $R2/Ordering.PlaceResult_Order;
+retrieve $Other from $R3/Ordering.PlaceResult_Order;
+retrieve $Orders from Ordering.Order where Ordering.Order_Cart = $Cart;
+$Count = count $Orders;
+/
+
+/**
+ * @test BR-CHK-16 another total than the one shown is refused
+ * @expect $Result/Outcome = 'CHANGED'
+ * @expect $Result/Message = 'Prices changed since you opened checkout. Review the new total and execute again.'
+ * @expect $Count = 0
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.57, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+retrieve $Orders from Ordering.Order where Ordering.Order_Cart = $Cart;
+$Count = count $Orders;
+/
+
+/**
+ * @test BR-ORD-03 a product that sold out meanwhile is named
+ * @expect $Result/Outcome = 'UNAVAILABLE'
+ * @expect $Result/Message = 'Some modules became unavailable: Garlic Knot Loop. Review your manifest.'
+ */
+retrieve $Coupon from Ordering.Coupon where Code = 'GITHUB_STUDENT' first;
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', Ordering.Cart_Coupon = $Coupon);
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+change $Knots ("IsSoldOut" = true) commit;
+$Result = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 26.58, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+/
+
+/**
+ * @test BR-ORD-03 wrong details, an empty cart and a subtotal below the minimum give no order
+ * @expect $Wrong/Outcome = 'INVALID'
+ * @expect $Low/Outcome = 'BLOCKED'
+ * @expect $Empty/Outcome = 'BLOCKED'
+ * @expect $Count = 0
+ */
+$Cart = create Ordering.Cart ("ContactName" = 'Taylor Brooks', "ContactEmail" = 'taylor.brooks@example.com', "ContactPhone" = '(415) 555-0128', "AddressLine1" = '2290 Mission Street', "Zip" = '94110', "City" = '' );
+commit $Cart;
+retrieve $Root from Catalog.Product where Code = 'PZ-01' first;
+retrieve $Knots from Catalog.Product where Code = 'SD-01' first;
+$A = call microflow Ordering.SUB_DefaultLine("Product" = $Root, "Quantity" = 1);
+$AddedA = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $A);
+$B = call microflow Ordering.SUB_DefaultLine("Product" = $Knots, "Quantity" = 1);
+$AddedB = call microflow Ordering.SUB_AddLine("Cart" = $Cart, "NewLine" = $B);
+$Wrong = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 30.55, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+change $Cart ("City" = 'San Francisco') commit;
+call microflow Ordering.SUB_RemoveLine("Cart" = $Cart, "Line" = $B);
+$Low = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 22.52, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+call microflow Ordering.SUB_ClearCart("Cart" = $Cart);
+$Empty = call microflow Ordering.SUB_PlaceOrder("Cart" = $Cart, "ShownTotal" = 0, "Source" = Ordering.OrderSource.GUEST, "CheckoutKey" = 'a');
+retrieve $Orders from Ordering.Order where Ordering.Order_Cart = $Cart;
+$Count = count $Orders;
+/
+
+/**
+ * @test BR-CHK-04 to 10 messages for an empty delivery form
+ * @expect $Errors/ErrorCount = 7
+ * @expect $Errors/Line1 = 'ADDRESS_LINE_1 is required'
+ * @expect $Errors/City = 'CITY is required'
+ * @expect $Errors/State = 'STATE is required'
+ * @expect $Errors/Zip = 'ZIP_CODE is required'
+ * @expect $Errors/Zone = ''
+ * @expect $Errors/ContactName = 'CONTACT_NAME is required'
+ * @expect $Errors/ContactEmail = 'CONTACT_EMAIL is required'
+ * @expect $Errors/ContactPhone = 'CONTACT_PHONE is required'
+ */
+$Cart = create Ordering.Cart ("City" = ' ', "State" = '', "AddressLine1" = '  ');
+$Errors = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+/
+
+/**
+ * @test BR-DATA-06 to 08 messages for wrong values
+ * @expect $Errors/ErrorCount = 5
+ * @expect $Errors/State = 'STATE must be a 2-letter state code, e.g. CA'
+ * @expect $Errors/Zip = 'ZIP_CODE must be 5 digits'
+ * @expect $Errors/ContactName = 'CONTACT_NAME must be at least 2 characters'
+ * @expect $Errors/ContactEmail = 'CONTACT_EMAIL is not a valid email address'
+ * @expect $Errors/ContactPhone = 'CONTACT_PHONE must be a 10-digit US phone number'
+ */
+$Cart = create Ordering.Cart ("AddressLine1" = '1 Main', "State" = 'C1', "Zip" = '9410', "ContactName" = 'T', "ContactEmail" = 'taylor@', "ContactPhone" = '555-01');
+$Errors = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+/
+
+/**
+ * @test BR-CHK-06 a ZIP code outside the zone is refused for delivery only; pickup needs no address
+ * @expect $Delivery/Zone = 'ZIP 94121 is outside our delivery zone.'
+ * @expect $Delivery/ErrorCount = 1
+ * @expect $Pickup/ErrorCount = 0
+ */
+$Cart = create Ordering.Cart ("AddressLine1" = '4120 Geary', "Zip" = '94121', "ContactName" = 'Taylor', "ContactEmail" = 'taylor@example.com', "ContactPhone" = '(415) 555-0128');
+$Delivery = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+change $Cart ("OrderType" = Ordering.OrderType.PICKUP, "AddressLine1" = '');
+$Pickup = call microflow Ordering.SUB_CheckDetails("Cart" = $Cart);
+/
+
+/**
+ * @test BR-DATA-06 phone numbers get one form
+ * @expect $A = '(415) 555-0199'
+ * @expect $B = '(415) 555-0199'
+ * @expect $C = '(415) 555-0199'
+ * @expect $D = '555-01'
+ * @expect $E = ''
+ */
+$A = call microflow Ordering.SUB_FormatPhone("Text" = '415 555 0199');
+$B = call microflow Ordering.SUB_FormatPhone("Text" = '+1 (415) 555-0199');
+$C = call microflow Ordering.SUB_FormatPhone("Text" = '4155550199');
+$D = call microflow Ordering.SUB_FormatPhone("Text" = '555-01');
+$E = call microflow Ordering.SUB_FormatPhone("Text" = empty);
+/
+
+/**
+ * @test BR-ORD-01 from nothing to PAYMENT_PENDING only
+ * @expect $To_PAYMENT_PENDING = true
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = empty, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from PAYMENT_PENDING to PAYMENT_FAILED, QUEUED, CANCELLED only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = true
+ * @expect $To_QUEUED = true
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = true
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_PENDING, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from PAYMENT_FAILED to PAYMENT_PENDING, CANCELLED only
+ * @expect $To_PAYMENT_PENDING = true
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = true
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PAYMENT_FAILED, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from QUEUED to BAKING, CANCELLED only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = true
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = true
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QUEUED, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from BAKING to QA_CHECK only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = true
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.BAKING, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from QA_CHECK to READY_FOR_DISPATCH, READY_FOR_PICKUP only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = true
+ * @expect $To_READY_FOR_PICKUP = true
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.QA_CHECK, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from READY_FOR_DISPATCH to OUT_FOR_DELIVERY only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = true
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from READY_FOR_PICKUP to PICKED_UP only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = true
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.READY_FOR_PICKUP, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from OUT_FOR_DELIVERY to DELIVERED only
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = true
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from DELIVERED there is no next status
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.DELIVERED, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from PICKED_UP there is no next status
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.PICKED_UP, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-01 from CANCELLED there is no next status
+ * @expect $To_PAYMENT_PENDING = false
+ * @expect $To_PAYMENT_FAILED = false
+ * @expect $To_QUEUED = false
+ * @expect $To_BAKING = false
+ * @expect $To_QA_CHECK = false
+ * @expect $To_READY_FOR_DISPATCH = false
+ * @expect $To_READY_FOR_PICKUP = false
+ * @expect $To_OUT_FOR_DELIVERY = false
+ * @expect $To_DELIVERED = false
+ * @expect $To_PICKED_UP = false
+ * @expect $To_CANCELLED = false
+ */
+$To_PAYMENT_PENDING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.PAYMENT_PENDING);
+$To_PAYMENT_FAILED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.PAYMENT_FAILED);
+$To_QUEUED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.QUEUED);
+$To_BAKING = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.BAKING);
+$To_QA_CHECK = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.QA_CHECK);
+$To_READY_FOR_DISPATCH = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.READY_FOR_DISPATCH);
+$To_READY_FOR_PICKUP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.READY_FOR_PICKUP);
+$To_OUT_FOR_DELIVERY = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY);
+$To_DELIVERED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.DELIVERED);
+$To_PICKED_UP = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.PICKED_UP);
+$To_CANCELLED = call microflow Ordering.SUB_IsTransition("FromStatus" = Ordering.OrderStatus.CANCELLED, "ToStatus" = Ordering.OrderStatus.CANCELLED);
+/
+
+/**
+ * @test BR-ORD-02 a step that is not allowed changes nothing; an allowed step is recorded and restarts the timer
+ * @expect $Refused = false
+ * @expect $Allowed = true
+ * @expect $Order/Status = Ordering.OrderStatus.QUEUED
+ * @expect $Order/QueuedAt != empty
+ * @expect $Order/TimerProgress = 0
+ * @expect $Count = 1
+ * @expect $Change/FromStatus = Ordering.OrderStatus.PAYMENT_PENDING
+ * @expect $Change/Seq = 1
+ */
+$Order = create Ordering.Order ("OrderNumber" = 9001, "Status" = Ordering.OrderStatus.PAYMENT_PENDING, "TimerProgress" = 5);
+commit $Order;
+$Refused = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.BAKING, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/kitchen-auto', "Reason" = empty);
+$Allowed = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.QUEUED, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/payment-gateway', "Reason" = empty);
+retrieve $Changes from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order;
+$Count = count $Changes;
+$Change = head $Changes;
+/
+
+/**
+ * @test LITE-CFG-01 a step takes its time divided by the speed, rounded up and at least one second
+ * @expect $A = 90
+ * @expect $B = 9
+ * @expect $C = 5
+ * @expect $D = 1
+ * @expect $Kitchen = 140
+ * @expect $Delivery = 207
+ */
+$A = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 90, "SpeedFactor" = 1);
+$B = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 90, "SpeedFactor" = 10);
+$C = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 90, "SpeedFactor" = 20);
+$D = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = 5, "SpeedFactor" = 20);
+$Settings = create Simulation.SimulationSettings ("SpeedFactor" = 1, "QueueWait" = 20, "Bake" = 90, "Qa" = 30, "CourierToStore" = 30, "Handover" = 5, "TravelBase" = 60, "TravelPerMile" = 40);
+$Kitchen = call microflow Simulation.SUB_KitchenSeconds("Settings" = $Settings);
+$Delivery = call microflow Simulation.SUB_DeliverySeconds("Settings" = $Settings, "DistanceMiles" = 2.8);
+/

@@ -49,3 +49,17 @@ Each item was seen in this project and is worked around in the files named.
   on that flow solves it.
 - **Products cannot sell out while the app runs** (BR-DEMO-03a), so US-071 is proven in two halves: unit tests for the rule, a
   browser test with a changed server answer for the screen.
+
+## EP-05 Checkout
+
+- **A button with `aria-disabled` is still clickable** and that is wanted here: a blocked order says why. Playwright waits for such a
+  button for ever, so the tests click it with `force`.
+- **An HTML input keeps its own text**: `defaultValue` fills it once, later changes of the object do not reach it. The stored form of
+  phone and state is written back by `ShowStored`, only when the visitor is not in the field and typed nothing newer.
+- **The checkout form posts all its fields as one text** with a fixed list of names on the server; nothing else can be set that way.
+- **Order of changes in one `change`**: a member that reads another member of the same object sees the value that was set just before it.
+
+- **A screen's own mark comes too late to ask "am I on this screen?"** After committing an edited line the cart drawer
+  sometimes opened on top of the cart page: the check read a mark that the page sets when it has loaded. Seen as a test
+  that failed about once in 20 runs with three browsers at a time; the recorded answers showed a correct cart drawn twice. The check
+  now looks at the address. Verified with 60 runs in a row.

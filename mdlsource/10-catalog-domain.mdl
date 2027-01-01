@@ -141,7 +141,9 @@ create or modify persistent entity Catalog.StoreSettings (
   "MinDeliverySubtotal": Decimal default 15,
   "MaxQuantityPerLine": Integer default 10,
   "MaxItemsPerOrder": Integer default 30,
-  "MaxPaymentAttempts": Integer default 3
+  "MaxPaymentAttempts": Integer default 3,
+  /** Written by every new order, so that two orders never take the same number. */
+  "LastOrderAt": DateTime
 );
 
 create or modify association Catalog.Product_Category from Catalog.Product to Catalog.Category type Reference on delete restrict;

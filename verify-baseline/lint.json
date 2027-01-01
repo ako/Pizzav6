@@ -162,51 +162,9 @@
     },
     {
       "rule": "ARCH002",
-      "document": "Ordering.Order",
-      "documentType": "Entity",
-      "message": "Entity 'Order' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.OrderAccess",
-      "documentType": "Entity",
-      "message": "Entity 'OrderAccess' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.OrderLine",
-      "documentType": "Entity",
-      "message": "Entity 'OrderLine' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.OrderLineModifier",
-      "documentType": "Entity",
-      "message": "Entity 'OrderLineModifier' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.OrderLogEntry",
-      "documentType": "Entity",
-      "message": "Entity 'OrderLogEntry' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.OrderStatusChange",
-      "documentType": "Entity",
-      "message": "Entity 'OrderStatusChange' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
       "document": "Ordering.Oven",
       "documentType": "Entity",
       "message": "Entity 'Oven' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
-      "document": "Ordering.PaymentAttempt",
-      "documentType": "Entity",
-      "message": "Entity 'PaymentAttempt' has no microflows handling data changes. Data may be saved directly from pages without validation."
     },
     {
       "rule": "ARCH002",
@@ -357,6 +315,12 @@
       "document": "Simulation.SimulationSettings",
       "documentType": "Entity",
       "message": "Boolean attribute 'SimulationSettings.TrafficEnabled' should start with Is, Has, Can, Should, Was, or Will"
+    },
+    {
+      "rule": "CONV001",
+      "document": "Storefront.CheckoutForm",
+      "documentType": "Entity",
+      "message": "Boolean attribute 'CheckoutForm.ShowErrors' should start with Is, Has, Can, Should, Was, or Will"
     },
     {
       "rule": "CONV001",
@@ -512,7 +476,19 @@
       "rule": "CONV002",
       "document": "Ordering.Cart",
       "documentType": "Entity",
+      "message": "Attribute 'Cart.City' has default value 'San Francisco'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
       "message": "Attribute 'Cart.ItemCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
+      "message": "Attribute 'Cart.State' has default value 'CA'. Use a BCR_ microflow to set defaults instead."
     },
     {
       "rule": "CONV002",
@@ -543,6 +519,12 @@
       "document": "Ordering.Courier",
       "documentType": "Entity",
       "message": "Attribute 'Courier.TripProgressPercent' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Ordering.DetailErrors",
+      "documentType": "Entity",
+      "message": "Attribute 'DetailErrors.ErrorCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
     },
     {
       "rule": "CONV002",
@@ -750,6 +732,18 @@
     },
     {
       "rule": "CONV002",
+      "document": "Storefront.CheckoutForm",
+      "documentType": "Entity",
+      "message": "Attribute 'CheckoutForm.ErrorCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
+      "document": "Storefront.CheckoutForm",
+      "documentType": "Entity",
+      "message": "Attribute 'CheckoutForm.TotalAmount' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
+      "rule": "CONV002",
       "document": "Storefront.GuestSession",
       "documentType": "Entity",
       "message": "Attribute 'GuestSession.CartCount' has default value '0'. Use a BCR_ microflow to set defaults instead."
@@ -837,6 +831,12 @@
       "document": "Storefront.OrderTracking",
       "documentType": "Page",
       "message": "Page 'OrderTracking' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
+    },
+    {
+      "rule": "CONV003",
+      "document": "Storefront.PaymentSheet",
+      "documentType": "Page",
+      "message": "Page 'PaymentSheet' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
     },
     {
       "rule": "CONV004",
@@ -1050,6 +1050,18 @@
     },
     {
       "rule": "CONV009",
+      "document": "Ordering.SUB_CheckDetails",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_CheckDetails' has 16 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Ordering.SUB_CreateOrder",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_CreateOrder' has 20 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Ordering.SUB_LineDiet",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_LineDiet' has 16 activities (convention max: 15). Split into sub-microflows."
@@ -1074,9 +1086,21 @@
     },
     {
       "rule": "CONV009",
+      "document": "Ordering.SUB_PlaceOrder",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_PlaceOrder' has 22 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Ordering.SUB_ReplaceLine",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_ReplaceLine' has 22 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Ordering.SUB_SnapshotLine",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_SnapshotLine' has 28 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1116,9 +1140,21 @@
     },
     {
       "rule": "CONV009",
+      "document": "Storefront.NAV_ExecuteOrder",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ExecuteOrder' has 17 activities (convention max: 15). Split into sub-nanoflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Storefront.SUB_RefreshBuild",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshBuild' has 48 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
+      "document": "Storefront.SUB_RefreshCheckout",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_RefreshCheckout' has 28 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
@@ -1320,6 +1356,48 @@
     },
     {
       "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'CreateObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_ExecuteOrder",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_ExecuteOrder' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
       "document": "Storefront.ACT_Import",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Import' contains 'ChangeListAction' action. Delegate business logic to a SUB_ microflow."
@@ -1505,6 +1583,36 @@
       "message": "ACT_ microflow 'ACT_ToggleFilter' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_UpdateCheckout",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_UpdateCheckout' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_UpdateCheckout",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_UpdateCheckout' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_UpdateCheckout",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_UpdateCheckout' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_UpdateCheckout",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_UpdateCheckout' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Storefront.ACT_UpdateCheckout",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_UpdateCheckout' contains 'CommitObjectsAction' action. Delegate business logic to a SUB_ microflow."
+    },
+    {
       "rule": "CONV012",
       "document": "Catalog.SUB_DeriveProduct",
       "documentId": "062d12c3-121b-4f62-9026-d646a01fc9cd",
@@ -1583,10 +1691,24 @@
     },
     {
       "rule": "CONV012",
+      "document": "Ordering.SUB_CheckDetails",
+      "documentId": "be83ce49-1a46-48f6-8fa1-d4158246e06d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CheckDetails' is captioned with its whole condition ($Cart/OrderType = Ordering.OrderType.DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Ordering.SUB_ConfigKey",
       "documentId": "85a1d15a-c179-42f0-9b06-47af30fde8b8",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_ConfigKey' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_CountError",
+      "documentId": "a34bdc5f-eb4a-47dc-bf52-56f4508c327a",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_CountError' is captioned with its whole condition ($Message != empty and $Message != ''). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1678,6 +1800,13 @@
       "documentId": "e385d01b-2897-42c9-af56-8e2b774daca6",
       "documentType": "microflow",
       "message": "Exclusive split in 'Ordering.SUB_ReplaceLine' is captioned with its whole condition ($Count - $Line/Quantity - (if $IsOther then $Same/Quantity else 0) + $Quantity \u003e $Store/MaxItemsPerOrder). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Ordering.SUB_SnapshotLine",
+      "documentId": "35a0e19b-5ea2-4e45-99f9-e1d300e6d9a2",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Ordering.SUB_SnapshotLine' is captioned with its whole condition ($Product/Kind != Catalog.ProductKind.PIZZA). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -1786,6 +1915,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshZone",
+      "documentId": "6cba409f-9f50-43e7-86f1-cd2b8248fba3",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshZone' is captioned with its whole condition ($Cart/Zip = empty or not(isMatch($Cart/Zip, '[0-9]{5}'))). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_ToggleCode",
       "documentId": "38b88911-ffbd-4e7f-b2e2-3e6d019d753c",
       "documentType": "microflow",
@@ -1793,10 +1929,31 @@
     },
     {
       "rule": "CONV013",
+      "document": "Ordering.SUB_CreateOrder",
+      "documentId": "c2fc846d-a49b-4a0d-82c1-c898f3960288",
+      "documentType": "microflow",
+      "message": "Java action call in 'Ordering.SUB_CreateOrder' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Ordering.SUB_CreateOrder",
+      "documentId": "c2fc846d-a49b-4a0d-82c1-c898f3960288",
+      "documentType": "microflow",
+      "message": "Java action call in 'Ordering.SUB_CreateOrder' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
       "document": "Simulation.SUB_ResetDemoData",
       "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
       "documentType": "microflow",
       "message": "Java action call in 'Simulation.SUB_ResetDemoData' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.DS_Checkout",
+      "documentId": "4d042180-5ff2-4c31-a4d4-a27d03f49fa3",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.DS_Checkout' uses 'Rollback' error handling instead of Custom."
     },
     {
       "rule": "CONV013",
@@ -1813,6 +1970,48 @@
       "message": "Java action call in 'Storefront.SUB_GetCart' uses 'Rollback' error handling instead of Custom."
     },
     {
+      "rule": "CONV013",
+      "document": "Storefront.SUB_RefreshZone",
+      "documentId": "6cba409f-9f50-43e7-86f1-cd2b8248fba3",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_RefreshZone' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV013",
+      "document": "Storefront.SUB_StoreCheckout",
+      "documentId": "246e655c-27ab-47c6-952e-895dac81e958",
+      "documentType": "microflow",
+      "message": "Java action call in 'Storefront.SUB_StoreCheckout' uses 'Rollback' error handling instead of Custom."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Ordering.SUB_Log",
+      "documentId": "255d2851-ab78-4979-8060-9e97449f3b1b",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_Log' creates $Entry and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Ordering.SUB_SnapshotLine",
+      "documentId": "35a0e19b-5ea2-4e45-99f9-e1d300e6d9a2",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_SnapshotLine' creates $OrderLine and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Ordering.SUB_SnapshotOption",
+      "documentId": "45128f8d-2335-467f-9543-2074f30d789d",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_SnapshotOption' creates $Modifier and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Ordering.SUB_StartAttempt",
+      "documentId": "887ded46-cca2-437f-8a3c-28594e8d42db",
+      "documentType": "microflow",
+      "message": "Microflow 'Ordering.SUB_StartAttempt' creates $Attempt and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
       "rule": "CONV021",
       "document": "Simulation.SUB_GetSettings",
       "documentId": "037db303-20d2-4c2a-83c5-f7af92aeb794",
@@ -1825,6 +2024,13 @@
       "documentId": "f0922ad6-a719-4489-86c0-0cfd23e8fc45",
       "documentType": "microflow",
       "message": "Microflow 'Simulation.SUB_ResetDemoData' creates $Event and commits it in the very next activity: one Create object activity with Commit set does both."
+    },
+    {
+      "rule": "CONV021",
+      "document": "Storefront.SUB_GrantAccess",
+      "documentId": "ccdfa5eb-6fb5-4026-8d7d-b2c9ec9384e2",
+      "documentType": "microflow",
+      "message": "Microflow 'Storefront.SUB_GrantAccess' creates $Access and commits it in the very next activity: one Create object activity with Commit set does both."
     },
     {
       "rule": "CONV028",
@@ -1883,6 +2089,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_CheckoutOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_CheckoutOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_Choose",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_Choose' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -1916,6 +2128,12 @@
       "document": "Storefront.NAV_EditLine",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_EditLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_ExecuteOrder",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_ExecuteOrder' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
       "rule": "CUSTOM002",
@@ -1967,6 +2185,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_PollCheckout",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_PollCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_PollSession",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_PollSession' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2014,6 +2238,18 @@
       "message": "Nanoflow 'NAV_Track' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
     },
     {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_TypedCheckout",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_TypedCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
+      "document": "Storefront.NAV_UpdateCheckout",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_UpdateCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
       "rule": "DESIGN001",
       "document": "Catalog.PizzaOption",
       "documentType": "Entity",
@@ -2029,7 +2265,13 @@
       "rule": "DESIGN001",
       "document": "Catalog.StoreSettings",
       "documentType": "Entity",
-      "message": "Entity 'StoreSettings' has 11 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'StoreSettings' has 12 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
+      "message": "Entity 'Cart' has 15 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -2039,9 +2281,15 @@
     },
     {
       "rule": "DESIGN001",
+      "document": "Ordering.DetailErrors",
+      "documentType": "Entity",
+      "message": "Entity 'DetailErrors' has 11 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
       "document": "Ordering.Order",
       "documentType": "Entity",
-      "message": "Entity 'Order' has 48 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'Order' has 49 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -2087,6 +2335,12 @@
     },
     {
       "rule": "DESIGN001",
+      "document": "Storefront.CheckoutForm",
+      "documentType": "Entity",
+      "message": "Entity 'CheckoutForm' has 60 attributes (max: 10). Consider splitting into smaller entities."
+    },
+    {
+      "rule": "DESIGN001",
       "document": "Storefront.HomeView",
       "documentType": "Entity",
       "message": "Entity 'HomeView' has 15 attributes (max: 10). Consider splitting into smaller entities."
@@ -2095,7 +2349,7 @@
       "rule": "DESIGN001",
       "document": "Storefront.SheetLine",
       "documentType": "Entity",
-      "message": "Entity 'SheetLine' has 18 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'SheetLine' has 19 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "MDL-FLOW01",
@@ -2182,6 +2436,13 @@
       "message": "CONTAINER 'div274' in Storefront.Menu is empty — valid and it renders, but probably unintended"
     },
     {
+      "rule": "MPR006",
+      "document": "Storefront.PaymentSheet",
+      "documentId": "bb7ecc06-66b9-4147-bb10-42f85004657e",
+      "documentType": "page",
+      "message": "CONTAINER 'div1' in Storefront.PaymentSheet is empty — valid and it renders, but probably unintended"
+    },
+    {
       "rule": "MPR010",
       "document": "Storefront.Menu",
       "documentId": "a52bb4db-5606-4e35-ae9b-8629952d4459",
@@ -2260,17 +2521,10 @@
     },
     {
       "rule": "MPR017",
-      "document": "Ordering.OrderLine",
-      "documentId": "ed3193c7-a2c6-423e-bcae-e32ceda00e0d",
+      "document": "Storefront.CheckoutForm",
+      "documentId": "6586f45c-05dc-4bbc-b791-98d3ef98ee3c",
       "documentType": "entity",
-      "message": "Attribute 'Ordering.OrderLine.IsVegan' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
-    },
-    {
-      "rule": "MPR017",
-      "document": "Ordering.OrderLine",
-      "documentId": "ed3193c7-a2c6-423e-bcae-e32ceda00e0d",
-      "documentType": "entity",
-      "message": "Attribute 'Ordering.OrderLine.IsVegetarian' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
+      "message": "Attribute 'Storefront.CheckoutForm.IsBusy' is tested by a decision but can only ever be false, so the branch it guards is unreachable."
     },
     {
       "rule": "MPR019",
@@ -2355,6 +2609,18 @@
       "document": "Ordering.Courier",
       "documentType": "entity",
       "message": "'Ordering.Courier.Status' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.DeliveryZone",
+      "documentType": "entity",
+      "message": "'Ordering.DeliveryZone.IsActive' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_CheckDetails) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "MPR019",
+      "document": "Ordering.Order",
+      "documentType": "entity",
+      "message": "'Ordering.Order.CheckoutKey' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_PlaceOrder) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -2510,6 +2776,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Ordering.LockOrder",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'LockOrder.OrderNumber' has no description."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Ordering.LogLevel",
       "documentType": "Enumeration",
       "message": "Enumeration 'LogLevel' has no documentation."
@@ -2591,6 +2863,18 @@
       "document": "Ordering.PaymentStatus",
       "documentType": "Enumeration",
       "message": "Enumeration 'PaymentStatus' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.RandomText",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'RandomText.Characters' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Ordering.RandomText",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'RandomText.Length' has no description."
     },
     {
       "rule": "QUAL002",
@@ -2684,6 +2968,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.EndJob",
+      "documentType": "JavaScriptAction",
+      "message": "JavaScript action 'EndJob' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.EnsureGuestSession",
       "documentType": "JavaAction",
       "message": "Java action parameter 'EnsureGuestSession.UserName' has no description."
@@ -2744,6 +3034,12 @@
     },
     {
       "rule": "QUAL002",
+      "document": "Storefront.PaymentSheet",
+      "documentType": "Page",
+      "message": "Page 'PaymentSheet' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
       "document": "Storefront.SN_Banner",
       "documentType": "Snippet",
       "message": "Snippet 'SN_Banner' has no documentation."
@@ -2779,10 +3075,34 @@
       "message": "Snippet 'SN_Manifest' has no documentation."
     },
     {
+      "rule": "QUAL002",
+      "document": "Storefront.StoreCheckoutFields",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'StoreCheckoutFields.Cart' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.StoreCheckoutFields",
+      "documentType": "JavaAction",
+      "message": "Java action parameter 'StoreCheckoutFields.Values' has no description."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Storefront.Wait",
+      "documentType": "JavaScriptAction",
+      "message": "JavaScript action 'Wait' has no documentation."
+    },
+    {
       "rule": "QUAL003",
       "document": "Catalog.SUB_DeriveProduct",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_DeriveProduct' has 30 activities (max: 25). Consider splitting into smaller microflows."
+    },
+    {
+      "rule": "QUAL003",
+      "document": "Ordering.SUB_SnapshotLine",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_SnapshotLine' has 28 activities (max: 25). Consider splitting into smaller microflows."
     },
     {
       "rule": "QUAL003",
@@ -2797,22 +3117,16 @@
       "message": "Microflow 'SUB_RefreshBuild' has 48 activities (max: 25). Consider splitting into smaller microflows."
     },
     {
+      "rule": "QUAL003",
+      "document": "Storefront.SUB_RefreshCheckout",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_RefreshCheckout' has 28 activities (max: 25). Consider splitting into smaller microflows."
+    },
+    {
       "rule": "QUAL004",
-      "document": "Ordering.FormatStoreTime",
+      "document": "Ordering.LockOrder",
       "documentType": "Java action",
-      "message": "Java action 'FormatStoreTime' is not called from anywhere in the model."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Ordering.SUB_CalculateAmounts",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_CalculateAmounts' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Ordering.SUB_MeetsMinimum",
-      "documentType": "Microflow",
-      "message": "Microflow 'SUB_MeetsMinimum' is not called from anywhere."
+      "message": "Java action 'LockOrder' is not called from anywhere in the model."
     },
     {
       "rule": "SEC001",
@@ -2980,6 +3294,12 @@
       "document": "ProjectSecurity",
       "documentType": "security",
       "message": "Guest access is enabled. Review entity access rules granted to the anonymous user role - any unconstrained READ exposes data to unauthenticated users (DIVD-2022-00019)."
+    },
+    {
+      "rule": "SEC006",
+      "document": "Ordering.Cart",
+      "documentType": "Entity",
+      "message": "Entity 'Ordering.Cart' has PII-sounding attributes (ContactEmail) but no access rules."
     },
     {
       "rule": "SEC006",

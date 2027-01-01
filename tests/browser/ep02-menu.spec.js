@@ -88,7 +88,8 @@ test('US-023 error: the browser receives the numbers only, no orders or contact 
   await expect(page.locator('.kpi')).toHaveCount(4);
   await page.waitForTimeout(500);
   expect(bodies.join('')).toContain('Storefront.HomeView');
-  expect(bodies.join('')).not.toMatch(/Ordering\.Order"|@example\.com|ContactName/);
+  // Objects and values; the description of the model, which names every attribute of a form, is no data.
+  expect(bodies.join('')).not.toMatch(/"objectType":"Ordering\.|@example\.com|"ContactName":\{[^}]*"value":"/);
 });
 
 test('US-025 main: tabs, counts, cards and prices', async ({ page }) => {
