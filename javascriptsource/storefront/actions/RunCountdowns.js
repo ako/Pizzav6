@@ -23,7 +23,7 @@ export async function RunCountdowns() {
 	    for (const e of document.querySelectorAll("[data-left]")) {
 	        if (!ends.has(e)) ends.set(e, Date.now() + Number(e.dataset.left) * 1000);
 	        const left = Math.max(0, Math.round((ends.get(e) - Date.now()) / 1000));
-	        const text = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+	        const text = left === 0 ? "Any moment now" : String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
 	        if (e.textContent !== text) e.textContent = text;
 	    }
 	}, 250);

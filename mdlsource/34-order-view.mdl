@@ -97,7 +97,9 @@ begin
   $Seconds = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
   $Countdown = call microflow Ordering.SUB_MinutesSeconds("Seconds" = $Seconds);
   $At = call java action Ordering.FormatStoreTime("Moment" = addSeconds([%CurrentDateTime%], $Seconds), "Pattern" = 'HH:mm');
-  change $View ("EtaHtml" = '<span data-left="' + toString($Seconds) + '">' + $Countdown + '</span>', "EtaAt" = $At);
+  declare $IsOpen Boolean = not($View/IsFinal) and $Order/Status != Ordering.OrderStatus.PAYMENT_PENDING and $Order/Status != Ordering.OrderStatus.PAYMENT_FAILED;
+  declare $Clock String = '<span data-left="' + toString($Seconds) + '">' + (if $Seconds = 0 then 'Any moment now' else $Countdown) + '</span>';
+  change $View ("EtaHtml" = $Clock, "EtaAt" = $At, "HasEta" = $IsOpen, "TrackingEtaHtml" = if $IsOpen then $Clock else '--:--');
 end;
 
 /** What the guest reads when the order is cancelled, and in the question before cancelling. */
@@ -156,6 +158,7 @@ begin
     "LogHtml" = $Log, "KitchenText" = $Kitchen, "QueuePosition" = $QueueLine);
   call microflow Storefront.SUB_RefreshPayment("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshPipeline("View" = $View, "Order" = $Order, "Settings" = $Settings);
+  call microflow Storefront.SUB_RefreshRoute("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshEta("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshCancel("View" = $View, "Order" = $Order);
   change $View refresh;

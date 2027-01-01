@@ -62,9 +62,12 @@ create or modify non-persistent entity Storefront.OrderView (
   "RolledTitle": String(80), "RolledLead": String(80), "RolledText": String(300),
   /** The option for the next attempt: a wallet or a test card; set by the browser. */
   "Choice": String(20), "ChoiceFor": Integer default 0,
-  "QueuePosition": String(3), "EtaHtml": String(100), "EtaAt": String(5), "KitchenText": String(60),
+  "QueuePosition": String(3), "EtaHtml": String(100), "EtaAt": String(5), "HasEta": Boolean default false, "TrackingEtaHtml": String(100), "KitchenText": String(60),
   "CancelTitle": String(60), "CancelText": String(200), "CancelButton": String(20),
   "RolledBackBanner": String(400),
-  "PipelineHtml": String(unlimited), "DetailHtml": String(unlimited)
+  "PipelineHtml": String(unlimited), "DetailHtml": String(unlimited),
+  /** The map of a delivery: how far the courier is (0 to 100) and who it is. */
+  "MapState": String(10), "DestinationLabel": String(80), "RoutePercent": Integer default 0, "HasCourierPin": Boolean default false,
+  "CourierHandle": String(30), "CourierIcon": String(20), "CourierHtml": String(unlimited), "DistanceText": String(10)
 );
 grant read *, write ("Choice") on entity Storefront.OrderView to Storefront.Guest;

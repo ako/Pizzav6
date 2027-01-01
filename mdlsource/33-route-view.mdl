@@ -1,0 +1,53 @@
+mdl 1;
+
+/** Courier, vehicle and what the courier does, as HTML. Never a phone number (BR-TRK-10). */
+create or modify microflow Storefront.SUB_CourierHtml("Order": Ordering.Order, "Courier": Ordering.Courier) returns String as $Html
+folder 'Orders'
+begin
+  if $Courier = empty or $Order/Status = Ordering.OrderStatus.CANCELLED then
+    return '';
+  end if;
+  declare $Doing String = if $Order/Status = Ordering.OrderStatus.DELIVERED then '' else if $Courier/Status = Ordering.CourierStatus.TO_STORE then 'On the way to the store' else if $Courier/Status = Ordering.CourierStatus.AT_STORE then 'At the store' else 'Delivering';
+  return '<span class="av"><span class="ms" aria-hidden="true">' + (if $Courier/VehicleType = Ordering.VehicleType.CAR then 'directions_car' else if $Courier/VehicleType = Ordering.VehicleType.E_BIKE then 'pedal_bike' else 'moped')
+    + '</span></span><div><div style="font-weight:700">' + $Courier/NodeHandle + '</div><div class="t-small c-muted">' + $Courier/Name + ' · ' + (if $Courier/VehicleType = Ordering.VehicleType.CAR then 'Car' else if $Courier/VehicleType = Ordering.VehicleType.E_BIKE then 'E-bike' else 'Scooter') + (if $Courier/Plate = empty or $Courier/Plate = '' then '' else ' · ' + $Courier/Plate) + '</div>'
+    + (if $Doing = '' then '' else '<div class="t-small c-info story-only">' + $Doing + '</div>') + '</div>';
+end;
+
+/** What happens after the kitchen, as HTML: waiting for a courier, or the ride with its progress. */
+create or modify microflow Storefront.SUB_RideHtml("Order": Ordering.Order, "Courier": Ordering.Courier, "Settings": Simulation.SimulationSettings) returns String as $Html
+folder 'Orders'
+begin
+  if $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY then
+    declare $Percent String = toString($Order/RouteProgressPercent);
+    return '<span class="t-small">' + (if $Courier = empty then 'Your courier' else $Courier/NodeHandle) + ' is on the way</span><div class="progress" role="progressbar" aria-valuenow="' + $Percent + '" aria-valuemin="0" aria-valuemax="100" aria-label="Route progress"><i style="width:'
+      + $Percent + '%;background:var(--info)"></i></div><span class="c-info" style="font-weight:700">' + $Percent + '%</span>';
+  elsif $Order/Status != Ordering.OrderStatus.READY_FOR_DISPATCH then
+    return '';
+  elsif $Courier = empty then
+    return '<span class="t-small">Packed on the dispatch shelf. Waiting for courier.</span>';
+  elsif $Courier/Status = Ordering.CourierStatus.AT_STORE then
+    return '<span class="t-small">Packed on the dispatch shelf. ' + $Courier/NodeHandle + ' is picking up your order.</span>';
+  end if;
+  $Left = call microflow Simulation.SUB_CourierSeconds("Order" = $Order, "Settings" = $Settings);
+  $Timer = call microflow Ordering.SUB_MinutesSeconds("Seconds" = round($Left));
+  return '<span class="t-small">Packed on the dispatch shelf. ' + $Courier/NodeHandle + ' is arriving at the kitchen (<span data-left="' + toString(round($Left)) + '">' + $Timer + '</span>).</span>';
+end;
+
+/** The map, the courier and the distance of a delivery (BR-TRK-09, BR-TRK-10). */
+create or modify microflow Storefront.SUB_RefreshRoute("View": Storefront.OrderView, "Order": Ordering.Order, "Settings": Simulation.SimulationSettings)
+folder 'Orders'
+begin
+  if $Order/OrderType != Ordering.OrderType.DELIVERY then
+    return;
+  end if;
+  retrieve $Courier from $Order/Ordering.Order_Courier;
+  $CourierHtml = call microflow Storefront.SUB_CourierHtml("Order" = $Order, "Courier" = $Courier);
+  $RideHtml = call microflow Storefront.SUB_RideHtml("Order" = $Order, "Courier" = $Courier, "Settings" = $Settings);
+  declare $IsDelivered Boolean = $Order/Status = Ordering.OrderStatus.DELIVERED;
+  declare $IsMoving Boolean = $Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY;
+  declare $Percent Integer = if $IsDelivered then 100 else if $IsMoving then $Order/RouteProgressPercent else 0;
+  change $View ("CourierHtml" = $CourierHtml, "CourierHandle" = if $Courier = empty then '' else $Courier/NodeHandle, "CourierIcon" = if $Courier = empty then '' else if $Courier/VehicleType = Ordering.VehicleType.CAR then 'directions_car' else if $Courier/VehicleType = Ordering.VehicleType.E_BIKE then 'pedal_bike' else 'moped',
+    "DetailHtml" = $View/DetailHtml + $RideHtml, "DestinationLabel" = $Order/AddressLine1, "RoutePercent" = $Percent, "HasCourierPin" = $IsMoving or $IsDelivered,
+    "MapState" = if $IsMoving or $Order/Status = Ordering.OrderStatus.READY_FOR_DISPATCH then 'LIVE' else if $IsDelivered then 'ARRIVED' else 'STANDBY',
+    "DistanceText" = formatDecimal($Order/DistanceMiles * (100 - $Percent) div 100, '0.0') + ' mi');
+end;

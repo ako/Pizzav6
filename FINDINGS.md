@@ -81,3 +81,10 @@ Each item was seen in this project and is worked around in the files named.
   in a text template must be doubled, a `}` must not. The US-093 test now reads the text as well.
 - **A microflow that locks an order works on its own copy of the object**: a test has to retrieve the order again before it compares.
 - **The stages run in the order quality check, oven, queue** within one tick, so no order takes two steps in one second.
+
+## EP-13 Couriers
+
+- **HTML that is replaced has no CSS transition.** A new `html` value makes new elements, so a marker drawn that way jumps. The
+  marker carries its route in `data-route` and a small script (`RunMap`) moves it between two refreshes.
+- **A whole delivery takes almost six minutes at speed 2**, so its browser test lives in a file of its own that starts first.
+- **`mxcli test` takes port 8081** for its own app; a second copy of the app must use another port.

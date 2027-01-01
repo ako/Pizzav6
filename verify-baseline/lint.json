@@ -150,12 +150,6 @@
     },
     {
       "rule": "ARCH002",
-      "document": "Ordering.Courier",
-      "documentType": "Entity",
-      "message": "Entity 'Courier' has no microflows handling data changes. Data may be saved directly from pages without validation."
-    },
-    {
-      "rule": "ARCH002",
       "document": "Ordering.DeliveryZone",
       "documentType": "Entity",
       "message": "Entity 'DeliveryZone' has no microflows handling data changes. Data may be saved directly from pages without validation."
@@ -779,6 +773,12 @@
       "message": "Attribute 'OrderView.OrderNumber' has default value '0'. Use a BCR_ microflow to set defaults instead."
     },
     {
+      "rule": "CONV002",
+      "document": "Storefront.OrderView",
+      "documentType": "Entity",
+      "message": "Attribute 'OrderView.RoutePercent' has default value '0'. Use a BCR_ microflow to set defaults instead."
+    },
+    {
       "rule": "CONV003",
       "document": "Storefront.AllergenNotice",
       "documentType": "Page",
@@ -1140,6 +1140,12 @@
     },
     {
       "rule": "CONV009",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentType": "Microflow",
+      "message": "Microflow 'SUB_AdvanceCourier' has 17 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV009",
       "document": "Storefront.ACT_Choose",
       "documentType": "Microflow",
       "message": "Microflow 'ACT_Choose' has 23 activities (convention max: 15). Split into sub-microflows."
@@ -1196,13 +1202,25 @@
       "rule": "CONV009",
       "document": "Storefront.SUB_RefreshOrderView",
       "documentType": "Microflow",
-      "message": "Microflow 'SUB_RefreshOrderView' has 17 activities (convention max: 15). Split into sub-microflows."
+      "message": "Microflow 'SUB_RefreshOrderView' has 18 activities (convention max: 15). Split into sub-microflows."
     },
     {
       "rule": "CONV009",
       "document": "Storefront.SUB_RefreshSheet",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_RefreshSheet' has 25 activities (convention max: 15). Split into sub-microflows."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickCouriers",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickCouriers' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
+    },
+    {
+      "rule": "CONV010",
+      "document": "Simulation.ACT_TickCouriers",
+      "documentType": "Microflow",
+      "message": "ACT_ microflow 'ACT_TickCouriers' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1948,6 +1966,41 @@
     },
     {
       "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceCourier' is captioned with its whole condition ($Courier/Status != Ordering.CourierStatus.AT_STORE and $Percent \u003e $Courier/TripProgressPercent). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceCourier' is captioned with its whole condition ($Courier/Status = Ordering.CourierStatus.AT_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceCourier' is captioned with its whole condition ($Courier/Status = Ordering.CourierStatus.DELIVERING). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceCourier' is captioned with its whole condition ($Courier/Status = Ordering.CourierStatus.RETURNING). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_AdvanceCourier' is captioned with its whole condition ($Courier/Status = Ordering.CourierStatus.TO_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Simulation.SUB_AdvancePayment",
       "documentId": "dfd66b36-e292-4f8a-971e-793e5882f1d6",
       "documentType": "microflow",
@@ -1994,6 +2047,20 @@
       "documentId": "d53136d0-856b-453d-8ed9-33897ad7c5b9",
       "documentType": "microflow",
       "message": "Exclusive split in 'Simulation.SUB_EtaSeconds' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_HandOver",
+      "documentId": "bbe06503-2ede-41ff-b269-5305dcb070de",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_HandOver' is captioned with its whole condition ($Courier/Status != Ordering.CourierStatus.AT_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Simulation.SUB_LogMilestone",
+      "documentId": "7b4be2bb-a3fb-4d51-95c0-313bf39d7aa1",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Simulation.SUB_LogMilestone' is captioned with its whole condition ($Order/RouteProgressPercent \u003e= $Milestone or $Percent \u003c $Milestone or $Percent \u003e= 100). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2123,6 +2190,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_CourierHtml",
+      "documentId": "a2a7c3c5-919f-40fa-a720-def918aa6637",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_CourierHtml' is captioned with its whole condition ($Courier = empty or $Order/Status = Ordering.OrderStatus.CANCELLED). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_EditedLine",
       "documentId": "5cb288c3-bad1-4dfa-9a23-522c325bd560",
       "documentType": "microflow",
@@ -2179,6 +2253,13 @@
     },
     {
       "rule": "CONV012",
+      "document": "Storefront.SUB_RefreshRoute",
+      "documentId": "87a7ea5b-b6a2-4d1c-972f-32e574740a85",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RefreshRoute' is captioned with its whole condition ($Order/OrderType != Ordering.OrderType.DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
       "document": "Storefront.SUB_RefreshSheet",
       "documentId": "e6e674e6-113a-44a7-8ff7-300635d6d01f",
       "documentType": "microflow",
@@ -2190,6 +2271,27 @@
       "documentId": "6cba409f-9f50-43e7-86f1-cd2b8248fba3",
       "documentType": "microflow",
       "message": "Exclusive split in 'Storefront.SUB_RefreshZone' is captioned with its whole condition ($Cart/Zip = empty or not(isMatch($Cart/Zip, '[0-9]{5}'))). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_RideHtml",
+      "documentId": "16e73c01-af8b-4cd6-8ca1-95520f7d2af7",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RideHtml' is captioned with its whole condition ($Courier/Status = Ordering.CourierStatus.AT_STORE). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_RideHtml",
+      "documentId": "16e73c01-af8b-4cd6-8ca1-95520f7d2af7",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RideHtml' is captioned with its whole condition ($Order/Status != Ordering.OrderStatus.READY_FOR_DISPATCH). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
+    },
+    {
+      "rule": "CONV012",
+      "document": "Storefront.SUB_RideHtml",
+      "documentId": "16e73c01-af8b-4cd6-8ca1-95520f7d2af7",
+      "documentType": "microflow",
+      "message": "Exclusive split in 'Storefront.SUB_RideHtml' is captioned with its whole condition ($Order/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY). Studio Pro draws the caption inside the diamond, where a long condition wraps mid-token."
     },
     {
       "rule": "CONV012",
@@ -2659,6 +2761,12 @@
     },
     {
       "rule": "CUSTOM002",
+      "document": "Storefront.NAV_TrackingOpened",
+      "documentType": "Nanoflow",
+      "message": "Nanoflow 'NAV_TrackingOpened' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+    },
+    {
+      "rule": "CUSTOM002",
       "document": "Storefront.NAV_TypedCheckout",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NAV_TypedCheckout' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2775,7 +2883,7 @@
       "rule": "DESIGN001",
       "document": "Storefront.OrderView",
       "documentType": "Entity",
-      "message": "Entity 'OrderView' has 40 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'OrderView' has 50 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "DESIGN001",
@@ -2788,6 +2896,13 @@
       "document": "Storefront.OrderConfirmation",
       "documentType": "page",
       "message": "Widget div1 on Storefront.OrderConfirmation has a literal colour in its style: background: rgba(0,0,0,.4)"
+    },
+    {
+      "rule": "MDL-FLOW01",
+      "document": "Simulation.SUB_AdvanceCourier",
+      "documentId": "75f88536-7d7b-457b-b585-03139aec743d",
+      "documentType": "microflow",
+      "message": "'Simulation.SUB_AdvanceCourier': 2 branches of a decision at (1580, 200) rejoin at one shared point before the decision's own merge, so the block cannot be nested. DESCRIBE renders it as nested IFs and drops the path that enters the shared part early — the described flow is not the flow you drew [recombinable, overlap 2 node(s)]"
     },
     {
       "rule": "MDL-FLOW01",
@@ -3053,7 +3168,7 @@
       "rule": "MPR019",
       "document": "Ordering.Courier",
       "documentType": "entity",
-      "message": "'Ordering.Courier.Status' is filtered on by an XPath constraint (retrieve action in Storefront.DS_Home) and no index leads with it, so each query scans the table."
+      "message": "'Ordering.Courier.Status' is filtered on by an XPath constraint (retrieve action in Simulation.ACT_TickCouriers) and no index leads with it, so each query scans the table."
     },
     {
       "rule": "MPR019",
@@ -3102,6 +3217,13 @@
       "document": "Ordering.PaymentAttempt",
       "documentType": "entity",
       "message": "'Ordering.PaymentAttempt.Status' is filtered on by an XPath constraint (retrieve action in Ordering.SUB_Refund) and no index leads with it, so each query scans the table."
+    },
+    {
+      "rule": "PERF002",
+      "document": "Simulation.SUB_AssignCouriers",
+      "documentId": "02773bfb-5c4b-4965-bcb5-6e4b2064b8eb",
+      "documentType": "microflow",
+      "message": "Microflow 'Simulation.SUB_AssignCouriers' retrieves Ordering.Courier from the database inside the loop over $Waiting: one query per item."
     },
     {
       "rule": "PERF002",

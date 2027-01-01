@@ -1,0 +1,313 @@
+mdl 1;
+
+/**
+ * @test BR-ORD-16 the courier that is free longest gets the order; CU-05 is never sent
+ * @expect $Assigned = 1
+ * @expect $Sent/Code = 'CU-02'
+ * @expect $AlexNow/Status = Ordering.CourierStatus.TO_STORE
+ * @expect $Sofia/Status = Ordering.CourierStatus.AVAILABLE
+ * @expect $Mei/Status = Ordering.CourierStatus.OFF_DUTY
+ * @expect $Carried = $Order
+ * @expect $Last/Message = 'Courier Alex // Node-v2 assigned. Arriving at the store in 00:30.'
+ * @expect $Event/Message = 'Assigned Alex // Node-v2 to MX-99201'
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+retrieve $Alex from Ordering.Courier where Code = 'CU-02' first;
+change $Alex ("Status" = Ordering.CourierStatus.AVAILABLE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -600), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -600)) commit;
+retrieve $Sofia from Ordering.Courier where Code = 'CU-03' first;
+change $Sofia ("Status" = Ordering.CourierStatus.AVAILABLE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -300), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -300)) commit;
+$Order = create Ordering.Order ("OrderNumber" = 99201, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -5), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5));
+commit $Order;
+$Assigned = call microflow Simulation.SUB_AssignCouriers("Settings" = $Settings);
+retrieve $Stored from Ordering.Order where OrderNumber = 99201 first;
+retrieve $Sent from $Stored/Ordering.Order_Courier;
+retrieve $AlexNow from Ordering.Courier where Code = 'CU-02' first;
+retrieve $Carried from $AlexNow/Ordering.Courier_CurrentOrder;
+retrieve $Mei from Ordering.Courier where Code = 'CU-05' first;
+retrieve $Event from Simulation.SimulationEvent where Simulation.SimulationEvent_Order = $Order first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test BR-SIM-24 two orders and one courier: the order that was ready first goes
+ * @expect $Assigned = 1
+ * @expect $ForOld != empty
+ * @expect $ForNew = empty
+ * @expect $NewNow/Status = Ordering.OrderStatus.READY_FOR_DISPATCH
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+retrieve $Alex from Ordering.Courier where Code = 'CU-02' first;
+change $Alex ("Status" = Ordering.CourierStatus.AVAILABLE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -60), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -60)) commit;
+$New = create Ordering.Order ("OrderNumber" = 99202, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -5), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5));
+commit $New;
+$Old = create Ordering.Order ("OrderNumber" = 99203, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -50), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -50));
+commit $Old;
+$Assigned = call microflow Simulation.SUB_AssignCouriers("Settings" = $Settings);
+retrieve $OldNow from Ordering.Order where OrderNumber = 99203 first;
+retrieve $NewNow from Ordering.Order where OrderNumber = 99202 first;
+retrieve $ForOld from $OldNow/Ordering.Order_Courier;
+retrieve $ForNew from $NewNow/Ordering.Order_Courier;
+/
+
+/**
+ * @test BR-ORD-16 error: with every courier on the road the order waits
+ * @expect $Assigned = 0
+ * @expect $Courier = empty
+ * @expect $Now/Status = Ordering.OrderStatus.READY_FOR_DISPATCH
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99204, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -5), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5));
+commit $Order;
+$Assigned = call microflow Simulation.SUB_AssignCouriers("Settings" = $Settings);
+retrieve $Stored from Ordering.Order where OrderNumber = 99204 first;
+retrieve $Courier from $Stored/Ordering.Order_Courier;
+retrieve $Now from Ordering.Order where OrderNumber = 99204 first;
+/
+
+/**
+ * @test A courier is at the store after 30 seconds, not after 20
+ * @expect $Early = Ordering.CourierStatus.TO_STORE
+ * @expect $Percent = 66
+ * @expect $Courier/Status = Ordering.CourierStatus.AT_STORE
+ * @expect $Last/Message = 'Courier Alex // Node-v2 is at the store.'
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99205, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -20), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -20));
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.TO_STORE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -20), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -20), Ordering.Courier_CurrentOrder = $Order) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+declare $Early Enumeration(Ordering.CourierStatus) = $Courier/Status;
+declare $Percent Integer = $Courier/TripProgressPercent;
+change $Courier ("TimerAnchorAt" = addSeconds([%CurrentDateTime%], -30)) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+/
+
+/**
+ * @test T-14 handover after 5 seconds at the store
+ * @expect $Now/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY
+ * @expect $Now/DispatchedAt != empty
+ * @expect $Now/RouteProgressPercent = 0
+ * @expect $Courier/Status = Ordering.CourierStatus.DELIVERING
+ * @expect $Change/ActorName = 'sim/dispatch'
+ * @expect $Last/Message = 'On the way. Distance 2.8 mi.'
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99206, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -40), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -40));
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.AT_STORE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -5), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5), Ordering.Courier_CurrentOrder = $Order) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Order sort by Seq desc first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+retrieve $Now from Ordering.Order where OrderNumber = 99206 first;
+/
+
+/**
+ * @test BR-ORD-15 error: a courier that is not at the store cannot take the order
+ * @expect not($Done)
+ * @expect $Now/Status = Ordering.OrderStatus.READY_FOR_DISPATCH
+ * @expect $Courier/Status = Ordering.CourierStatus.TO_STORE
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99207, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.READY_FOR_DISPATCH, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -40), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -40));
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.TO_STORE, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -5), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -5), Ordering.Courier_CurrentOrder = $Order) commit;
+$Done = call microflow Simulation.SUB_HandOver("Courier" = $Courier, "Order" = $Order);
+retrieve $Now from Ordering.Order where OrderNumber = 99207 first;
+/
+
+/**
+ * @test The ride to 94105 takes 172 seconds: halfway after 86, with a line at 25 and 50 %
+ * @expect $Now/RouteProgressPercent = 50
+ * @expect $Now/Status = Ordering.OrderStatus.OUT_FOR_DELIVERY
+ * @expect $LineCount = 2
+ * @expect $Last/Message = '1.4 mi to go. ETA 01:26.'
+ * @expect $Eta >= 85 and $Eta <= 86
+ * @expect $Trip1 = 172
+ * @expect $Trip2 = 86
+ * @expect $Trip10 = 18
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99208, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -86), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -86));
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.DELIVERING, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -86), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -86), Ordering.Courier_CurrentOrder = $Order) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+retrieve $Logs from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and Tag = 'COURIER';
+$LineCount = count $Logs;
+$Eta = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+$Trip1 = call microflow Simulation.SUB_TripSeconds("Settings" = $Settings, "DistanceMiles" = 2.8);
+change $Settings ("SpeedFactor" = 2);
+$Trip2 = call microflow Simulation.SUB_TripSeconds("Settings" = $Settings, "DistanceMiles" = 2.8);
+change $Settings ("SpeedFactor" = 10);
+$Trip10 = call microflow Simulation.SUB_TripSeconds("Settings" = $Settings, "DistanceMiles" = 2.8);
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+retrieve $Now from Ordering.Order where OrderNumber = 99208 first;
+/
+
+/**
+ * @test BR-SIM-26 progress of a route never goes back
+ * @expect $Now/RouteProgressPercent = 70
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99209, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -60), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -60), "RouteProgressPercent" = 70);
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.DELIVERING, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -60), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -60), Ordering.Courier_CurrentOrder = $Order) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+retrieve $Now from Ordering.Order where OrderNumber = 99209 first;
+/
+
+/**
+ * @test T-15 delivered at 100 %; the courier keeps the order on the way back and is free after as long a ride
+ * @expect $Now/Status = Ordering.OrderStatus.DELIVERED
+ * @expect $Now/RouteProgressPercent = 100
+ * @expect $Now/CompletedAt != empty
+ * @expect $Now/PipelineSeconds > 0
+ * @expect $AfterDelivery = Ordering.CourierStatus.RETURNING
+ * @expect $Kept
+ * @expect $StillBack = Ordering.CourierStatus.RETURNING
+ * @expect $Courier/Status = Ordering.CourierStatus.AVAILABLE
+ * @expect $Nothing = empty
+ * @expect $Last/Message = 'Delivered. Enjoy your build!'
+ * @expect $Event/Message = 'MX-99210 delivered to 94105 by Alex // Node-v2'
+ */
+retrieve $Seeded from Ordering.Order where Status = 'READY_FOR_DISPATCH';
+loop $SeedOrder in $Seeded
+begin
+  change $SeedOrder ("Status" = Ordering.OrderStatus.DELIVERED);
+end loop;
+commit $Seeded;
+retrieve $Team from Ordering.Courier where Status != 'OFF_DUTY';
+loop $Member in $Team
+begin
+  change $Member ("Status" = Ordering.CourierStatus.RETURNING);
+end loop;
+commit $Team;
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1);
+$Order = create Ordering.Order ("OrderNumber" = 99210, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.DELIVERY, "Status" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "Zip" = '94105', "DistanceMiles" = 2.8, "ReadyAt" = addSeconds([%CurrentDateTime%], -172), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -172), "PaidAt" = addSeconds([%CurrentDateTime%], -400));
+commit $Order;
+retrieve $Courier from Ordering.Courier where Code = 'CU-02' first;
+change $Courier ("Status" = Ordering.CourierStatus.DELIVERING, "StatusChangedAt" = addSeconds([%CurrentDateTime%], -172), "TimerProgress" = 0, "TripProgressPercent" = 0, "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -172), Ordering.Courier_CurrentOrder = $Order) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+declare $AfterDelivery Enumeration(Ordering.CourierStatus) = $Courier/Status;
+retrieve $Carried from $Courier/Ordering.Courier_CurrentOrder;
+declare $Kept Boolean = $Carried = $Order;
+change $Courier ("TimerAnchorAt" = addSeconds([%CurrentDateTime%], -165)) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+declare $StillBack Enumeration(Ordering.CourierStatus) = $Courier/Status;
+change $Courier ("TimerAnchorAt" = addSeconds([%CurrentDateTime%], -172)) commit;
+call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+retrieve $Nothing from $Courier/Ordering.Courier_CurrentOrder;
+retrieve $Event from Simulation.SimulationEvent where Simulation.SimulationEvent_Order = $Order first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order sort by Seq desc first;
+retrieve $Now from Ordering.Order where OrderNumber = 99210 first;
+/

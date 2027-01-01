@@ -1,0 +1,23 @@
+mdl 1;
+
+/** Keeps the courier on its route: the marker glides to the position of the last update. The store is at 28/66 and the destination at 78/26 percent of the map. */
+create or modify javascript action Storefront.RunMap() returns Boolean platform Web as $$
+if (window.gitPizzaMap) return false;
+window.gitPizzaMap = true;
+setInterval(() => {
+    for (const pin of document.querySelectorAll("[data-route]")) {
+        const part = Number(pin.dataset.route) / 100;
+        const left = `${28 + 50 * part}%`;
+        if (pin.style.left !== left) { pin.style.left = left; pin.style.top = `${66 - 40 * part}%`; }
+    }
+}, 100);
+return true;
+$$;
+
+create or modify nanoflow Storefront.NAV_TrackingOpened() folder 'Orders'
+begin
+  call nanoflow Storefront.NAV_PageOpened("NavKey" = 'track');
+  call javascript action Storefront.RunCountdowns();
+  call javascript action Storefront.RunMap();
+end;
+grant execute on nanoflow Storefront.NAV_TrackingOpened to Storefront.Guest;

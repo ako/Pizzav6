@@ -1,0 +1,146 @@
+mdl 1;
+
+/** Gives a courier another status, restarts the timer and writes the server log line (LITE-CFG-05). The order stays with the courier until it is available again. */
+create or modify microflow Simulation.SUB_ChangeCourier("Courier": Ordering.Courier, "ToStatus": Enumeration(Ordering.CourierStatus), "Order": Ordering.Order)
+folder 'Couriers'
+begin
+  log info node 'Simulation' 'COURIER {1} {2} -> {3}{4}' with ({1} = $Courier/Code, {2} = toString($Courier/Status), {3} = toString($ToStatus), {4} = if $Order = empty then '' else ' order=MX-' + toString($Order/OrderNumber));
+  change $Courier ("Status" = $ToStatus, "StatusChangedAt" = [%CurrentDateTime%], "TripProgressPercent" = 0, "TimerProgress" = 0, "TimerAnchorAt" = [%CurrentDateTime%],
+    Ordering.Courier_CurrentOrder = if $ToStatus = Ordering.CourierStatus.AVAILABLE then empty else $Order) commit;
+end;
+
+/** Seconds of the ride or wait a courier is in. */
+create or modify microflow Simulation.SUB_RideSeconds("Courier": Ordering.Courier, "Order": Ordering.Order, "Settings": Simulation.SimulationSettings) returns Integer as $Seconds
+folder 'Couriers'
+begin
+  $ToStore = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/CourierToStore, "SpeedFactor" = $Settings/SpeedFactor);
+  $Handover = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/Handover, "SpeedFactor" = $Settings/SpeedFactor);
+  $Trip = call microflow Simulation.SUB_TripSeconds("Settings" = $Settings, "DistanceMiles" = if $Order = empty then 0 else $Order/DistanceMiles);
+  return if $Courier/Status = Ordering.CourierStatus.TO_STORE then $ToStore else if $Courier/Status = Ordering.CourierStatus.AT_STORE then $Handover else $Trip;
+end;
+
+/** Sends a courier to the store for an order. */
+create or modify microflow Simulation.SUB_Assign("Order": Ordering.Order, "Courier": Ordering.Courier, "Timer": String)
+folder 'Couriers'
+begin
+  change $Order (Ordering.Order_Courier = $Courier) commit;
+  call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.TO_STORE, "Order" = $Order);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'ROUTER', "Message" = 'Courier ' + $Courier/NodeHandle + ' assigned. Arriving at the store in ' + $Timer + '.');
+  call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.COURIER_ASSIGNED, "Message" = 'Assigned ' + $Courier/NodeHandle + ' to MX-' + toString($Order/OrderNumber));
+end;
+
+/** Pairs waiting orders with free couriers: the order that was ready first gets the courier that is free longest (BR-ORD-16). Returns how many pairs were made. */
+create or modify microflow Simulation.SUB_AssignCouriers("Settings": Simulation.SimulationSettings) returns Integer as $Assigned
+folder 'Couriers'
+begin
+  declare $Number Integer = 0;
+  $Ride = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/CourierToStore, "SpeedFactor" = $Settings/SpeedFactor);
+  $Timer = call microflow Ordering.SUB_MinutesSeconds("Seconds" = $Ride);
+  retrieve $Waiting from Ordering.Order where Status = 'READY_FOR_DISPATCH' and not(Ordering.Order_Courier/Ordering.Courier) sort by ReadyAt asc, OrderNumber asc;
+  loop $Order in $Waiting
+  begin
+    retrieve $Courier from Ordering.Courier where Status = 'AVAILABLE' sort by StatusChangedAt asc, Code asc first;
+    if $Courier != empty then
+      call microflow Simulation.SUB_Assign("Order" = $Order, "Courier" = $Courier, "Timer" = $Timer);
+      set $Number = $Number + 1;
+    end if;
+  end loop;
+  return $Number;
+end;
+
+/** The courier is at the store. */
+create or modify microflow Simulation.SUB_CourierArrives("Courier": Ordering.Courier, "Order": Ordering.Order)
+folder 'Couriers'
+begin
+  call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.AT_STORE, "Order" = $Order);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'ROUTER', "Message" = 'Courier ' + $Courier/NodeHandle + ' is at the store.');
+  call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.COURIER_ARRIVED, "Message" = $Courier/NodeHandle + ' arrived at the store for MX-' + toString($Order/OrderNumber));
+end;
+
+/** The courier takes the order: T-14. Only a courier that is at the store can (BR-ORD-15). */
+create or modify microflow Simulation.SUB_HandOver("Courier": Ordering.Courier, "Order": Ordering.Order) returns Boolean as $Done
+folder 'Couriers'
+begin
+  if $Courier/Status != Ordering.CourierStatus.AT_STORE then
+    return false;
+  end if;
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.OUT_FOR_DELIVERY, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/dispatch', "Reason" = empty);
+  if $Done then
+    change $Order ("RouteProgressPercent" = 0) commit;
+    call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.DELIVERING, "Order" = $Order);
+    call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'ROUTER', "Message" = 'Handed over to ' + $Courier/NodeHandle + '.');
+    call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'COURIER', "Message" = 'On the way. Distance ' + formatDecimal($Order/DistanceMiles, '0.0') + ' mi.');
+  end if;
+  return $Done;
+end;
+
+/** One line in the log when a quarter, half and three quarters of the way are done. */
+create or modify microflow Simulation.SUB_LogMilestone("Order": Ordering.Order, "Milestone": Integer, "Percent": Integer, "SecondsLeft": Integer)
+folder 'Couriers'
+begin
+  if $Order/RouteProgressPercent >= $Milestone or $Percent < $Milestone or $Percent >= 100 then
+    return;
+  end if;
+  $Eta = call microflow Ordering.SUB_MinutesSeconds("Seconds" = $SecondsLeft);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'COURIER', "Message" = formatDecimal($Order/DistanceMiles * (100 - $Percent) div 100, '0.0') + ' mi to go. ETA ' + $Eta + '.');
+end;
+
+/** The courier gets closer; at 100 % the order is delivered: T-15. Progress never goes back (BR-SIM-26). */
+create or modify microflow Simulation.SUB_Drive("Courier": Ordering.Courier, "Order": Ordering.Order, "Percent": Integer, "SecondsLeft": Integer)
+folder 'Couriers'
+begin
+  call microflow Simulation.SUB_LogMilestone("Order" = $Order, "Milestone" = 25, "Percent" = $Percent, "SecondsLeft" = $SecondsLeft);
+  call microflow Simulation.SUB_LogMilestone("Order" = $Order, "Milestone" = 50, "Percent" = $Percent, "SecondsLeft" = $SecondsLeft);
+  call microflow Simulation.SUB_LogMilestone("Order" = $Order, "Milestone" = 75, "Percent" = $Percent, "SecondsLeft" = $SecondsLeft);
+  if $Percent > $Order/RouteProgressPercent then
+    change $Order ("RouteProgressPercent" = $Percent) commit;
+  end if;
+  if $Percent < 100 then
+    return;
+  end if;
+  $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.DELIVERED, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/courier', "Reason" = empty);
+  call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.SUCCESS, "Tag" = 'DEPLOY', "Message" = 'Delivered. Enjoy your build!');
+  call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.RETURNING, "Order" = $Order);
+  call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.DELIVERY_COMPLETED, "Message" = 'MX-' + toString($Order/OrderNumber) + ' delivered to ' + $Order/Zip + ' by ' + $Courier/NodeHandle);
+end;
+
+/** One step for one courier. */
+create or modify microflow Simulation.SUB_AdvanceCourier("Courier": Ordering.Courier, "Settings": Simulation.SimulationSettings)
+folder 'Couriers'
+begin
+  retrieve $Order from $Courier/Ordering.Courier_CurrentOrder;
+  if $Order = empty then
+    call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.AVAILABLE, "Order" = empty);
+    return;
+  end if;
+  $Seconds = call microflow Simulation.SUB_RideSeconds("Courier" = $Courier, "Order" = $Order, "Settings" = $Settings);
+  $Progress = call microflow Simulation.SUB_Progress("Progress" = $Courier/TimerProgress, "AnchorAt" = $Courier/TimerAnchorAt, "EffectiveSeconds" = $Seconds);
+  declare $Percent Integer = if $Progress >= 1 then 100 else floor($Progress * 100);
+  if $Courier/Status != Ordering.CourierStatus.AT_STORE and $Percent > $Courier/TripProgressPercent then
+    change $Courier ("TripProgressPercent" = $Percent) commit;
+  end if;
+  if $Courier/Status = Ordering.CourierStatus.DELIVERING then
+    call microflow Simulation.SUB_Drive("Courier" = $Courier, "Order" = $Order, "Percent" = $Percent, "SecondsLeft" = if $Progress >= 1 then 0 else round((1 - $Progress) * $Seconds));
+  elsif $Percent < 100 then
+    return;
+  elsif $Courier/Status = Ordering.CourierStatus.TO_STORE then
+    call microflow Simulation.SUB_CourierArrives("Courier" = $Courier, "Order" = $Order);
+  elsif $Courier/Status = Ordering.CourierStatus.AT_STORE then
+    $Done = call microflow Simulation.SUB_HandOver("Courier" = $Courier, "Order" = $Order);
+  elsif $Courier/Status = Ordering.CourierStatus.RETURNING then
+    call microflow Simulation.SUB_ChangeCourier("Courier" = $Courier, "ToStatus" = Ordering.CourierStatus.AVAILABLE, "Order" = empty);
+  end if;
+end;
+
+/** Every second: every courier that is on its way or at the store, then new assignments. */
+create or modify microflow Simulation.ACT_TickCouriers()
+folder 'Clock'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  retrieve $Busy from Ordering.Courier where Status != 'AVAILABLE' and Status != 'OFF_DUTY' sort by Code asc;
+  loop $Courier in $Busy
+  begin
+    call microflow Simulation.SUB_AdvanceCourier("Courier" = $Courier, "Settings" = $Settings);
+  end loop;
+  $Assigned = call microflow Simulation.SUB_AssignCouriers("Settings" = $Settings);
+end;

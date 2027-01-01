@@ -6,13 +6,13 @@ CREATE OR MODIFY PAGE Storefront.OrderTracking FOLDER 'Orders' (
   Url: 'track/{Token}',
   Class: 'scr-09'
 ) {
-  CONTAINER div111 (Class: 'page') {
+  CONTAINER div170 (Class: 'page') {
     DATAVIEW dvOrder (DataSource: microflow Storefront.DS_OrderByToken(Token = $Token), Class: 'dc') {
       CONTAINER div3 (Class: 'panel panel-pad', Style: 'max-width:640px;margin:40px auto', Visible: not($currentObject/IsFound)) {
         DYNAMICTEXT txt1 (Content: 'ERROR 404 // DEPLOYMENT_NOT_FOUND', RenderMode: H1, Class: 't-h2 c-error')
         DYNAMICTEXT txt2 (Content: 'This tracking link is invalid, or the order no longer exists (the demo may have been reset).', RenderMode: Paragraph, Class: 't-body-long mt-8')
       }
-      CONTAINER div110 (Class: 'dc', Visible: $currentObject/IsFound) {
+      CONTAINER div169 (Class: 'dc', Visible: $currentObject/IsFound) {
         CONTAINER div17 (Class: 'trk-head') {
           CONTAINER div13 {
             CONTAINER div5 (Class: 't-micro c-muted') {
@@ -105,7 +105,7 @@ CREATE OR MODIFY PAGE Storefront.OrderTracking FOLDER 'Orders' (
             }
           }
         }
-        CONTAINER div109 (Class: 'trk') {
+        CONTAINER div168 (Class: 'trk') {
           CONTAINER div95 (Class: 'stack-lg') {
             HTMLELEMENT section76 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel panel-pad') {
               attribute at65 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''pw-t''')
@@ -152,28 +152,121 @@ CREATE OR MODIFY PAGE Storefront.OrderTracking FOLDER 'Orders' (
               }
             }
           }
-          CONTAINER div108 (Class: 'stack-lg') {
-            CONTAINER section107 (Class: 'panel panel-pad', Visible: $currentObject/Status = 'QUEUED', RenderMode: Section) {
-              HTMLELEMENT button105 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
-                attribute at96 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                attribute at97 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
-                event ev98 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
-                tagcontentcontainer c104 {
-                  HTMLELEMENT span102 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                    attribute at99 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+          CONTAINER div167 (Class: 'stack-lg') {
+            HTMLELEMENT section154 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel', Visible: $currentObject/IsDelivery) {
+              attribute at96 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Simulated map''')
+              tagcontentcontainer c153 {
+                CONTAINER div104 (Class: 'between', Style: 'padding:12px 16px;border-bottom:1px solid var(--border)') {
+                  DYNAMICTEXT txt97 (Content: 'GEOLOCATION', Class: 't-label')
+                  HTMLELEMENT span102 (tagName: 'span', tagContentMode: 'container', Class: 'badge st-deployed', Visible: $currentObject/MapState = 'LIVE') {
                     tagcontentcontainer c101 {
-                      DYNAMICTEXT txt100 (Content: 'undo')
+                      HTMLELEMENT span99 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                        attribute at98 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                      }
+                      DYNAMICTEXT txt100 (Content: 'LIVE')
                     }
                   }
-                  DYNAMICTEXT txt103 (Content: 'Rollback order')
+                  DYNAMICTEXT txt103 (Content: '{1}', ContentParams: ({1} = MapState), Class: 'badge st-queued', Visible: $currentObject/MapState != 'LIVE')
+                }
+                CONTAINER div138 (Class: 'map-well', Style: 'border-radius:0') {
+                  HTMLELEMENT img107 (tagName: 'img', Class: 'map-base') {
+                    attribute at105 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/map-sf-dark.jpg''')
+                    attribute at106 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+                  }
+                  HTMLELEMENT div109 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<svg viewBox=''0 0 100 100'' preserveAspectRatio=''none''><line x1=''28'' y1=''66'' x2=''78'' y2=''26''/></svg>', Class: 'route story-only') {
+                    attribute at108 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  }
+                  CONTAINER div117 (Class: 'map-pin store', Style: 'left:28%;top:66%') {
+                    HTMLELEMENT span115 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                      tagcontentcontainer c114 {
+                        HTMLELEMENT span113 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                          attribute at110 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c112 {
+                            DYNAMICTEXT txt111 (Content: 'local_pizza')
+                          }
+                        }
+                      }
+                    }
+                    DYNAMICTEXT txt116 (Content: 'MISSION_KITCHEN', Class: 'nm')
+                  }
+                  CONTAINER div125 (Class: 'map-pin dest', Style: 'left:78%;top:26%') {
+                    HTMLELEMENT span123 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                      tagcontentcontainer c122 {
+                        HTMLELEMENT span121 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                          attribute at118 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c120 {
+                            DYNAMICTEXT txt119 (Content: 'location_on')
+                          }
+                        }
+                      }
+                    }
+                    DYNAMICTEXT txt124 (Content: '{1}', ContentParams: ({1} = DestinationLabel), Class: 'nm')
+                  }
+                  CONTAINER div127 (Class: 't-micro c-muted', Style: 'position:absolute;left:12px;bottom:10px;background:var(--surface-lowest);padding:4px 8px', Visible: not($currentObject/HasCourierPin) and $currentObject/Status != 'CANCELLED') {
+                    DYNAMICTEXT txt126 (Content: 'The live map starts when the courier picks up your order.')
+                  }
+                  HTMLELEMENT div137 (tagName: 'div', tagContentMode: 'container', Class: 'map-pin courier', Visible: $currentObject/HasCourierPin) {
+                    attribute at128 (attributeName: 'data-route', attributeValueType: 'expression', attributeValueExpression: 'toString($currentObject/RoutePercent)')
+                    tagcontentcontainer c136 {
+                      HTMLELEMENT span134 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                        tagcontentcontainer c133 {
+                          HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                            attribute at129 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                            tagcontentcontainer c131 {
+                              DYNAMICTEXT txt130 (Content: '{1}', ContentParams: ({1} = CourierIcon))
+                            }
+                          }
+                        }
+                      }
+                      DYNAMICTEXT txt135 (Content: '{1}', ContentParams: ({1} = CourierHandle), Class: 'nm')
+                    }
+                  }
+                }
+                CONTAINER div151 (Class: 'eta-row', Visible: not($currentObject/IsFinal)) {
+                  CONTAINER div145 {
+                    CONTAINER div140 (Class: 't-label c-secondary') {
+                      DYNAMICTEXT txt139 (Content: 'ESTIMATED_ETA')
+                    }
+                    HTMLELEMENT div142 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = TrackingEtaHtml), Class: 't-price-lg c-green') {
+                      attribute at141 (attributeName: 'data-zero', attributeValueType: 'expression', attributeValueExpression: '''Any moment now''')
+                    }
+                    CONTAINER div144 (Class: 't-micro c-muted', Visible: $currentObject/HasEta) {
+                      DYNAMICTEXT txt143 (Content: '~{1} · demo time', ContentParams: ({1} = EtaAt))
+                    }
+                  }
+                  CONTAINER div150 (Style: 'text-align:right') {
+                    CONTAINER div147 (Class: 't-label c-secondary') {
+                      DYNAMICTEXT txt146 (Content: 'DISTANCE_REMAINING')
+                    }
+                    CONTAINER div149 (Style: 'font-weight:700') {
+                      DYNAMICTEXT txt148 (Content: '{1}', ContentParams: ({1} = DistanceText))
+                    }
+                  }
+                }
+                HTMLELEMENT div152 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = CourierHtml), Class: 'courier', Visible: $currentObject/CourierHtml != '')
+              }
+            }
+            CONTAINER section166 (Class: 'panel panel-pad', Visible: $currentObject/Status = 'QUEUED', RenderMode: Section) {
+              HTMLELEMENT button164 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
+                attribute at155 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                attribute at156 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+                event ev157 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
+                tagcontentcontainer c163 {
+                  HTMLELEMENT span161 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                    attribute at158 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c160 {
+                      DYNAMICTEXT txt159 (Content: 'undo')
+                    }
+                  }
+                  DYNAMICTEXT txt162 (Content: 'Rollback order')
                 }
               }
-              DYNAMICTEXT txt106 (Content: 'You can cancel until baking starts; you get a full refund (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
+              DYNAMICTEXT txt165 (Content: 'You can cancel until baking starts; you get a full refund (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
             }
           }
         }
       }
-      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'track'), seconds: 3, onTick: call nanoflow Storefront.NAV_PollTracking(View = $currentObject))
+      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_TrackingOpened(), seconds: 3, onTick: call nanoflow Storefront.NAV_PollTracking(View = $currentObject))
     }
   }
 };
