@@ -1,0 +1,20 @@
+mdl 1;
+
+/** Every second: a simulated customer collects the orders that wait long enough at the counter: T-16 (SIM-06). */
+create or modify microflow Simulation.ACT_TickPickups()
+folder 'Clock'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  $Seconds = call microflow Simulation.SUB_EffectiveSeconds("Seconds" = $Settings/PickupArrival, "SpeedFactor" = $Settings/SpeedFactor);
+  retrieve $Waiting from Ordering.Order where Status = 'READY_FOR_PICKUP' sort by ReadyAt asc, OrderNumber asc;
+  loop $Order in $Waiting
+  begin
+    $Progress = call microflow Simulation.SUB_Progress("Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "EffectiveSeconds" = $Seconds);
+    if $Progress >= 1 then
+      $Done = call microflow Ordering.SUB_ChangeStatus("Order" = $Order, "ToStatus" = Ordering.OrderStatus.PICKED_UP, "ActorType" = Ordering.ActorType.SIMULATOR, "ActorName" = 'sim/pickup', "Reason" = empty);
+      call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.INFO, "Tag" = 'COUNTER', "Message" = 'Customer arrived for pickup.');
+      call microflow Ordering.SUB_Log("Order" = $Order, "Level" = Ordering.LogLevel.SUCCESS, "Tag" = 'DEPLOY', "Message" = 'Picked up. Enjoy your build!');
+      call microflow Simulation.SUB_AddEvent("Order" = $Order, "EventType" = Simulation.EventType.PICKUP_COMPLETED, "Message" = 'MX-' + toString($Order/OrderNumber) + ' collected by the customer');
+    end if;
+  end loop;
+end;

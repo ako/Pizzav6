@@ -10,6 +10,11 @@ create or modify persistent entity Storefront.GuestSession (
   "CartLabel": String(40),
   "LatestOrder": String(10),
   "LatestToken": String(32),
+  /** The order that ./track.log opens: the one placed, looked up or opened last. */
+  "TrackToken": String(32),
+  /** The order in the build panel of the home page and when the panel last showed it. */
+  "BuildOrder": Integer default 0,
+  "BuildSeenAt": DateTime,
   "LatestStatus": String(20),
   "LatestStatusPlain": String(40),
   "LatestStatusClass": String(40),
@@ -67,6 +72,13 @@ begin
   $Cart = call microflow Storefront.SUB_GetCart();
   retrieve $Session from Storefront.GuestSession where Storefront.GuestSession_User = $currentUser first;
   retrieve $Access from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser and IsPlacedHere = true() sort by GrantedAt desc first;
+  retrieve $LastOpened from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser sort by OpenedAt desc first;
+  if $LastOpened != empty then
+    retrieve $TrackOrder from $LastOpened/Ordering.OrderAccess_Order;
+    change $Session ("TrackToken" = $TrackOrder/TrackingToken);
+  else
+    change $Session ("TrackToken" = empty);
+  end if;
   change $Session (
     "FooterYear" = formatDateTime([%CurrentDateTime%], 'yyyy'),
     "CartCount" = $Cart/ItemCount,

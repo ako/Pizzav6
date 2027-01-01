@@ -1,0 +1,65 @@
+mdl 1;
+
+/** True while lookups are stopped: the last five failures were within ten minutes and the last one is less than ten minutes ago (BR-TRK-19). */
+create or modify microflow Storefront.SUB_IsLookupBlocked("User": System.User) returns Boolean as $IsBlocked
+folder 'Orders'
+begin
+  retrieve $Failures from Storefront.FailedLookup where Storefront.FailedLookup_User = $User sort by FailedAt desc limit 5;
+  $Number = count $Failures;
+  if $Number < 5 then
+    return false;
+  end if;
+  $Last = head $Failures;
+  $OldestFirst = sort $Failures by FailedAt asc;
+  $First = head $OldestFirst;
+  return minutesBetween($First/FailedAt, $Last/FailedAt) < 10 and secondsBetween($Last/FailedAt, [%CurrentDateTime%]) < 600;
+end;
+
+/** The guest order with this number and email address. Orders of simulated customers are never found (LITE-SEC-05). */
+create or modify microflow Ordering.SUB_FindOrder("OrderNumber": Integer, "Email": String) returns Ordering.Order as $Found
+folder 'Status'
+begin
+  retrieve $Order from Ordering.Order where OrderNumber = $OrderNumber and Source != 'SIMULATOR' first;
+  if $Order = empty or toLowerCase(trim($Email)) != toLowerCase($Order/ContactEmail) then
+    return empty;
+  end if;
+  return $Order;
+end;
+
+create or modify microflow Storefront.DS_Lookup() returns Storefront.Lookup as $Lookup
+folder 'Orders'
+begin
+  $Lookup = create Storefront.Lookup ();
+  return $Lookup;
+end;
+
+/** Looks an order up. The answer does not say which of the two values is wrong. */
+create or modify microflow Storefront.ACT_FindOrder("Lookup": Storefront.Lookup, "Number": String, "Email": String)
+folder 'Orders'
+begin
+  declare $Asked String = toUpperCase(trim($Number));
+  declare $Mail String = trim($Email);
+  change $Lookup ("Problem" = empty, "Token" = empty, "AskedFor" = if length($Asked) > 20 then substring($Asked, 0, 20) else $Asked,
+    "NumberError" = if $Asked = '' then 'ORDER_NUMBER is required' else if not(isMatch($Asked, '(MX-?)?[0-9]{1,9}')) then 'ORDER_NUMBER must look like MX-1048.' else empty,
+    "EmailError" = if $Mail = '' then 'CONTACT_EMAIL is required' else if not(isMatch($Mail, '[^@ ]+@[^@ ]+[.][^@ .]{2,}')) then 'CONTACT_EMAIL is not a valid email address' else empty);
+  if $Lookup/NumberError != empty or $Lookup/EmailError != empty then
+    change $Lookup refresh;
+    return;
+  end if;
+  $IsBlocked = call microflow Storefront.SUB_IsLookupBlocked("User" = $currentUser);
+  if $IsBlocked then
+    change $Lookup ("Problem" = 'BLOCKED') refresh;
+    return;
+  end if;
+  $Order = call microflow Ordering.SUB_FindOrder("OrderNumber" = parseInteger(replaceAll($Asked, '[^0-9]', '')), "Email" = $Mail);
+  if $Order = empty then
+    $Failure = create Storefront.FailedLookup ("FailedAt" = [%CurrentDateTime%], Storefront.FailedLookup_User = $currentUser);
+    commit $Failure;
+    change $Lookup ("Problem" = 'NOT_FOUND') refresh;
+    return;
+  end if;
+  call microflow Storefront.SUB_GrantAccess("Order" = $Order, "IsPlacedHere" = false);
+  change $Lookup ("Token" = $Order/TrackingToken) refresh;
+end;
+grant execute on microflow Storefront.DS_Lookup to Storefront.Guest;
+grant execute on microflow Storefront.ACT_FindOrder to Storefront.Guest;

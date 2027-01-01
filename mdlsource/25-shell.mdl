@@ -247,7 +247,7 @@ CREATE OR MODIFY SNIPPET Storefront.SN_Explorer FOLDER 'Shell' (
             HTMLELEMENT a84 (tagName: 'a', tagContentMode: 'container') {
               attribute at70 (attributeName: 'href', attributeValueType: 'template', attributeValueTemplate: '/p/track/{1}', attributeValueTemplateParams: ({1} = LatestToken))
               attribute at71 (attributeName: 'title', attributeValueType: 'template', attributeValueTemplate: 'Track order {1}', attributeValueTemplateParams: ({1} = LatestOrder))
-              event ev72 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Track(Session = $currentObject))
+              event ev72 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_TrackLatest(Session = $currentObject))
               tagcontentcontainer c83 {
                 DYNAMICTEXT txt73 (Content: '{1}', ContentParams: ({1} = LatestOrder))
                 HTMLELEMENT span82 (tagName: 'span', tagContentMode: 'container', DynamicClasses: $currentObject/LatestStatusClass) {

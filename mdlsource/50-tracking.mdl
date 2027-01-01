@@ -6,267 +6,452 @@ CREATE OR MODIFY PAGE Storefront.OrderTracking FOLDER 'Orders' (
   Url: 'track/{Token}',
   Class: 'scr-09'
 ) {
-  CONTAINER div170 (Class: 'page') {
+  CONTAINER div295 (Class: 'page') {
     DATAVIEW dvOrder (DataSource: microflow Storefront.DS_OrderByToken(Token = $Token), Class: 'dc') {
-      CONTAINER div3 (Class: 'panel panel-pad', Style: 'max-width:640px;margin:40px auto', Visible: not($currentObject/IsFound)) {
+      CONTAINER div21 (Class: 'panel panel-pad', Style: 'max-width:640px;margin:40px auto', Visible: not($currentObject/IsFound) and not($currentObject/IsForeign)) {
         DYNAMICTEXT txt1 (Content: 'ERROR 404 // DEPLOYMENT_NOT_FOUND', RenderMode: H1, Class: 't-h2 c-error')
         DYNAMICTEXT txt2 (Content: 'This tracking link is invalid, or the order no longer exists (the demo may have been reset).', RenderMode: Paragraph, Class: 't-body-long mt-8')
+        CONTAINER div8 (Class: 'code', Style: 'font-family:monospace;font-weight:500') {
+          DYNAMICTEXT txt3 (Content: '$', Class: 'c-muted')
+          DYNAMICTEXT txt4 (Content: ' git log --grep=')
+          DYNAMICTEXT txt5 (Content: '"{1}"', ContentParams: ({1} = AskedFor), Class: 's')
+          CONTAINER div7 (Class: 'c-error') {
+            DYNAMICTEXT txt6 (Content: 'fatal: bad revision')
+          }
+        }
+        CONTAINER div20 (Class: 'row mt-16') {
+          HTMLELEMENT a14 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-primary') {
+            attribute at9 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/p/track''')
+            attribute at10 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Find my order''')
+            event ev11 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_Lookup())
+            tagcontentcontainer c13 {
+              DYNAMICTEXT txt12 (Content: 'git log --grep')
+            }
+          }
+          HTMLELEMENT a19 (tagName: 'a', tagContentMode: 'container', Class: 'btn btn-ghost') {
+            attribute at15 (attributeName: 'href', attributeValueType: 'expression', attributeValueExpression: '''/''')
+            event ev16 (eventName: 'onClick', eventAction: show page Storefront.Home)
+            tagcontentcontainer c18 {
+              DYNAMICTEXT txt17 (Content: 'RETURN_TO_MAIN')
+            }
+          }
+        }
       }
-      CONTAINER div169 (Class: 'dc', Visible: $currentObject/IsFound) {
-        CONTAINER div17 (Class: 'trk-head') {
-          CONTAINER div13 {
-            CONTAINER div5 (Class: 't-micro c-muted') {
-              DYNAMICTEXT txt4 (Content: './track.log')
+      CONTAINER div294 (Class: 'dc', Visible: $currentObject/IsFound) {
+        CONTAINER div46 (Class: 'trk-head') {
+          CONTAINER div31 {
+            CONTAINER div23 (Class: 't-micro c-muted') {
+              DYNAMICTEXT txt22 (Content: './track.log')
             }
-            DYNAMICTEXT txt6 (Content: 'DEPLOYMENT_STATUS', RenderMode: H1, Class: 't-display c-primary', Style: 'font-size:clamp(28px,5vw,48px)')
-            CONTAINER div12 (Class: 't-small mt-8') {
-              DYNAMICTEXT txt7 (Content: 'ORDER: ')
-              DYNAMICTEXT txt8 (Content: '{1}', ContentParams: ({1} = Number), Class: 'c-primary')
-              DYNAMICTEXT txt9 (Content: ' | COMMIT: ')
-              DYNAMICTEXT txt10 (Content: '{1}', ContentParams: ({1} = Hash), Class: 'c-green')
-              DYNAMICTEXT txt11 (Content: ' | PLACED: {1} | {2}', ContentParams: ({1} = PlacedText, {2} = TypeLabel))
-            }
-          }
-          CONTAINER div16 (Class: 'row') {
-            DYNAMICTEXT txt14 (Content: '{1}', ContentParams: ({1} = StatusLabel), DynamicClasses: $currentObject/StatusClass)
-            DYNAMICTEXT txt15 (Content: '{1}', ContentParams: ({1} = StatusPlain), Class: 't-small c-secondary')
-          }
-        }
-        HTMLELEMENT div29 (tagName: 'div', tagContentMode: 'container', Class: 'notice warn mt-16', Visible: $currentObject/Status = 'PAYMENT_PENDING') {
-          attribute at18 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
-          tagcontentcontainer c28 {
-            HTMLELEMENT span22 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-              attribute at19 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-              tagcontentcontainer c21 {
-                DYNAMICTEXT txt20 (Content: 'hourglass_top')
-              }
-            }
-            CONTAINER div27 {
-              HTMLELEMENT strong25 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
-                tagcontentcontainer c24 {
-                  DYNAMICTEXT txt23 (Content: 'STAGED — Processing payment…')
-                }
-              }
-              DYNAMICTEXT txt26 (Content: ' The pipeline starts as soon as the simulated payment is confirmed.')
+            DYNAMICTEXT txt24 (Content: 'DEPLOYMENT_STATUS', RenderMode: H1, Class: 't-display c-primary', Style: 'font-size:clamp(28px,5vw,48px)')
+            CONTAINER div30 (Class: 't-small mt-8') {
+              DYNAMICTEXT txt25 (Content: 'ORDER: ')
+              DYNAMICTEXT txt26 (Content: '{1}', ContentParams: ({1} = Number), Class: 'c-primary')
+              DYNAMICTEXT txt27 (Content: ' | COMMIT: ')
+              DYNAMICTEXT txt28 (Content: '{1}', ContentParams: ({1} = Hash), Class: 'c-green')
+              DYNAMICTEXT txt29 (Content: ' | PLACED: {1} | {2}', ContentParams: ({1} = PlacedText, {2} = TypeLabel))
             }
           }
-        }
-        HTMLELEMENT div52 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'PAYMENT_FAILED') {
-          attribute at30 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
-          tagcontentcontainer c51 {
-            HTMLELEMENT span34 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-              attribute at31 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-              tagcontentcontainer c33 {
-                DYNAMICTEXT txt32 (Content: 'credit_card_off')
-              }
-            }
-            CONTAINER div50 (Style: 'flex:1') {
-              HTMLELEMENT strong37 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
-                tagcontentcontainer c36 {
-                  DYNAMICTEXT txt35 (Content: 'PAYMENT_FAILED //')
-                }
-              }
-              DYNAMICTEXT txt38 (Content: ' {1}. Retry the payment or cancel the order.', ContentParams: ({1} = FailureText))
-              CONTAINER div49 (Class: 'row mt-8') {
-                HTMLELEMENT button43 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-sm') {
-                  attribute at39 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                  event ev40 (eventName: 'onClick', eventAction: show page Storefront.PaymentSheet(View = $currentObject))
-                  tagcontentcontainer c42 {
-                    DYNAMICTEXT txt41 (Content: 'Retry payment')
+          CONTAINER div45 (Class: 'row') {
+            HTMLELEMENT span38 (tagName: 'span', tagContentMode: 'container', DynamicClasses: $currentObject/StatusClass) {
+              tagcontentcontainer c37 {
+                HTMLELEMENT span35 (tagName: 'span', tagContentMode: 'container') {
+                  attribute at32 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c34 {
+                    DYNAMICTEXT txt33 (Content: '●')
                   }
                 }
-                HTMLELEMENT button48 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-sm story-only') {
-                  attribute at44 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                  event ev45 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
-                  tagcontentcontainer c47 {
-                    DYNAMICTEXT txt46 (Content: 'Cancel order')
+                DYNAMICTEXT txt36 (Content: '{1}', ContentParams: ({1} = StatusLabel))
+              }
+            }
+            DYNAMICTEXT txt39 (Content: '{1}', ContentParams: ({1} = StatusPlain), Class: 't-small c-secondary')
+            HTMLELEMENT span44 (tagName: 'span', tagContentMode: 'container', Class: 'chip tag-badge', Visible: not($currentObject/IsFinal)) {
+              tagcontentcontainer c43 {
+                HTMLELEMENT span41 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                  attribute at40 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                }
+                DYNAMICTEXT txt42 (Content: 'LIVE PIPELINE MONITORING')
+              }
+            }
+          }
+        }
+        HTMLELEMENT div58 (tagName: 'div', tagContentMode: 'container', Class: 'notice warn mt-16', Visible: $currentObject/Status = 'PAYMENT_PENDING') {
+          attribute at47 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c57 {
+            HTMLELEMENT span51 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at48 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c50 {
+                DYNAMICTEXT txt49 (Content: 'hourglass_top')
+              }
+            }
+            CONTAINER div56 {
+              HTMLELEMENT strong54 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c53 {
+                  DYNAMICTEXT txt52 (Content: 'STAGED — Processing payment…')
+                }
+              }
+              DYNAMICTEXT txt55 (Content: ' The pipeline starts as soon as the simulated payment is confirmed.')
+            }
+          }
+        }
+        HTMLELEMENT div77 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'PAYMENT_FAILED') {
+          attribute at59 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+          tagcontentcontainer c76 {
+            HTMLELEMENT span63 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at60 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c62 {
+                DYNAMICTEXT txt61 (Content: 'credit_card_off')
+              }
+            }
+            CONTAINER div75 (Style: 'flex:1') {
+              HTMLELEMENT strong66 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c65 {
+                  DYNAMICTEXT txt64 (Content: 'PAYMENT_FAILED //')
+                }
+              }
+              DYNAMICTEXT txt67 (Content: ' {1}. Retry the payment or cancel the order.', ContentParams: ({1} = FailureText))
+              DYNAMICTEXT txt68 (Content: ' This order will be rolled back automatically at {1} if not paid.', ContentParams: ({1} = ExpiresAt), Class: 'story-only')
+              CONTAINER div74 (Class: 'row mt-8') {
+                HTMLELEMENT button73 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-sm') {
+                  attribute at69 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  event ev70 (eventName: 'onClick', eventAction: show page Storefront.PaymentSheet(View = $currentObject))
+                  tagcontentcontainer c72 {
+                    DYNAMICTEXT txt71 (Content: 'Retry payment')
                   }
                 }
               }
             }
           }
         }
-        HTMLELEMENT div64 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'CANCELLED') {
-          attribute at53 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
-          tagcontentcontainer c63 {
-            HTMLELEMENT span57 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
-              attribute at54 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-              tagcontentcontainer c56 {
-                DYNAMICTEXT txt55 (Content: 'undo')
+        HTMLELEMENT div89 (tagName: 'div', tagContentMode: 'container', Class: 'notice error mt-16', Visible: $currentObject/Status = 'CANCELLED') {
+          attribute at78 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c88 {
+            HTMLELEMENT span82 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at79 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c81 {
+                DYNAMICTEXT txt80 (Content: 'undo')
               }
             }
-            CONTAINER div62 {
-              HTMLELEMENT strong60 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
-                tagcontentcontainer c59 {
-                  DYNAMICTEXT txt58 (Content: 'ROLLED_BACK — This order was rolled back.')
+            CONTAINER div87 {
+              HTMLELEMENT strong85 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c84 {
+                  DYNAMICTEXT txt83 (Content: 'ROLLED_BACK — This order was rolled back.')
                 }
               }
-              DYNAMICTEXT txt61 (Content: ' {1}', ContentParams: ({1} = RolledBackBanner))
+              DYNAMICTEXT txt86 (Content: ' {1}', ContentParams: ({1} = RolledBackBanner))
             }
           }
         }
-        CONTAINER div168 (Class: 'trk') {
-          CONTAINER div95 (Class: 'stack-lg') {
-            HTMLELEMENT section76 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel panel-pad') {
-              attribute at65 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''pw-t''')
-              tagcontentcontainer c75 {
-                HTMLELEMENT h269 (tagName: 'h2', tagContentMode: 'container', Class: 't-label c-secondary', Style: 'margin:0 0 24px') {
-                  attribute at66 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''pw-t''')
-                  tagcontentcontainer c68 {
-                    DYNAMICTEXT txt67 (Content: 'PIPELINE WORKFLOW')
-                  }
-                }
-                HTMLELEMENT div72 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PipelineHtml), Class: 'pipeline') {
-                  attribute at70 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''list''')
-                  attribute at71 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order pipeline''')
-                }
-                HTMLELEMENT div74 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = DetailHtml), Class: 'stage-detail', Visible: $currentObject/DetailHtml != '') {
-                  attribute at73 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
-                }
-              }
-            }
-            HTMLELEMENT section94 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'term') {
-              attribute at77 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order log''')
+        HTMLELEMENT div101 (tagName: 'div', tagContentMode: 'container', Class: 'notice success mt-16 story-only', Visible: $currentObject/Status = 'DELIVERED') {
+          attribute at90 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c100 {
+            HTMLELEMENT span94 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at91 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
               tagcontentcontainer c93 {
-                CONTAINER div85 (Class: 'term-bar') {
-                  HTMLELEMENT span83 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
-                    attribute at78 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c82 {
-                      HTMLELEMENT i79 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
-                      HTMLELEMENT i80 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
-                      HTMLELEMENT i81 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                DYNAMICTEXT txt92 (Content: 'done_all')
+              }
+            }
+            CONTAINER div99 {
+              HTMLELEMENT strong97 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c96 {
+                  DYNAMICTEXT txt95 (Content: 'DEPLOYED //')
+                }
+              }
+              DYNAMICTEXT txt98 (Content: ' Delivered at {1}. Enjoy your build!', ContentParams: ({1} = CompletedAt))
+            }
+          }
+        }
+        HTMLELEMENT div113 (tagName: 'div', tagContentMode: 'container', Class: 'notice success mt-16 story-only', Visible: $currentObject/Status = 'PICKED_UP') {
+          attribute at102 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''status''')
+          tagcontentcontainer c112 {
+            HTMLELEMENT span106 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at103 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c105 {
+                DYNAMICTEXT txt104 (Content: 'done_all')
+              }
+            }
+            CONTAINER div111 {
+              HTMLELEMENT strong109 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c108 {
+                  DYNAMICTEXT txt107 (Content: 'PULLED //')
+                }
+              }
+              DYNAMICTEXT txt110 (Content: ' Picked up at {1}. Enjoy your build!', ContentParams: ({1} = CompletedAt))
+            }
+          }
+        }
+        CONTAINER div293 (Class: 'trk') {
+          CONTAINER div148 (Class: 'stack-lg') {
+            HTMLELEMENT section125 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel panel-pad') {
+              attribute at114 (attributeName: 'aria-labelledby', attributeValueType: 'expression', attributeValueExpression: '''pw-t''')
+              tagcontentcontainer c124 {
+                HTMLELEMENT h2118 (tagName: 'h2', tagContentMode: 'container', Class: 't-label c-secondary', Style: 'margin:0 0 24px') {
+                  attribute at115 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''pw-t''')
+                  tagcontentcontainer c117 {
+                    DYNAMICTEXT txt116 (Content: 'PIPELINE WORKFLOW')
+                  }
+                }
+                HTMLELEMENT div121 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PipelineHtml), Class: 'pipeline') {
+                  attribute at119 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''list''')
+                  attribute at120 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order pipeline''')
+                }
+                HTMLELEMENT div123 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = DetailHtml), Class: 'stage-detail', Visible: $currentObject/DetailHtml != '') {
+                  attribute at122 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                }
+              }
+            }
+            HTMLELEMENT section147 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'term') {
+              attribute at126 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order log''')
+              tagcontentcontainer c146 {
+                CONTAINER div134 (Class: 'term-bar') {
+                  HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'dots') {
+                    attribute at127 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c131 {
+                      HTMLELEMENT i128 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                      HTMLELEMENT i129 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
+                      HTMLELEMENT i130 (tagName: '__customTag__', tagNameCustom: 'i', tagContentMode: 'container')
                     }
                   }
-                  DYNAMICTEXT txt84 (Content: 'bash — track.log', Style: 'margin-left:auto')
+                  DYNAMICTEXT txt133 (Content: 'bash — track.log', Style: 'margin-left:auto')
                 }
-                HTMLELEMENT div92 (tagName: 'div', tagContentMode: 'container', Class: 'term-body logbox') {
-                  attribute at86 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
-                  tagcontentcontainer c91 {
-                    HTMLELEMENT div87 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml))
-                    CONTAINER div90 (Class: 'c-green mt-8', Visible: not($currentObject/IsFinal)) {
-                      DYNAMICTEXT txt88 (Content: 'mxdev@pizza:~$ ')
-                      HTMLELEMENT span89 (tagName: 'span', tagContentMode: 'container', Class: 'cursor')
+                HTMLELEMENT button138 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-sm new-lines') {
+                  attribute at135 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                  tagcontentcontainer c137 {
+                    DYNAMICTEXT txt136 (Content: '▼ new lines')
+                  }
+                }
+                HTMLELEMENT div145 (tagName: 'div', tagContentMode: 'container', Class: 'term-body logbox') {
+                  attribute at139 (attributeName: 'aria-live', attributeValueType: 'expression', attributeValueExpression: '''polite''')
+                  tagcontentcontainer c144 {
+                    HTMLELEMENT div140 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LogHtml))
+                    CONTAINER div143 (Class: 'c-green mt-8', Visible: not($currentObject/IsFinal)) {
+                      DYNAMICTEXT txt141 (Content: 'mxdev@pizza:~$ ')
+                      HTMLELEMENT span142 (tagName: 'span', tagContentMode: 'container', Class: 'cursor')
                     }
                   }
                 }
               }
             }
           }
-          CONTAINER div167 (Class: 'stack-lg') {
-            HTMLELEMENT section154 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel', Visible: $currentObject/IsDelivery) {
-              attribute at96 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Simulated map''')
-              tagcontentcontainer c153 {
-                CONTAINER div104 (Class: 'between', Style: 'padding:12px 16px;border-bottom:1px solid var(--border)') {
-                  DYNAMICTEXT txt97 (Content: 'GEOLOCATION', Class: 't-label')
-                  HTMLELEMENT span102 (tagName: 'span', tagContentMode: 'container', Class: 'badge st-deployed', Visible: $currentObject/MapState = 'LIVE') {
-                    tagcontentcontainer c101 {
-                      HTMLELEMENT span99 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
-                        attribute at98 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+          CONTAINER div292 (Class: 'stack-lg') {
+            HTMLELEMENT section207 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel', Visible: $currentObject/IsDelivery) {
+              attribute at149 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Simulated map''')
+              tagcontentcontainer c206 {
+                CONTAINER div157 (Class: 'between', Style: 'padding:12px 16px;border-bottom:1px solid var(--border)') {
+                  DYNAMICTEXT txt150 (Content: 'GEOLOCATION', Class: 't-label')
+                  HTMLELEMENT span155 (tagName: 'span', tagContentMode: 'container', Class: 'badge st-deployed', Visible: $currentObject/MapState = 'LIVE') {
+                    tagcontentcontainer c154 {
+                      HTMLELEMENT span152 (tagName: 'span', tagContentMode: 'container', Class: 'live-dot') {
+                        attribute at151 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
                       }
-                      DYNAMICTEXT txt100 (Content: 'LIVE')
+                      DYNAMICTEXT txt153 (Content: 'LIVE')
                     }
                   }
-                  DYNAMICTEXT txt103 (Content: '{1}', ContentParams: ({1} = MapState), Class: 'badge st-queued', Visible: $currentObject/MapState != 'LIVE')
+                  DYNAMICTEXT txt156 (Content: '{1}', ContentParams: ({1} = MapState), Class: 'badge st-queued', Visible: $currentObject/MapState != 'LIVE')
                 }
-                CONTAINER div138 (Class: 'map-well', Style: 'border-radius:0') {
-                  HTMLELEMENT img107 (tagName: 'img', Class: 'map-base') {
-                    attribute at105 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/map-sf-dark.jpg''')
-                    attribute at106 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
+                CONTAINER div191 (Class: 'map-well', Style: 'border-radius:0') {
+                  HTMLELEMENT img160 (tagName: 'img', Class: 'map-base') {
+                    attribute at158 (attributeName: 'src', attributeValueType: 'expression', attributeValueExpression: '''/assets/illustrations/map-sf-dark.jpg''')
+                    attribute at159 (attributeName: 'alt', attributeValueType: 'expression', attributeValueExpression: '''''')
                   }
-                  HTMLELEMENT div109 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<svg viewBox=''0 0 100 100'' preserveAspectRatio=''none''><line x1=''28'' y1=''66'' x2=''78'' y2=''26''/></svg>', Class: 'route story-only') {
-                    attribute at108 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  HTMLELEMENT div162 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '<svg viewBox=''0 0 100 100'' preserveAspectRatio=''none''><line x1=''28'' y1=''66'' x2=''78'' y2=''26''/></svg>', Class: 'route story-only') {
+                    attribute at161 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
                   }
-                  CONTAINER div117 (Class: 'map-pin store', Style: 'left:28%;top:66%') {
-                    HTMLELEMENT span115 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
-                      tagcontentcontainer c114 {
-                        HTMLELEMENT span113 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                          attribute at110 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c112 {
-                            DYNAMICTEXT txt111 (Content: 'local_pizza')
+                  CONTAINER div170 (Class: 'map-pin store', Style: 'left:28%;top:66%') {
+                    HTMLELEMENT span168 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                      tagcontentcontainer c167 {
+                        HTMLELEMENT span166 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                          attribute at163 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c165 {
+                            DYNAMICTEXT txt164 (Content: 'local_pizza')
                           }
                         }
                       }
                     }
-                    DYNAMICTEXT txt116 (Content: 'MISSION_KITCHEN', Class: 'nm')
+                    DYNAMICTEXT txt169 (Content: 'MISSION_KITCHEN', Class: 'nm')
                   }
-                  CONTAINER div125 (Class: 'map-pin dest', Style: 'left:78%;top:26%') {
-                    HTMLELEMENT span123 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
-                      tagcontentcontainer c122 {
-                        HTMLELEMENT span121 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                          attribute at118 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                          tagcontentcontainer c120 {
-                            DYNAMICTEXT txt119 (Content: 'location_on')
+                  CONTAINER div178 (Class: 'map-pin dest', Style: 'left:78%;top:26%') {
+                    HTMLELEMENT span176 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                      tagcontentcontainer c175 {
+                        HTMLELEMENT span174 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                          attribute at171 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                          tagcontentcontainer c173 {
+                            DYNAMICTEXT txt172 (Content: 'location_on')
                           }
                         }
                       }
                     }
-                    DYNAMICTEXT txt124 (Content: '{1}', ContentParams: ({1} = DestinationLabel), Class: 'nm')
+                    DYNAMICTEXT txt177 (Content: '{1}', ContentParams: ({1} = DestinationLabel), Class: 'nm')
                   }
-                  CONTAINER div127 (Class: 't-micro c-muted', Style: 'position:absolute;left:12px;bottom:10px;background:var(--surface-lowest);padding:4px 8px', Visible: not($currentObject/HasCourierPin) and $currentObject/Status != 'CANCELLED') {
-                    DYNAMICTEXT txt126 (Content: 'The live map starts when the courier picks up your order.')
+                  CONTAINER div180 (Class: 't-micro c-muted', Style: 'position:absolute;left:12px;bottom:10px;background:var(--surface-lowest);padding:4px 8px', Visible: not($currentObject/HasCourierPin) and $currentObject/Status != 'CANCELLED') {
+                    DYNAMICTEXT txt179 (Content: 'The live map starts when the courier picks up your order.')
                   }
-                  HTMLELEMENT div137 (tagName: 'div', tagContentMode: 'container', Class: 'map-pin courier', Visible: $currentObject/HasCourierPin) {
-                    attribute at128 (attributeName: 'data-route', attributeValueType: 'expression', attributeValueExpression: 'toString($currentObject/RoutePercent)')
-                    tagcontentcontainer c136 {
-                      HTMLELEMENT span134 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
-                        tagcontentcontainer c133 {
-                          HTMLELEMENT span132 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                            attribute at129 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                            tagcontentcontainer c131 {
-                              DYNAMICTEXT txt130 (Content: '{1}', ContentParams: ({1} = CourierIcon))
+                  HTMLELEMENT div190 (tagName: 'div', tagContentMode: 'container', Class: 'map-pin courier', Visible: $currentObject/HasCourierPin) {
+                    attribute at181 (attributeName: 'data-route', attributeValueType: 'expression', attributeValueExpression: 'toString($currentObject/RoutePercent)')
+                    tagcontentcontainer c189 {
+                      HTMLELEMENT span187 (tagName: 'span', tagContentMode: 'container', Class: 'mk') {
+                        tagcontentcontainer c186 {
+                          HTMLELEMENT span185 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                            attribute at182 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                            tagcontentcontainer c184 {
+                              DYNAMICTEXT txt183 (Content: '{1}', ContentParams: ({1} = CourierIcon))
                             }
                           }
                         }
                       }
-                      DYNAMICTEXT txt135 (Content: '{1}', ContentParams: ({1} = CourierHandle), Class: 'nm')
+                      DYNAMICTEXT txt188 (Content: '{1}', ContentParams: ({1} = CourierHandle), Class: 'nm')
                     }
                   }
                 }
-                CONTAINER div151 (Class: 'eta-row', Visible: not($currentObject/IsFinal)) {
-                  CONTAINER div145 {
-                    CONTAINER div140 (Class: 't-label c-secondary') {
-                      DYNAMICTEXT txt139 (Content: 'ESTIMATED_ETA')
+                CONTAINER div204 (Class: 'eta-row', Visible: not($currentObject/IsFinal)) {
+                  CONTAINER div198 {
+                    CONTAINER div193 (Class: 't-label c-secondary') {
+                      DYNAMICTEXT txt192 (Content: 'ESTIMATED_ETA')
                     }
-                    HTMLELEMENT div142 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = TrackingEtaHtml), Class: 't-price-lg c-green') {
-                      attribute at141 (attributeName: 'data-zero', attributeValueType: 'expression', attributeValueExpression: '''Any moment now''')
+                    HTMLELEMENT div195 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = TrackingEtaHtml), Class: 't-price-lg c-green') {
+                      attribute at194 (attributeName: 'data-zero', attributeValueType: 'expression', attributeValueExpression: '''Any moment now''')
                     }
-                    CONTAINER div144 (Class: 't-micro c-muted', Visible: $currentObject/HasEta) {
-                      DYNAMICTEXT txt143 (Content: '~{1} · demo time', ContentParams: ({1} = EtaAt))
+                    CONTAINER div197 (Class: 't-micro c-muted', Visible: $currentObject/HasEta) {
+                      DYNAMICTEXT txt196 (Content: '~{1} · demo time', ContentParams: ({1} = EtaAt))
                     }
                   }
-                  CONTAINER div150 (Style: 'text-align:right') {
-                    CONTAINER div147 (Class: 't-label c-secondary') {
-                      DYNAMICTEXT txt146 (Content: 'DISTANCE_REMAINING')
+                  CONTAINER div203 (Style: 'text-align:right') {
+                    CONTAINER div200 (Class: 't-label c-secondary') {
+                      DYNAMICTEXT txt199 (Content: 'DISTANCE_REMAINING')
                     }
-                    CONTAINER div149 (Style: 'font-weight:700') {
-                      DYNAMICTEXT txt148 (Content: '{1}', ContentParams: ({1} = DistanceText))
+                    CONTAINER div202 (Style: 'font-weight:700') {
+                      DYNAMICTEXT txt201 (Content: '{1}', ContentParams: ({1} = DistanceText))
                     }
                   }
                 }
-                HTMLELEMENT div152 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = CourierHtml), Class: 'courier', Visible: $currentObject/CourierHtml != '')
+                HTMLELEMENT div205 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = CourierHtml), Class: 'courier', Visible: $currentObject/CourierHtml != '')
               }
             }
-            CONTAINER section166 (Class: 'panel panel-pad', Visible: $currentObject/Status = 'QUEUED', RenderMode: Section) {
-              HTMLELEMENT button164 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
-                attribute at155 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
-                attribute at156 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
-                event ev157 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
-                tagcontentcontainer c163 {
-                  HTMLELEMENT span161 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
-                    attribute at158 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
-                    tagcontentcontainer c160 {
-                      DYNAMICTEXT txt159 (Content: 'undo')
+            CONTAINER section233 (Class: 'panel panel-pad', Visible: not($currentObject/IsDelivery), RenderMode: Section) {
+              CONTAINER div213 (Class: 'section-label') {
+                HTMLELEMENT span211 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at208 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c210 {
+                    DYNAMICTEXT txt209 (Content: 'storefront')
+                  }
+                }
+                DYNAMICTEXT txt212 (Content: 'PICKUP // MISSION_KITCHEN')
+              }
+              CONTAINER div215 (Style: 'font-weight:700') {
+                DYNAMICTEXT txt214 (Content: 'Git Pizza MxDev — Mission Kitchen')
+              }
+              CONTAINER div217 (Class: 't-small c-secondary') {
+                DYNAMICTEXT txt216 (Content: '{1} · {2}', ContentParams: ({1} = StoreAddress, {2} = StorePhone))
+              }
+              CONTAINER div232 (Class: 'mt-16') {
+                CONTAINER div219 (Class: 't-label c-secondary', Visible: $currentObject/Status = 'READY_FOR_PICKUP') {
+                  DYNAMICTEXT txt218 (Content: 'READY_NOW')
+                }
+                CONTAINER div221 (Class: 't-price-lg c-green', Visible: $currentObject/Status = 'READY_FOR_PICKUP') {
+                  DYNAMICTEXT txt220 (Content: 'at the counter')
+                }
+                CONTAINER div223 (Class: 't-label c-secondary', Visible: $currentObject/Status = 'PICKED_UP') {
+                  DYNAMICTEXT txt222 (Content: 'PULLED')
+                }
+                CONTAINER div225 (Class: 't-price-lg c-green', Visible: $currentObject/Status = 'PICKED_UP') {
+                  DYNAMICTEXT txt224 (Content: 'done')
+                }
+                CONTAINER div227 (Class: 't-label c-secondary', Visible: $currentObject/Status != 'READY_FOR_PICKUP' and $currentObject/Status != 'PICKED_UP') {
+                  DYNAMICTEXT txt226 (Content: 'READY_AT')
+                }
+                HTMLELEMENT div228 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '~{1} ({2})', tagContentHTMLParams: ({1} = EtaAt, {2} = TrackingEtaHtml), Class: 't-price-lg c-green', Visible: $currentObject/HasEta and $currentObject/Status != 'READY_FOR_PICKUP')
+                CONTAINER div230 (Class: 't-price-lg c-green', Visible: not($currentObject/HasEta) and $currentObject/Status != 'PICKED_UP') {
+                  DYNAMICTEXT txt229 (Content: '--:--')
+                }
+                DYNAMICTEXT txt231 (Content: 'Show your commit hash {1} at the counter.', ContentParams: ({1} = Hash), RenderMode: Paragraph, Class: 't-small c-info story-only', Style: 'margin-bottom:0', Visible: $currentObject/Status = 'READY_FOR_PICKUP')
+              }
+            }
+            HTMLELEMENT section291 (tagName: '__customTag__', tagNameCustom: 'section', tagContentMode: 'container', Class: 'panel panel-pad') {
+              attribute at234 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Order configuration''')
+              tagcontentcontainer c290 {
+                CONTAINER div240 (Class: 'section-label') {
+                  HTMLELEMENT span238 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                    attribute at235 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    tagcontentcontainer c237 {
+                      DYNAMICTEXT txt236 (Content: 'inventory_2')
                     }
                   }
-                  DYNAMICTEXT txt162 (Content: 'Rollback order')
+                  DYNAMICTEXT txt239 (Content: 'ORDER CONFIGURATION')
+                }
+                HTMLELEMENT div241 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = LinesHtml), Class: 'dc')
+                HTMLELEMENT div242 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = TotalsHtml), Class: 'story-only')
+                CONTAINER div245 (Class: 'sum-total') {
+                  DYNAMICTEXT txt243 (Content: 'DEPLOYMENT_COST', Class: 't-label')
+                  DYNAMICTEXT txt244 (Content: '{1}', ContentParams: ({1} = Total), Class: 't-price-lg c-primary')
+                }
+                CONTAINER div247 (Class: 't-small c-secondary mt-8 story-only') {
+                  DYNAMICTEXT txt246 (Content: '{1}', ContentParams: ({1} = PaymentLine))
+                }
+                HTMLELEMENT div248 (tagName: 'div', tagContentMode: 'innerHTML', tagContentHTML: '{1}', tagContentHTMLParams: ({1} = PlaceHtml), Class: 't-small c-muted mt-8 story-only')
+                CONTAINER div258 (Class: 'row mt-16') {
+                  HTMLELEMENT button257 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-ghost btn-sm') {
+                    attribute at249 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    event ev250 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_OpenReceipt(View = $currentObject))
+                    tagcontentcontainer c256 {
+                      HTMLELEMENT span254 (tagName: 'span', tagContentMode: 'container', Class: 'ms sm') {
+                        attribute at251 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c253 {
+                          DYNAMICTEXT txt252 (Content: 'receipt_long')
+                        }
+                      }
+                      DYNAMICTEXT txt255 (Content: 'View receipt')
+                    }
+                  }
+                }
+                CONTAINER div275 (Class: 'dc', Visible: $currentObject/Status = 'QUEUED' or $currentObject/Status = 'PAYMENT_FAILED') {
+                  HTMLELEMENT hr259 (tagName: '__customTag__', tagNameCustom: 'hr', Class: 'div')
+                  HTMLELEMENT button269 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
+                    attribute at260 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at261 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+                    event ev262 (eventName: 'onClick', eventAction: call nanoflow Storefront.NAV_AskCancel(View = $currentObject, From = 'TRACK'))
+                    tagcontentcontainer c268 {
+                      HTMLELEMENT span266 (tagName: 'span', tagContentMode: 'container', Class: 'ms md') {
+                        attribute at263 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                        tagcontentcontainer c265 {
+                          DYNAMICTEXT txt264 (Content: 'undo')
+                        }
+                      }
+                      DYNAMICTEXT txt267 (Content: 'Rollback order')
+                    }
+                  }
+                  HTMLELEMENT p274 (tagName: 'p', tagContentMode: 'container', Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0') {
+                    tagcontentcontainer c273 {
+                      DYNAMICTEXT txt270 (Content: 'You can cancel until baking starts')
+                      DYNAMICTEXT txt271 (Content: '; you get a full refund (simulated).', Visible: $currentObject/Status = 'QUEUED')
+                      DYNAMICTEXT txt272 (Content: '.', Visible: $currentObject/Status != 'QUEUED')
+                    }
+                  }
+                }
+                CONTAINER div289 (Class: 'dc', Visible: $currentObject/RollbackRejection != '') {
+                  HTMLELEMENT hr276 (tagName: '__customTag__', tagNameCustom: 'hr', Class: 'div')
+                  HTMLELEMENT button284 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-danger btn-block') {
+                    attribute at277 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''button''')
+                    attribute at278 (attributeName: 'disabled', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    attribute at279 (attributeName: 'aria-disabled', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                    attribute at280 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Cancel order''')
+                    attribute at281 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''rb-msg''')
+                    tagcontentcontainer c283 {
+                      DYNAMICTEXT txt282 (Content: 'Rollback order')
+                    }
+                  }
+                  HTMLELEMENT p288 (tagName: 'p', tagContentMode: 'container', Class: 't-small c-error mt-8', Style: 'margin-bottom:0') {
+                    attribute at285 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''rb-msg''')
+                    tagcontentcontainer c287 {
+                      DYNAMICTEXT txt286 (Content: '{1}', ContentParams: ({1} = RollbackRejection))
+                    }
+                  }
                 }
               }
-              DYNAMICTEXT txt165 (Content: 'You can cancel until baking starts; you get a full refund (simulated).', RenderMode: Paragraph, Class: 't-micro c-muted mt-8', Style: 'margin-bottom:0')
             }
           }
         }
       }
-      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_TrackingOpened(), seconds: 3, onTick: call nanoflow Storefront.NAV_PollTracking(View = $currentObject))
+      LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_TrackingOpened(View = $currentObject), seconds: 3, onTick: call nanoflow Storefront.NAV_PollTracking(View = $currentObject))
     }
   }
 };

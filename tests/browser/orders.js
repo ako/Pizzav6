@@ -68,4 +68,21 @@ const EXAMPLE_A = [{ code: 'PZ-05', size: 'LARGE' }, { code: 'PZ-04', size: 'LAR
 const EXAMPLE_B = [{ code: 'PZ-01' }, { code: 'SD-01' }];
 const EXAMPLE_D = [{ code: 'PZ-08', size: 'SMALL' }, { code: 'DR-02' }];
 
-module.exports = { GUEST, EXAMPLE_A, EXAMPLE_B, EXAMPLE_D, fillCart, fillForm, checkout, choose, execute, coupon, amount };
+/** The status badge of the tracking page. */
+const status = (page, text, timeout = 15_000) => expect(page.locator('.trk-head .badge')).toContainText(text, { timeout });
+/** Places and pays an order, and opens its tracking page. Returns the path of that page. */
+async function track(page, items, options) {
+  await checkout(page, items, options);
+  await execute(page);
+  await page.locator('.modal.wide').getByRole('link', { name: 'Track this order' }).click({ timeout: 20_000 });
+  await expect(page.locator('.trk-head')).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+/** Finds an order with the lookup form. */
+async function lookup(page, number, email = 'jordan.lee@example.com') {
+  await page.getByLabel('ORDER_NUMBER').fill(number);
+  await page.getByLabel('CONTACT_EMAIL').fill(email);
+  await page.getByRole('button', { name: 'Find order' }).click();
+}
+
+module.exports = { status, track, lookup, GUEST, EXAMPLE_A, EXAMPLE_B, EXAMPLE_D, fillCart, fillForm, checkout, choose, execute, coupon, amount };

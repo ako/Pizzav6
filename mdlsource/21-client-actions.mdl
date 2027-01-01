@@ -138,12 +138,18 @@ end;
 /** The latest order of this session, or else the lookup screen. */
 create or modify nanoflow Storefront.NAV_Track("Session": Storefront.GuestSession) folder 'Navigation'
 begin
-  if $Session/LatestToken != empty then
-    show page Storefront.OrderTracking("Token" = $Session/LatestToken);
+  if $Session/TrackToken != empty then
+    show page Storefront.OrderTracking("Token" = $Session/TrackToken);
   else
     show page Storefront.OrderLookup;
   end if;
 end;
+/** Opens the order placed last, from Active_Deployments (US-002). */
+create or modify nanoflow Storefront.NAV_TrackLatest("Session": Storefront.GuestSession) folder 'Navigation'
+begin
+  show page Storefront.OrderTracking("Token" = $Session/LatestToken);
+end;
+grant execute on nanoflow Storefront.NAV_TrackLatest to Storefront.Guest;
 /** Shared toggle for snippet variables. */
 create or modify nanoflow Storefront.NAV_Not("Value": Boolean) returns Boolean as $Result folder 'Navigation' begin return not($Value); end;
 /** Runs when a screen opens. */

@@ -213,6 +213,8 @@ create or modify persistent entity Ordering.Courier (
 /** An order that a guest session may open: placed in it, looked up in it or opened with its tracking link. */
 create or modify persistent entity Ordering.OrderAccess (
   "GrantedAt": DateTime,
+  /** When the session last opened it; ./track.log opens the order with the latest time (BR-NAV-06). */
+  "OpenedAt": DateTime,
   "IsPlacedHere": Boolean default false
 );
 

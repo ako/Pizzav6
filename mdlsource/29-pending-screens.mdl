@@ -1,16 +1,4 @@
 mdl 1;
-CREATE OR MODIFY PAGE Storefront.OrderLookup (
-  Title: 'Track an order — Git Pizza MxDev',
-  Layout: Storefront.App,
-  Url: 'track',
-  Class: 'scr-10'
-) {
-  CONTAINER div2 (Class: 'page') {
-    DYNAMICTEXT txt1 (Content: 'Track an order', RenderMode: H1, Class: 't-display')
-  }
-  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'track'))
-};
-GRANT VIEW ON PAGE Storefront.OrderLookup TO Storefront.Guest;
 CREATE OR MODIFY PAGE Storefront.NotFound (
   Title: '404 — Git Pizza MxDev',
   Layout: Storefront.App,

@@ -68,6 +68,13 @@ begin
       + '</span><div class="progress orange" role="progressbar" aria-valuenow="' + toString($Percent) + '" aria-valuemin="0" aria-valuemax="100" aria-label="Bake progress"><i style="width:' + toString($Percent) + '%"></i></div>';
   elsif $Order/Status = Ordering.OrderStatus.QA_CHECK then
     return '<span class="t-small">Slicing, adding dips and sealing the box…</span>';
+  elsif $Order/Status = Ordering.OrderStatus.READY_FOR_PICKUP then
+    $Store = call microflow Ordering.SUB_GetStore();
+    return '<span class="t-small c-info">Ready at the counter: ' + substring($Store/AddressLine, 0, find($Store/AddressLine, ',')) + '</span>';
+  elsif $Order/Status = Ordering.OrderStatus.DELIVERED then
+    return '<span class="t-small c-green">Delivered. Enjoy your build!</span>';
+  elsif $Order/Status = Ordering.OrderStatus.PICKED_UP then
+    return '<span class="t-small c-green">Picked up. Enjoy your build!</span>';
   end if;
   return '';
 end;

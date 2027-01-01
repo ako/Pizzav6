@@ -1,0 +1,86 @@
+mdl 1;
+
+/**
+ * @test T-16 an order at the counter is collected after 90 seconds, not after 80
+ * @expect $Early/Status = Ordering.OrderStatus.READY_FOR_PICKUP
+ * @expect $Late/Status = Ordering.OrderStatus.PICKED_UP
+ * @expect $Late/CompletedAt != empty
+ * @expect $Change/ActorName = 'sim/pickup'
+ * @expect $Last/Message = 'Picked up. Enjoy your build!'
+ * @expect $Event/Message = 'MX-99302 collected by the customer'
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 1) commit;
+$First = create Ordering.Order ("OrderNumber" = 99301, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.READY_FOR_PICKUP, "ReadyAt" = addSeconds([%CurrentDateTime%], -80), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -80), "PaidAt" = addSeconds([%CurrentDateTime%], -300));
+commit $First;
+$Second = create Ordering.Order ("OrderNumber" = 99302, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.READY_FOR_PICKUP, "ReadyAt" = addSeconds([%CurrentDateTime%], -90), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -90), "PaidAt" = addSeconds([%CurrentDateTime%], -300));
+commit $Second;
+call microflow Simulation.ACT_TickPickups();
+retrieve $Early from Ordering.Order where OrderNumber = 99301 first;
+retrieve $Late from Ordering.Order where OrderNumber = 99302 first;
+retrieve $Change from Ordering.OrderStatusChange where Ordering.OrderStatusChange_Order = $Late sort by Seq desc first;
+retrieve $Last from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Late sort by Seq desc first;
+retrieve $Event from Simulation.SimulationEvent where Simulation.SimulationEvent_Order = $Late first;
+/
+
+/**
+ * @test T-16 at speed 10 the customer comes after 9 seconds
+ * @expect $Order/Status = Ordering.OrderStatus.PICKED_UP
+ */
+$Settings = call microflow Simulation.SUB_GetSettings();
+change $Settings ("SpeedFactor" = 10) commit;
+$New = create Ordering.Order ("OrderNumber" = 99303, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.READY_FOR_PICKUP, "ReadyAt" = addSeconds([%CurrentDateTime%], -9), "TimerAnchorAt" = addSeconds([%CurrentDateTime%], -9), "PaidAt" = addSeconds([%CurrentDateTime%], -40));
+commit $New;
+call microflow Simulation.ACT_TickPickups();
+retrieve $Order from Ordering.Order where OrderNumber = 99303 first;
+/
+
+/**
+ * @test BR-TRK-18 an order is found by its number and email; case and blanks do not matter
+ * @expect $Found/OrderNumber = 99304
+ * @expect $WrongEmail = empty
+ * @expect $WrongNumber = empty
+ */
+$New = create Ordering.Order ("OrderNumber" = 99304, "Source" = Ordering.OrderSource.GUEST, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.CANCELLED, "ContactEmail" = 'taylor.brooks@example.com');
+commit $New;
+$Found = call microflow Ordering.SUB_FindOrder("OrderNumber" = 99304, "Email" = ' Taylor.Brooks@Example.COM ');
+$WrongEmail = call microflow Ordering.SUB_FindOrder("OrderNumber" = 99304, "Email" = 'taylor@example.com');
+$WrongNumber = call microflow Ordering.SUB_FindOrder("OrderNumber" = 99305, "Email" = 'taylor.brooks@example.com');
+/
+
+/**
+ * @test LITE-SEC-05 error: an order of a simulated customer is never found
+ * @expect $Found = empty
+ */
+$New = create Ordering.Order ("OrderNumber" = 99306, "Source" = Ordering.OrderSource.SIMULATOR, "OrderType" = Ordering.OrderType.PICKUP, "Status" = Ordering.OrderStatus.CANCELLED, "ContactEmail" = 'kevin.nguyen@example.net');
+commit $New;
+$Found = call microflow Ordering.SUB_FindOrder("OrderNumber" = 99306, "Email" = 'kevin.nguyen@example.net');
+/
+
+/**
+ * @test BR-TRK-19 five wrong lookups within ten minutes stop the next ones for ten minutes
+ * @expect not($AfterFour)
+ * @expect $AfterFive
+ * @expect not($TenMinutesLater)
+ */
+$User = create System.User ("Name" = 'lookup-test-1', "Password" = 'Lookup-test-1!');
+commit $User;
+$F1 = create Storefront.FailedLookup ("FailedAt" = addMinutes([%CurrentDateTime%], -9), Storefront.FailedLookup_User = $User);
+commit $F1;
+$F2 = create Storefront.FailedLookup ("FailedAt" = addMinutes([%CurrentDateTime%], -4), Storefront.FailedLookup_User = $User);
+commit $F2;
+$F3 = create Storefront.FailedLookup ("FailedAt" = addMinutes([%CurrentDateTime%], -3), Storefront.FailedLookup_User = $User);
+commit $F3;
+$F4 = create Storefront.FailedLookup ("FailedAt" = addMinutes([%CurrentDateTime%], -2), Storefront.FailedLookup_User = $User);
+commit $F4;
+$AfterFour = call microflow Storefront.SUB_IsLookupBlocked("User" = $User);
+$F5 = create Storefront.FailedLookup ("FailedAt" = addMinutes([%CurrentDateTime%], -1), Storefront.FailedLookup_User = $User);
+commit $F5;
+$AfterFive = call microflow Storefront.SUB_IsLookupBlocked("User" = $User);
+change $F1 ("FailedAt" = addMinutes([%CurrentDateTime%], -18)) commit;
+change $F2 ("FailedAt" = addMinutes([%CurrentDateTime%], -13)) commit;
+change $F3 ("FailedAt" = addMinutes([%CurrentDateTime%], -12)) commit;
+change $F4 ("FailedAt" = addMinutes([%CurrentDateTime%], -11)) commit;
+change $F5 ("FailedAt" = addMinutes([%CurrentDateTime%], -10)) commit;
+$TenMinutesLater = call microflow Storefront.SUB_IsLookupBlocked("User" = $User);
+/

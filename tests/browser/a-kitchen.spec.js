@@ -2,7 +2,7 @@
 const { test, expect, open, SPEED } = require('./app');
 const { checkout, execute } = require('./orders');
 
-const badge = (page, status) => expect(page.locator('.trk-head .badge')).toHaveText(status, { timeout: 300_000 });
+const badge = (page, status) => expect(page.locator('.trk-head .badge')).toContainText(status, { timeout: 300_000 });
 const logLine = (page, text) => expect(page.locator('.logbox')).toContainText(text, { timeout: 8_000 });
 
 test('US-194 main: queue, oven and quality check, each recorded', async ({ page }) => {

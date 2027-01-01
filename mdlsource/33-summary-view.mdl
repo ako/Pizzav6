@@ -1,0 +1,98 @@
+mdl 1;
+
+/** Text that a guest typed, safe inside HTML. */
+create or modify microflow Storefront.SUB_Escape("Text": String) returns String as $Safe
+folder 'Orders'
+begin
+  return if $Text = empty then '' else replaceAll(replaceAll(replaceAll($Text, '&', '&amp;'), '<', '&lt;'), '"', '&quot;');
+end;
+
+/** Size, crust and what differs from the standard build, from the snapshot of the order (BR-DATA-03). Other products than pizzas have one size; they show what a portion is. */
+create or modify microflow Storefront.SUB_OrderLineText("Line": Ordering.OrderLine) returns String as $Text
+folder 'Orders'
+begin
+  declare $All String = $Line/SizeLabel;
+  if $Line/Kind != Catalog.ProductKind.PIZZA then
+    retrieve $Size from Catalog.ProductSize where Catalog.ProductSize_Product/Catalog.Product/Code = $Line/ProductCode first;
+    return if $Size = empty then $All else $Size/ServingDescription;
+  end if;
+  retrieve $Modifiers from Ordering.OrderLineModifier where Ordering.OrderLineModifier_OrderLine = $Line and (IsDefault = false() or ModifierType = 'CRUST') sort by SortOrder asc;
+  loop $Modifier in $Modifiers
+  begin
+    set $All = $All + ' · ' + (if $Modifier/ModifierType = Ordering.ModifierType.ADD then '+ ' else if $Modifier/ModifierType = Ordering.ModifierType.REMOVE then '− ' else '') + $Modifier/Name;
+  end loop;
+  return $All;
+end;
+
+/** The lines of an order as HTML. */
+create or modify microflow Storefront.SUB_OrderLinesHtml("Order": Ordering.Order) returns String as $Html
+folder 'Orders'
+begin
+  declare $Rows String = '';
+  retrieve $Lines from Ordering.OrderLine where Ordering.OrderLine_Order = $Order sort by SortOrder asc;
+  loop $Line in $Lines
+  begin
+    $Options = call microflow Storefront.SUB_OrderLineText("Line" = $Line);
+    $Amount = call microflow Catalog.SUB_Money("Amount" = $Line/LineTotal);
+    set $Rows = $Rows + '<div class="ord-line"><div><span class="c-green">' + toString($Line/Quantity) + '×</span> <span class="c-primary">' + $Line/ProductName + '</span><div class="t-micro c-muted">' + replaceAll($Options, '"', '&quot;') + '</div></div><span>' + $Amount + '</span></div>';
+  end loop;
+  return $Rows;
+end;
+
+/** One amount of the summary as HTML. */
+create or modify microflow Storefront.SUB_AmountHtml("Label": String, "Amount": Decimal, "IsDiscount": Boolean) returns String as $Html
+folder 'Orders'
+begin
+  $Money = call microflow Catalog.SUB_Money("Amount" = $Amount);
+  return '<div class="sum-row"><span>' + $Label + '</span><span>' + (if $IsDiscount then '−' else '') + $Money + '</span></div>';
+end;
+
+/** The amounts of an order between its lines and its total, as HTML (BR-TRK-12). */
+create or modify microflow Storefront.SUB_OrderTotalsHtml("Order": Ordering.Order) returns String as $Html
+folder 'Orders'
+begin
+  $Subtotal = call microflow Storefront.SUB_AmountHtml("Label" = 'SUBTOTAL_PAYLOAD', "Amount" = $Order/Subtotal, "IsDiscount" = false);
+  $Discount = call microflow Storefront.SUB_AmountHtml("Label" = 'DISCOUNT (' + $Order/CouponCode + ')', "Amount" = $Order/DiscountAmount, "IsDiscount" = true);
+  $Fee = call microflow Storefront.SUB_AmountHtml("Label" = 'PIPELINE_TRANSIT_FEE', "Amount" = $Order/DeliveryFee, "IsDiscount" = false);
+  $Tax = call microflow Storefront.SUB_AmountHtml("Label" = 'SALES_TAX', "Amount" = $Order/TaxAmount, "IsDiscount" = false);
+  $Tip = call microflow Storefront.SUB_AmountHtml("Label" = 'COURIER_TIP', "Amount" = $Order/TipAmount, "IsDiscount" = false);
+  return $Subtotal + (if $Order/DiscountAmount > 0 then $Discount else if $Order/CouponCode != empty and $Order/CouponCode != '' then '<div class="sum-row"><span>COUPON</span><span>' + $Order/CouponCode + '</span></div>' else '')
+    + (if $Order/OrderType = Ordering.OrderType.DELIVERY then $Fee else '') + $Tax + (if $Order/OrderType = Ordering.OrderType.DELIVERY then $Tip else '');
+end;
+
+/** Where the order goes: the address of the guest, or the store for a pickup. */
+create or modify microflow Storefront.SUB_PlaceHtml("Order": Ordering.Order) returns String as $Html
+folder 'Orders'
+begin
+  if $Order/OrderType = Ordering.OrderType.PICKUP then
+    $Store = call microflow Ordering.SUB_GetStore();
+    return 'PICKUP // ' + $Store/StoreName + '<br>' + $Store/AddressLine;
+  end if;
+  $Line1 = call microflow Storefront.SUB_Escape("Text" = $Order/AddressLine1);
+  $Line2 = call microflow Storefront.SUB_Escape("Text" = $Order/AddressLine2);
+  $City = call microflow Storefront.SUB_Escape("Text" = $Order/City + ', ' + $Order/State + ' ' + $Order/Zip);
+  return 'DELIVERY // ' + $Line1 + (if $Line2 = '' then '' else ', ' + $Line2) + '<br>' + $City;
+end;
+
+/** The summary of an order. It never changes after the order was placed, so it is made once per screen (BR-PRICE-12). */
+create or modify microflow Storefront.SUB_FillSummary("View": Storefront.OrderView, "Order": Ordering.Order)
+folder 'Orders'
+begin
+  $Lines = call microflow Storefront.SUB_OrderLinesHtml("Order" = $Order);
+  $Totals = call microflow Storefront.SUB_OrderTotalsHtml("Order" = $Order);
+  $Place = call microflow Storefront.SUB_PlaceHtml("Order" = $Order);
+  $Store = call microflow Ordering.SUB_GetStore();
+  change $View ("LinesHtml" = $Lines, "TotalsHtml" = $Totals, "PlaceHtml" = $Place, "StoreAddress" = $Store/AddressLine, "StorePhone" = $Store/Phone);
+end;
+
+/** What depends on how far the order is: the last times, why it cannot be cancelled, and when an unpaid order expires. */
+create or modify microflow Storefront.SUB_RefreshEnding("View": Storefront.OrderView, "Order": Ordering.Order, "Settings": Simulation.SimulationSettings)
+folder 'Orders'
+begin
+  declare $IsInKitchen Boolean = not($View/IsFinal) and $Order/Status != Ordering.OrderStatus.PAYMENT_PENDING and $Order/Status != Ordering.OrderStatus.PAYMENT_FAILED;
+  $Completed = call java action Ordering.FormatStoreTime("Moment" = $Order/CompletedAt, "Pattern" = 'HH:mm');
+  $Left = call microflow Simulation.SUB_Remaining("Seconds" = $Settings/PaymentFailedTimeout, "Progress" = $Order/TimerProgress, "AnchorAt" = $Order/TimerAnchorAt, "SpeedFactor" = $Settings/SpeedFactor);
+  $Expires = call java action Ordering.FormatStoreTime("Moment" = addSeconds([%CurrentDateTime%], round($Left)), "Pattern" = 'HH:mm');
+  $Rejection = call microflow Ordering.SUB_RollbackRejection("Status" = $Order/Status);
+  change $View ("CompletedAt" = $Completed, "ExpiresAt" = $Expires, "RollbackRejection" = if $IsInKitchen then $Rejection else '', "PaymentLine" = $View/MethodLabel + ' · ' + toString($Order/PaymentStatus));
+end;

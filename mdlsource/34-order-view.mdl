@@ -11,6 +11,30 @@ begin
     else 'tag tag-info';
 end;
 
+/** One log line as HTML. */
+create or modify microflow Storefront.SUB_LogLineHtml("Entry": Ordering.OrderLogEntry) returns String as $Html
+folder 'Orders'
+begin
+  $Class = call microflow Storefront.SUB_TagClass("Entry" = $Entry);
+  $Time = call java action Ordering.FormatStoreTime("Moment" = $Entry/LoggedAt, "Pattern" = 'HH:mm:ss');
+  $Message = call microflow Storefront.SUB_Escape("Text" = $Entry/Message);
+  return '<div class="log-line log-' + toLowerCase($Entry/Tag) + '"><span class="ts">[' + $Time + ']</span><span class="' + $Class + '">[' + $Entry/Tag + ']</span><span>' + $Message + '</span></div>';
+end;
+
+/** The last three log lines that a guest may see, as HTML. */
+create or modify microflow Storefront.SUB_LastLogHtml("Order": Ordering.Order) returns String as $Html
+folder 'Orders'
+begin
+  declare $Lines String = '';
+  retrieve $Entries from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and IsCustomerVisible = true() sort by Seq desc limit 3;
+  loop $Entry in $Entries
+  begin
+    $Line = call microflow Storefront.SUB_LogLineHtml("Entry" = $Entry);
+    set $Lines = $Line + $Lines;
+  end loop;
+  return $Lines;
+end;
+
 /** The log lines that a guest may see, as HTML (BR-SIM-36). */
 create or modify microflow Storefront.SUB_LogHtml("Order": Ordering.Order) returns String as $Html
 folder 'Orders'
@@ -19,9 +43,8 @@ begin
   retrieve $Entries from Ordering.OrderLogEntry where Ordering.OrderLogEntry_Order = $Order and IsCustomerVisible = true() sort by Seq asc;
   loop $Entry in $Entries
   begin
-    $Class = call microflow Storefront.SUB_TagClass("Entry" = $Entry);
-    $Time = call java action Ordering.FormatStoreTime("Moment" = $Entry/LoggedAt, "Pattern" = 'HH:mm:ss');
-    set $Lines = $Lines + '<div class="log-line log-' + toLowerCase($Entry/Tag) + '"><span class="ts">[' + $Time + ']</span><span class="' + $Class + '">[' + $Entry/Tag + ']</span><span>' + replaceAll(replaceAll($Entry/Message, '&', '&amp;'), '<', '&lt;') + '</span></div>';
+    $Line = call microflow Storefront.SUB_LogLineHtml("Entry" = $Entry);
+    set $Lines = $Lines + $Line;
   end loop;
   return $Lines;
 end;
@@ -106,10 +129,11 @@ end;
 create or modify microflow Storefront.SUB_RefreshCancel("View": Storefront.OrderView, "Order": Ordering.Order)
 folder 'Orders'
 begin
-  declare $IsQueued Boolean = $Order/Status = Ordering.OrderStatus.QUEUED;
+  -- Also after baking started: the question that is open must keep saying what it asked.
+  declare $IsPaid Boolean = $Order/Status != Ordering.OrderStatus.PAYMENT_PENDING and $Order/Status != Ordering.OrderStatus.PAYMENT_FAILED;
   declare $Who String = if $Order/CancelledBy = Ordering.ActorType.GUEST then 'You cancelled it.' else if $Order/CancelledBy = Ordering.ActorType.MANAGER then 'The store cancelled it. Reason: ' + $Order/CancelReason else 'Payment was not completed.';
-  change $View ("CancelTitle" = (if $IsQueued then 'Rollback order ' else 'Cancel order ') + $View/Number + '?', "CancelButton" = if $IsQueued then 'Rollback order' else 'Cancel order',
-    "CancelText" = if $IsQueued then 'Your order hasn''t gone into the oven yet. You''ll get a full refund of ' + $View/Total + ' to ' + $View/MethodLabel + ' (simulated).' else 'Nothing has been charged. Your manifest stays as it is.',
+  change $View ("CancelTitle" = (if $IsPaid then 'Rollback order ' else 'Cancel order ') + $View/Number + '?', "CancelButton" = if $IsPaid then 'Rollback order' else 'Cancel order',
+    "CancelText" = if $IsPaid then 'Your order hasn''t gone into the oven yet. ' + $View/Total + ' will be refunded to ' + $View/MethodLabel + ' (simulated).' else 'Nothing has been charged. Your manifest stays as it is.',
     "RolledBackBanner" = $Who + (if $Order/PaymentStatus = Ordering.PaymentStatus.REFUNDED then ' Refund of ' + $View/Total + ' issued to ' + $View/MethodLabel + ' (simulated).' else ''));
 end;
 
@@ -119,9 +143,11 @@ folder 'Session'
 begin
   retrieve $Existing from Ordering.OrderAccess where Ordering.OrderAccess_Order = $Order and Ordering.OrderAccess_User = $currentUser first;
   if $Existing != empty then
+    change $Existing ("OpenedAt" = [%CurrentDateTime%]) commit;
+    $Current = call microflow Storefront.SUB_RefreshSession();
     return;
   end if;
-  $Access = create Ordering.OrderAccess ("GrantedAt" = [%CurrentDateTime%], "IsPlacedHere" = $IsPlacedHere, Ordering.OrderAccess_Order = $Order, Ordering.OrderAccess_User = $currentUser);
+  $Access = create Ordering.OrderAccess ("GrantedAt" = [%CurrentDateTime%], "OpenedAt" = [%CurrentDateTime%], "IsPlacedHere" = $IsPlacedHere, Ordering.OrderAccess_Order = $Order, Ordering.OrderAccess_User = $currentUser);
   commit $Access;
   $Session = call microflow Storefront.SUB_RefreshSession();
 end;
@@ -161,6 +187,10 @@ begin
   call microflow Storefront.SUB_RefreshRoute("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshEta("View" = $View, "Order" = $Order, "Settings" = $Settings);
   call microflow Storefront.SUB_RefreshCancel("View" = $View, "Order" = $Order);
+  call microflow Storefront.SUB_RefreshEnding("View" = $View, "Order" = $Order, "Settings" = $Settings);
+  if $View/LinesHtml = empty then
+    call microflow Storefront.SUB_FillSummary("View" = $View, "Order" = $Order);
+  end if;
   change $View refresh;
 end;
 
@@ -176,12 +206,21 @@ begin
   return if $Entry = empty then '' else replaceAll($Entry/Message, '[^0-9]', '');
 end;
 
-/** Opens an order with its tracking token and remembers that this session may see it. An unknown token gives a view that says so. */
+/** Opens an order with its tracking token and remembers that this session may see it; an unknown token gives a view that says so. An order number works only for an order this session may open already: else the page is "not found" (LITE-SES-03). */
 create or modify microflow Storefront.DS_OrderByToken("Token": String) returns Storefront.OrderView as $View
 folder 'Orders'
 begin
-  $View = create Storefront.OrderView ();
-  if $Token = empty or length($Token) != 32 then
+  $View = create Storefront.OrderView ("AskedFor" = if $Token != empty and length($Token) > 40 then substring($Token, 0, 40) else $Token);
+  if isMatch(toUpperCase($Token), '(MX-)?[0-9]{1,9}') then
+    $Own = call microflow Storefront.SUB_AccessibleOrder("OrderNumber" = parseInteger(replaceAll($Token, '[^0-9]', '')));
+    change $View ("IsForeign" = $Own = empty);
+    if $Own != empty then
+      change $View ("OrderNumber" = $Own/OrderNumber);
+      call microflow Storefront.SUB_GrantAccess("Order" = $Own, "IsPlacedHere" = false);
+      call microflow Storefront.SUB_RefreshOrderView("View" = $View);
+    end if;
+    return $View;
+  elsif length($Token) != 32 then
     return $View;
   end if;
   retrieve $Order from Ordering.Order where TrackingToken = $Token first;

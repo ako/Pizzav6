@@ -1,23 +1,70 @@
-mdl 1;
-
-/** Keeps the courier on its route: the marker glides to the position of the last update. The store is at 28/66 and the destination at 78/26 percent of the map. */
-create or modify javascript action Storefront.RunMap() returns Boolean platform Web as $$
-if (window.gitPizzaMap) return false;
-window.gitPizzaMap = true;
+/** Keeps the log at its newest line, unless the reader scrolled up; then a button leads to the new lines (BR-TRK-08). */
+create or modify javascript action Storefront.FollowLog() returns Boolean platform Web as $$
+if (window.gitPizzaLog) return false;
+window.gitPizzaLog = true;
+const heights = new WeakMap(), following = new WeakMap();
+const isAtEnd = box => box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
+document.addEventListener("scroll", event => {
+    const box = event.target;
+    if (!box.classList?.contains("logbox") || heights.get(box) !== box.scrollHeight) return;
+    following.set(box, isAtEnd(box));
+    if (isAtEnd(box)) box.parentElement.classList.remove("has-new");
+}, true);
+document.addEventListener("click", event => {
+    const box = event.target.closest(".new-lines")?.parentElement.querySelector(".logbox");
+    if (box) { following.set(box, true); box.scrollTop = box.scrollHeight; box.parentElement.classList.remove("has-new"); }
+});
 setInterval(() => {
-    for (const pin of document.querySelectorAll("[data-route]")) {
-        const part = Number(pin.dataset.route) / 100;
-        const left = `${28 + 50 * part}%`;
-        if (pin.style.left !== left) { pin.style.left = left; pin.style.top = `${66 - 40 * part}%`; }
+    for (const box of document.querySelectorAll(".logbox")) {
+        if (heights.get(box) === box.scrollHeight) continue;
+        const isNew = !heights.has(box);
+        heights.set(box, box.scrollHeight);
+        if (isNew || following.get(box) !== false) box.scrollTop = box.scrollHeight;
+        else box.parentElement.classList.add("has-new");
     }
-}, 100);
+}, 200);
 return true;
 $$;
 
-create or modify nanoflow Storefront.NAV_TrackingOpened() folder 'Orders'
+/** An order that this session may not open is a page that does not exist (LITE-SES-03). */
+create or modify nanoflow Storefront.NAV_TrackingOpened("View": Storefront.OrderView) folder 'Orders'
 begin
   call nanoflow Storefront.NAV_PageOpened("NavKey" = 'track');
+  if $View/IsForeign then
+    show page Storefront.NotFound;
+    return;
+  end if;
   call javascript action Storefront.RunCountdowns();
   call javascript action Storefront.RunMap();
+  call javascript action Storefront.FollowLog();
+end;
+
+/** Looks up an order with the two fields of the form and opens it. */
+create or modify nanoflow Storefront.NAV_FindOrder("Lookup": Storefront.Lookup) folder 'Orders'
+begin
+  $IsFirst = call javascript action Storefront.TryStart("Job" = 'lookup');
+  if not($IsFirst) then
+    return;
+  end if;
+  $Number = call javascript action Storefront.ReadField("FieldId" = 'no');
+  $Email = call javascript action Storefront.ReadField("FieldId" = 'em');
+  call microflow Storefront.ACT_FindOrder("Lookup" = $Lookup, "Number" = $Number, "Email" = $Email) on error without rollback begin
+    call javascript action Storefront.EndJob("Job" = 'lookup');
+    call javascript action Storefront.ShowToast("Message" = 'Could not look up the order. Please try again.', "Kind" = 'error', "LinkText" = '', "LinkSelector" = '');
+    return;
+  end error;
+  call javascript action Storefront.EndJob("Job" = 'lookup');
+  if $Lookup/Token != empty then
+    show page Storefront.OrderTracking("Token" = $Lookup/Token);
+  else
+    call javascript action Storefront.FocusFirstError();
+  end if;
+end;
+
+create or modify nanoflow Storefront.NAV_Lookup() folder 'Orders'
+begin
+  show page Storefront.OrderLookup;
 end;
 grant execute on nanoflow Storefront.NAV_TrackingOpened to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_FindOrder to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Lookup to Storefront.Guest;

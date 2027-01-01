@@ -1,0 +1,124 @@
+mdl 1;
+CREATE OR MODIFY PAGE Storefront.OrderLookup FOLDER 'Orders' (
+  Title: 'Track an order — Git Pizza MxDev',
+  Layout: Storefront.App,
+  Url: 'track',
+  Class: 'scr-10'
+) {
+  CONTAINER div76 (Class: 'page') {
+    DATAVIEW dvLookup (DataSource: microflow Storefront.DS_Lookup(), Class: 'dc') {
+      CONTAINER div75 (Style: 'max-width:620px;margin:24px auto') {
+        CONTAINER div2 (Class: 't-micro c-muted') {
+          DYNAMICTEXT txt1 (Content: './track.log')
+        }
+        DYNAMICTEXT txt3 (Content: 'git log --grep', RenderMode: H1, Class: 't-h1 c-primary mt-8')
+        DYNAMICTEXT txt4 (Content: 'Find your order with its number and the email you used at checkout. You will find both in the confirmation.', RenderMode: Paragraph, Class: 't-body-long')
+        HTMLELEMENT div16 (tagName: 'div', tagContentMode: 'container', Class: 'notice error', Visible: $currentObject/Problem = 'NOT_FOUND') {
+          attribute at5 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+          tagcontentcontainer c15 {
+            HTMLELEMENT span9 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at6 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c8 {
+                DYNAMICTEXT txt7 (Content: 'search_off')
+              }
+            }
+            CONTAINER div14 {
+              HTMLELEMENT strong12 (tagName: '__customTag__', tagNameCustom: 'strong', tagContentMode: 'container') {
+                tagcontentcontainer c11 {
+                  DYNAMICTEXT txt10 (Content: 'No order found.')
+                }
+              }
+              DYNAMICTEXT txt13 (Content: ' No order matches {1} and this email. Check both values and try again.', ContentParams: ({1} = AskedFor))
+            }
+          }
+        }
+        HTMLELEMENT div25 (tagName: 'div', tagContentMode: 'container', Class: 'notice error', Visible: $currentObject/Problem = 'BLOCKED') {
+          attribute at17 (attributeName: 'role', attributeValueType: 'expression', attributeValueExpression: '''alert''')
+          tagcontentcontainer c24 {
+            HTMLELEMENT span21 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+              attribute at18 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+              tagcontentcontainer c20 {
+                DYNAMICTEXT txt19 (Content: 'block')
+              }
+            }
+            CONTAINER div23 {
+              DYNAMICTEXT txt22 (Content: 'Too many attempts. Try again in 10 minutes.')
+            }
+          }
+        }
+        HTMLELEMENT form74 (tagName: '__customTag__', tagNameCustom: 'form', tagContentMode: 'container', Class: 'panel panel-pad stack mt-16') {
+          attribute at26 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''f''')
+          attribute at27 (attributeName: 'novalidate', attributeValueType: 'expression', attributeValueExpression: '''true''')
+          event ev28 (eventName: 'onSubmit', eventAction: call nanoflow Storefront.NAV_FindOrder(Lookup = $currentObject))
+          tagcontentcontainer c73 {
+            CONTAINER div46 (DynamicClasses: if $currentObject/NumberError = empty then 'field' else 'field invalid') {
+              HTMLELEMENT label32 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                attribute at29 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''no''')
+                tagcontentcontainer c31 {
+                  DYNAMICTEXT txt30 (Content: 'ORDER_NUMBER')
+                }
+              }
+              CONTAINER div39 (Class: 'prompt-wrap') {
+                HTMLELEMENT input38 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                  attribute at33 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''no''')
+                  attribute at34 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''MX-1064''')
+                  attribute at35 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  attribute at36 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/NumberError = empty then ''false'' else ''true''')
+                  attribute at37 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-no''')
+                }
+              }
+              HTMLELEMENT div43 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/NumberError != empty) {
+                attribute at40 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-no''')
+                tagcontentcontainer c42 {
+                  DYNAMICTEXT txt41 (Content: '{1}', ContentParams: ({1} = NumberError))
+                }
+              }
+              CONTAINER div45 (Class: 'hint', Visible: $currentObject/NumberError = empty) {
+                DYNAMICTEXT txt44 (Content: 'Format MX- followed by digits')
+              }
+            }
+            CONTAINER div63 (DynamicClasses: if $currentObject/EmailError = empty then 'field' else 'field invalid') {
+              HTMLELEMENT label50 (tagName: '__customTag__', tagNameCustom: 'label', tagContentMode: 'container') {
+                attribute at47 (attributeName: 'for', attributeValueType: 'expression', attributeValueExpression: '''em''')
+                tagcontentcontainer c49 {
+                  DYNAMICTEXT txt48 (Content: 'CONTACT_EMAIL')
+                }
+              }
+              CONTAINER div58 (Class: 'prompt-wrap') {
+                HTMLELEMENT input57 (tagName: '__customTag__', tagNameCustom: 'input', Class: 'input prompt') {
+                  attribute at51 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''em''')
+                  attribute at52 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''email''')
+                  attribute at53 (attributeName: 'placeholder', attributeValueType: 'expression', attributeValueExpression: '''you@example.com''')
+                  attribute at54 (attributeName: 'aria-required', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  attribute at55 (attributeName: 'aria-invalid', attributeValueType: 'expression', attributeValueExpression: 'if $currentObject/EmailError = empty then ''false'' else ''true''')
+                  attribute at56 (attributeName: 'aria-describedby', attributeValueType: 'expression', attributeValueExpression: '''e-em''')
+                }
+              }
+              HTMLELEMENT div62 (tagName: 'div', tagContentMode: 'container', Class: 'field-error', Visible: $currentObject/EmailError != empty) {
+                attribute at59 (attributeName: 'id', attributeValueType: 'expression', attributeValueExpression: '''e-em''')
+                tagcontentcontainer c61 {
+                  DYNAMICTEXT txt60 (Content: '{1}', ContentParams: ({1} = EmailError))
+                }
+              }
+            }
+            HTMLELEMENT button72 (tagName: '__customTag__', tagNameCustom: 'button', tagContentMode: 'container', Class: 'btn btn-primary btn-lg') {
+              attribute at64 (attributeName: 'type', attributeValueType: 'expression', attributeValueExpression: '''submit''')
+              attribute at65 (attributeName: 'aria-label', attributeValueType: 'expression', attributeValueExpression: '''Find order''')
+              tagcontentcontainer c71 {
+                HTMLELEMENT span69 (tagName: 'span', tagContentMode: 'container', Class: 'ms') {
+                  attribute at66 (attributeName: 'aria-hidden', attributeValueType: 'expression', attributeValueExpression: '''true''')
+                  tagcontentcontainer c68 {
+                    DYNAMICTEXT txt67 (Content: 'search')
+                  }
+                }
+                DYNAMICTEXT txt70 (Content: 'git log --grep')
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  LIVETIMER tmrOpen (onStart: call nanoflow Storefront.NAV_PageOpened(NavKey = 'track'))
+};
+GRANT VIEW ON PAGE Storefront.OrderLookup TO Storefront.Guest;

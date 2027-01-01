@@ -68,6 +68,32 @@ create or modify non-persistent entity Storefront.OrderView (
   "PipelineHtml": String(unlimited), "DetailHtml": String(unlimited),
   /** The map of a delivery: how far the courier is (0 to 100) and who it is. */
   "MapState": String(10), "DestinationLabel": String(80), "RoutePercent": Integer default 0, "HasCourierPin": Boolean default false,
-  "CourierHandle": String(30), "CourierIcon": String(20), "CourierHtml": String(unlimited), "DistanceText": String(10)
+  "CourierHandle": String(30), "CourierIcon": String(20), "CourierHtml": String(unlimited), "DistanceText": String(10),
+  /** Part of the address that was opened, for the message that it is not known. */
+  "AskedFor": String(40), "IsForeign": Boolean default false,
+  "LinesHtml": String(unlimited), "TotalsHtml": String(unlimited), "PlaceHtml": String(unlimited), "PaymentLine": String(80),
+  "CompletedAt": String(5), "ExpiresAt": String(5), "ReadyAt": String(20), "RollbackRejection": String(80),
+  "StoreAddress": String(120), "StorePhone": String(20)
 );
 grant read *, write ("Choice") on entity Storefront.OrderView to Storefront.Guest;
+
+/** The form to find an order, and its messages. */
+create or modify non-persistent entity Storefront.Lookup (
+  "NumberError": String(100), "EmailError": String(100),
+  /** NOT_FOUND or BLOCKED, or empty. */
+  "Problem": String(10),
+  "AskedFor": String(20),
+  "Token": String(32)
+);
+grant read * on entity Storefront.Lookup to Storefront.Guest;
+
+/** A lookup that found nothing: five within ten minutes stop the next ones for ten minutes (BR-TRK-19). */
+create or modify persistent entity Storefront.FailedLookup ("FailedAt": DateTime);
+create or modify association Storefront.FailedLookup_User from Storefront.FailedLookup to System.User type Reference on delete cascade;
+
+/** The build panel of the home page: the latest order of this session while it is open. */
+create or modify non-persistent entity Storefront.BuildPanel (
+  "IsVisible": Boolean default false, "Number": String(10), "Token": String(32), "StatusLabel": String(20), "StatusClass": String(40),
+  "BarHtml": String(100), "StagesHtml": String(unlimited), "LogHtml": String(unlimited), "Summary": String(100), "IsFailed": Boolean default false
+);
+grant read * on entity Storefront.BuildPanel to Storefront.Guest;

@@ -117,11 +117,27 @@ async function compareScreen({ page }, testInfo, { name, width, proto, app, hide
   await Promise.all([original.close(), blank.close()]);
   console.log(`PIXELS ${name} at ${width}: ${percent.toFixed(4)} % different, sizes ${JSON.stringify(sizes)}`);
   testInfo.annotations.push({ type: 'pixels', description: `${percent.toFixed(4)} %` });
-  expect(percent, `${name} at ${width} px, see ${testInfo.outputDir}`).toBeLessThanOrEqual(LIMIT);
+  expect.soft(percent, `${name} at ${width} px, see ${testInfo.outputDir}`).toBeLessThanOrEqual(LIMIT);
 }
 
 /** Stops every timer of the page, so that the picture stands still. */
 const freeze = page => page.evaluate(() => { for (let n = setTimeout(() => {}); n > 0; n--) { clearInterval(n); } });
 
+// The numbers of the home page are live. The prototype has fixed examples; here it draws the numbers that the app shows.
+const numbers = { deploys: 7, avg: "'05:07'", load: '3, 6' };
+async function withNumbers(page) {
+  await page.route('**/SCR-01-home.html*', route => {
+    const html = fs.readFileSync(path.join(__dirname, 'prototype/customer/SCR-01-home.html'), 'utf8');
+    const live = html.replace("deploys: 7, avg: '05:07', load: mode === 'heavy' ? [6, 6] : [3, 6]", `deploys: ${numbers.deploys}, avg: ${numbers.avg}, load: [${numbers.load}]`);
+    expect(live).toContain(`load: [${numbers.load}]`); // the text to replace is still there
+    return route.fulfill({ body: live, contentType: 'text/html' });
+  });
+}
+async function readNumbers(page) {
+  await freeze(page);
+  const [deploys, avg, load] = await page.locator('.kpi .v').allInnerTexts();
+  Object.assign(numbers, { deploys: Number(deploys) || 0, avg: avg === '—' ? 'null' : `'${avg}'`, load: load.match(/\d\/\d/)[0].replace('/', ', ') });
+}
+
 const PROTOTYPE = `${BASE}/prototype/customer/`;
-module.exports = { compareScreen, freeze, PROTOTYPE, WIDTHS: [1440, 390] };
+module.exports = { compareScreen, freeze, withNumbers, readNumbers, PROTOTYPE, WIDTHS: [1440, 390] };

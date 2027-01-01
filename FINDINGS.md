@@ -84,7 +84,17 @@ Each item was seen in this project and is worked around in the files named.
 
 ## EP-13 Couriers
 
+The courier group (EP-13) is commit eeb5a11: it was pushed without a title by mistake.
+
 - **HTML that is replaced has no CSS transition.** A new `html` value makes new elements, so a marker drawn that way jumps. The
   marker carries its route in `data-route` and a small script (`RunMap`) moves it between two refreshes.
 - **A whole delivery takes almost six minutes at speed 2**, so its browser test lives in a file of its own that starts first.
 - **`mxcli test` takes port 8081** for its own app; a second copy of the app must use another port.
+
+## EP-07 Tracking
+
+- `substring(text, 0, n)` stops the microflow when the text is shorter than `n`. Every cut of text that a visitor typed or that comes from the log first checks the length. Found with an order number of three characters on the lookup form; covered by the browser test of US-134.
+- The trial licence allows six sessions at a time. A test that ends without logging out keeps its session until the runtime cleans it up, and later tests then fail with "The current license does not allow more users". The test fixture logs out every browser context it opened; the table `system$session` is empty after a run.
+- `mxcli test --local` and the test stage of `mxcli verify` use port 8081: another app on that port makes the whole stage fail before the first test.
+- Each tracking state of the prototype is compared with a real order in that state. A model update makes open pages reload, so nothing may be deployed while those tests hold their pages.
+- A story and the prototype differ on the rollback question ("$26.58 will be refunded to …" against "You'll get a full refund of …"). The story decides.

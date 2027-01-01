@@ -1,0 +1,61 @@
+mdl 1;
+
+/** The names of the five stages in one row, as HTML. */
+create or modify microflow Storefront.SUB_StageNameHtml("Order": Ordering.Order, "Stage": Integer, "Number": Integer, "Name": String, "Percent": Integer) returns String as $Html
+folder 'Home'
+begin
+  declare $IsDone Boolean = $Number < $Stage or $Stage = 5;
+  return '<span class="' + (if $IsDone then 'c-green' else if $Number = $Stage then 'c-primary' else 'c-disabled') + '"' + (if $Number = $Stage and $Stage < 5 then ' aria-current="step"' else '') + '>' + (if $IsDone then '✓ ' else '') + $Name
+    + (if $Number = $Stage and $Order/Status = Ordering.OrderStatus.BAKING then ' (' + toString($Percent) + '%)' else '') + '</span>';
+end;
+
+/** Fills the panel from an order. */
+create or modify microflow Storefront.SUB_FillBuildPanel("Panel": Storefront.BuildPanel, "Order": Ordering.Order)
+folder 'Home'
+begin
+  $Settings = call microflow Simulation.SUB_GetSettings();
+  $Stage = call microflow Storefront.SUB_StageNumber("Order" = $Order);
+  $Percent = call microflow Simulation.SUB_StepPercent("Order" = $Order, "Settings" = $Settings);
+  $Plain = call microflow Ordering.SUB_StatusPlainLabel("Status" = $Order/Status);
+  $Class = call microflow Ordering.SUB_StatusClass("Status" = $Order/Status);
+  $Log = call microflow Storefront.SUB_LastLogHtml("Order" = $Order);
+  $Seconds = call microflow Simulation.SUB_EtaSeconds("Order" = $Order, "Settings" = $Settings);
+  $At = call java action Ordering.FormatStoreTime("Moment" = addSeconds([%CurrentDateTime%], $Seconds), "Pattern" = 'HH:mm');
+  declare $IsDelivery Boolean = $Order/OrderType = Ordering.OrderType.DELIVERY;
+  declare $IsFinal Boolean = $Order/Status = Ordering.OrderStatus.DELIVERED or $Order/Status = Ordering.OrderStatus.PICKED_UP or $Order/Status = Ordering.OrderStatus.CANCELLED;
+  $S1 = call microflow Storefront.SUB_StageNameHtml("Order" = $Order, "Stage" = $Stage, "Number" = 1, "Name" = 'QUEUED', "Percent" = $Percent);
+  $S2 = call microflow Storefront.SUB_StageNameHtml("Order" = $Order, "Stage" = $Stage, "Number" = 2, "Name" = 'BAKING', "Percent" = $Percent);
+  $S3 = call microflow Storefront.SUB_StageNameHtml("Order" = $Order, "Stage" = $Stage, "Number" = 3, "Name" = 'QA_CHECK', "Percent" = $Percent);
+  $S4 = call microflow Storefront.SUB_StageNameHtml("Order" = $Order, "Stage" = $Stage, "Number" = 4, "Name" = if $IsDelivery then 'DISPATCH' else 'READY_TO_PULL', "Percent" = $Percent);
+  $S5 = call microflow Storefront.SUB_StageNameHtml("Order" = $Order, "Stage" = $Stage, "Number" = 5, "Name" = if $IsDelivery then 'DEPLOYED' else 'PULLED', "Percent" = $Percent);
+  declare $Width Integer = if $IsFinal then 100 else if $Stage = 0 then 4 else if $Order/Status = Ordering.OrderStatus.BAKING then 20 + round($Percent div 5) else $Stage * 20 - 10;
+  change $Panel ("IsVisible" = true, "Number" = 'MX-' + toString($Order/OrderNumber), "Token" = $Order/TrackingToken, "StatusLabel" = getCaption($Order/Status), "StatusClass" = $Class,
+    "BarHtml" = '<i style="width:' + toString($Width) + '%"></i>', "StagesHtml" = $S1 + $S2 + $S3 + $S4 + $S5, "LogHtml" = $Log, "IsFailed" = $Order/Status = Ordering.OrderStatus.PAYMENT_FAILED,
+    "Summary" = $Plain + (if $IsFinal or $Stage = 0 then '' else if $IsDelivery then ' · Est. completion: ~' + $At else ' · Ready at: ~' + $At));
+end;
+
+/** The latest open order of this session. A finished one stays for a minute when the page was open while it finished (US-024). Runs again with every refresh of the session. */
+create or modify microflow Storefront.DS_BuildPanel("Session": Storefront.GuestSession) returns Storefront.BuildPanel as $Panel
+folder 'Home'
+begin
+  $Panel = create Storefront.BuildPanel ();
+  retrieve $Access from Ordering.OrderAccess where Ordering.OrderAccess_User = $currentUser and IsPlacedHere = true() and Ordering.OrderAccess_Order/Ordering.Order/Status != 'DELIVERED' and Ordering.OrderAccess_Order/Ordering.Order/Status != 'PICKED_UP' and Ordering.OrderAccess_Order/Ordering.Order/Status != 'CANCELLED' sort by GrantedAt desc first;
+  if $Access != empty then
+    retrieve $Open from $Access/Ordering.OrderAccess_Order;
+    change $Session ("BuildOrder" = $Open/OrderNumber, "BuildSeenAt" = [%CurrentDateTime%]) commit;
+    call microflow Storefront.SUB_FillBuildPanel("Panel" = $Panel, "Order" = $Open);
+    return $Panel;
+  end if;
+  $Finished = call microflow Storefront.SUB_AccessibleOrder("OrderNumber" = if $Session/BuildOrder = empty then 0 else $Session/BuildOrder);
+  if $Finished != empty and $Finished/Status != Ordering.OrderStatus.CANCELLED and secondsBetween($Finished/StatusChangedAt, [%CurrentDateTime%]) < 60 and $Session/BuildSeenAt != empty and secondsBetween($Session/BuildSeenAt, $Finished/StatusChangedAt) < 10 then
+    call microflow Storefront.SUB_FillBuildPanel("Panel" = $Panel, "Order" = $Finished);
+  end if;
+  return $Panel;
+end;
+
+create or modify nanoflow Storefront.NAV_Monitor("Panel": Storefront.BuildPanel) folder 'Home'
+begin
+  show page Storefront.OrderTracking("Token" = $Panel/Token);
+end;
+grant execute on microflow Storefront.DS_BuildPanel to Storefront.Guest;
+grant execute on nanoflow Storefront.NAV_Monitor to Storefront.Guest;

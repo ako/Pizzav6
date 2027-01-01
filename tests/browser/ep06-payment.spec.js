@@ -194,7 +194,8 @@ test('US-111 error: no refund for an order that was not paid', async ({ page }) 
   await pay(page, { card: 'VISA_0002' });
   await failed(page, 1);
   await sheet(page).getByRole('button', { name: 'Close' }).click();
-  await page.locator('.notice').getByRole('button', { name: 'Cancel order' }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cancel order' }).click();
   await page.locator('.modal.dialog').getByRole('button', { name: 'Cancel order' }).click();
   await expect(page.locator('.notice.error')).toContainText('This order was rolled back. You cancelled it.');
   await expect(page.locator('.page')).not.toContainText(/refund/i);
@@ -222,7 +223,8 @@ test('US-113 main: retry and cancel from the tracking page', async ({ page }) =>
   await failed(page, 2);
   await sheet(page).getByRole('button', { name: 'Close' }).click();
   await expect(banner).toContainText('Insufficient funds');
-  await banner.getByRole('button', { name: 'Cancel order' }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cancel order' }).click();
   await page.locator('.modal.dialog').getByRole('button', { name: 'Cancel order' }).click();
   await expect(banner).toContainText('ROLLED_BACK — This order was rolled back.');
   await expect(page).toHaveURL(/p\/track\//);
